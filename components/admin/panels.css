@@ -1,0 +1,430 @@
+@import "../admin-render-feedback.css";
+
+.ops-console .ops-panel {
+  --panel-brand: var(--ops-brand, var(--ops-accent));
+  --panel-tint: var(--ops-tint, var(--ops-wash));
+  --panel-bg: var(--ops-bg, var(--ops-paper));
+  --panel-warn: var(--ops-warn, #785012);
+  --panel-danger: var(--ops-danger, #96372f);
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  justify-items: stretch;
+  min-width: 0;
+  margin-block-start: 1rem;
+  padding: clamp(1rem, 2.2vw, 1.75rem);
+  border: 1px solid var(--ops-line);
+  border-radius: 12px;
+  background: var(--ops-surface, white);
+  color: var(--ops-ink);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ops-console .ops-panel :is(h2, h3, p, dl, dd, fieldset) {
+  margin: 0;
+}
+.ops-console .ops-panel :is(h2, h3) {
+  max-width: none;
+  color: var(--ops-ink);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.ops-console .ops-panel h2 {
+  font-size: 1.2rem;
+}
+.ops-console .ops-panel h3 {
+  font-size: 1rem;
+}
+.ops-console .ops-panel .ops-toolbar,
+.ops-console .ops-panel .ops-row-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem 1.25rem;
+}
+.ops-console .ops-panel .ops-toolbar > div:first-child {
+  flex: 1 1 20rem;
+}
+.ops-console .ops-panel .ops-toolbar p,
+.ops-console .ops-panel .ops-footnote,
+.ops-console .ops-panel .ops-status,
+.ops-console .ops-panel .ops-field small,
+.ops-console .ops-panel .ops-identity small,
+.ops-console .ops-panel .ops-byline {
+  color: var(--ops-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.ops-console .ops-panel .ops-toolbar p {
+  margin-block-start: 0.3rem;
+  max-width: 70ch;
+}
+.ops-console .ops-panel .ops-status:empty {
+  display: none;
+}
+.ops-console .ops-panel .ops-footnote {
+  width: 100%;
+  max-width: none;
+  border-inline-start: 3px solid var(--ops-line);
+  padding-inline-start: 0.8rem;
+}
+.ops-console .ops-panel .ops-actions,
+.ops-console .ops-panel .ops-badges,
+.ops-console .ops-panel .ops-byline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ops-console .ops-panel .ops-actions {
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+.ops-console .ops-panel .ops-toolbar .ops-actions > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.ops-console .ops-panel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--panel-brand);
+  border-radius: 7px;
+  background: var(--panel-brand);
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: normal;
+  cursor: pointer;
+}
+.ops-console .ops-panel button.ops-secondary,
+.ops-console .ops-panel button.text-button,
+.ops-console .ops-panel button.ops-destructive {
+  background: var(--ops-surface, white);
+  border-color: color-mix(in srgb, var(--ops-line) 65%, var(--ops-muted));
+  color: var(--ops-ink);
+}
+.ops-console .ops-panel button.ops-destructive {
+  color: var(--panel-danger);
+  border-color: color-mix(in srgb, var(--panel-danger) 55%, white);
+}
+.ops-console
+  .ops-panel
+  button:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--panel-brand) 86%, black);
+  border-color: var(--panel-brand);
+  color: white;
+}
+.ops-console
+  .ops-panel
+  button:is(.ops-secondary, .text-button):hover:not(:disabled):not(
+    [aria-disabled="true"]
+  ) {
+  background: var(--panel-tint);
+  color: var(--panel-brand);
+}
+.ops-console .ops-panel button.ops-destructive:hover:not(:disabled) {
+  background: var(--panel-danger);
+  border-color: var(--panel-danger);
+}
+.ops-console
+  .ops-panel
+  :is(button:disabled, button[aria-disabled="true"], fieldset:disabled button) {
+  background: var(--panel-bg);
+  border-color: var(--ops-line);
+  color: var(--ops-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.ops-console
+  .ops-panel
+  :is(summary, button, a, input, select, [tabindex="-1"]):focus-visible,
+.ops-console .ops-panel:focus-visible {
+  outline: 3px solid var(--panel-brand);
+  outline-offset: 3px;
+}
+.ops-console .ops-panel :is(button, input, select, summary, a) {
+  scroll-margin-block: 1rem;
+}
+.ops-console .ops-panel .ops-user-filters,
+.ops-console .ops-panel .ops-fields,
+.ops-console .ops-panel .ops-facts,
+.ops-console .ops-panel .ops-history {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.85rem 1.25rem;
+  min-width: 0;
+}
+.ops-console .ops-panel .ops-user-filters {
+  grid-template-columns: minmax(0, 2fr) minmax(9rem, 1fr) auto;
+  align-items: end;
+}
+.ops-console .ops-panel .ops-field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  color: var(--ops-ink);
+  font-size: 0.875rem;
+  font-weight: 620;
+}
+.ops-console .ops-panel .ops-search-field {
+  width: min(100%, 32rem);
+}
+.ops-console .ops-panel .ops-field :is(input, select) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--ops-muted) 72%, white);
+  border-radius: 7px;
+  background-color: var(--ops-surface, white);
+  color: var(--ops-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 450;
+  line-height: 1.4;
+  caret-color: var(--panel-brand);
+}
+.ops-console .ops-panel .ops-field :is(input, select):disabled {
+  background-color: var(--panel-bg);
+  color: var(--ops-muted);
+  opacity: 1;
+}
+.ops-console .ops-panel .ops-field input::placeholder {
+  color: var(--ops-muted);
+  opacity: 1;
+}
+.ops-console .ops-panel .ops-check {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  color: var(--ops-ink);
+  cursor: pointer;
+}
+.ops-console .ops-panel .ops-check input {
+  flex: 0 0 auto;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: var(--panel-brand);
+}
+.ops-console .ops-panel .ops-user-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  padding: 0.8rem 1rem;
+  border-radius: 7px;
+  background: var(--panel-bg);
+}
+.ops-console .ops-panel :is(.ops-user-totals, .ops-facts) dt {
+  color: var(--ops-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.ops-console .ops-panel .ops-user-totals dd {
+  color: var(--ops-ink);
+  font-size: 1.15rem;
+  font-weight: 680;
+}
+.ops-console .ops-panel .ops-facts dd {
+  margin-top: 0.15rem;
+  color: var(--ops-ink);
+  font-size: 0.9rem;
+}
+.ops-console .ops-panel .ops-rows {
+  display: grid;
+  min-width: 0;
+  border: 1px solid var(--ops-line);
+  border-radius: 9px;
+}
+.ops-console .ops-panel .ops-rows > * {
+  min-width: 0;
+}
+.ops-console .ops-panel .ops-rows > * + * {
+  border-block-start: 1px solid var(--ops-line);
+}
+.ops-console
+  .ops-panel
+  :is(.ops-entry, .ops-detail, .ops-editor, .ops-action-box, .ops-detail form) {
+  display: grid;
+  min-width: 0;
+  gap: 0.85rem;
+}
+.ops-console .ops-panel .ops-entry,
+.ops-console .ops-panel .ops-disclosure > summary,
+.ops-console .ops-panel .ops-detail {
+  padding: 0.9rem 1rem;
+}
+.ops-console .ops-panel .ops-disclosure {
+  min-width: 0;
+}
+.ops-console .ops-panel .ops-disclosure > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 0.7rem;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  min-height: 52px;
+  list-style: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.ops-console .ops-panel .ops-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.ops-console .ops-panel .ops-disclosure > summary::after {
+  content: "";
+  width: 0.48rem;
+  height: 0.48rem;
+  border: solid var(--ops-muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  justify-self: center;
+}
+.ops-console .ops-panel .ops-disclosure > summary:hover,
+.ops-console .ops-panel .ops-disclosure[open] > summary {
+  background: var(--panel-bg);
+}
+.ops-console .ops-panel .ops-disclosure[open] > summary::after {
+  transform: rotate(45deg);
+}
+.ops-console .ops-panel .ops-identity {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+}
+.ops-console .ops-panel .ops-code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+}
+.ops-console .ops-panel .ops-badge {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.17rem 0.55rem;
+  border-radius: 5px;
+  background: var(--panel-bg);
+  color: var(--ops-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.ops-console .ops-panel .ops-accent {
+  color: var(--panel-brand);
+  background: var(--panel-tint);
+}
+.ops-console .ops-panel .ops-warning,
+.ops-console .ops-panel .ops-reauth {
+  color: var(--panel-warn);
+  background: color-mix(in srgb, var(--panel-warn) 9%, white);
+}
+.ops-console .ops-panel .ops-negative {
+  color: var(--panel-danger);
+  background: color-mix(in srgb, var(--panel-danger) 8%, white);
+}
+.ops-console .ops-panel .ops-byline {
+  gap: 0.25rem 0.9rem;
+}
+.ops-console .ops-panel .ops-message {
+  max-width: 75ch;
+  white-space: pre-wrap;
+}
+.ops-console .ops-panel a {
+  color: var(--panel-brand);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.ops-console .ops-panel .ops-history ul {
+  margin: 0.35rem 0;
+  padding-inline-start: 1.25rem;
+}
+.ops-console .ops-panel .ops-history li + li {
+  margin-block-start: 0.3rem;
+}
+.ops-console .ops-panel .ops-history p {
+  color: var(--ops-muted);
+}
+.ops-console .ops-panel :is(.ops-editor, .ops-action-box) {
+  padding: 0.9rem;
+  border: 1px solid var(--ops-line);
+  border-radius: 8px;
+  background: var(--panel-bg);
+}
+.ops-console .ops-panel .ops-editor fieldset {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.8rem;
+  padding: 0;
+  border: 0;
+}
+.ops-console .ops-panel legend {
+  padding-inline: 0.3rem;
+  color: var(--ops-ink);
+  font-weight: 650;
+}
+.ops-console .ops-panel .ops-editor legend {
+  margin-bottom: 0.6rem;
+  padding-inline: 0;
+}
+.ops-console .ops-panel :is(.ops-reauth, .error-notice, .success) {
+  max-width: none;
+  border-radius: 7px;
+  padding: 0.65rem 0.85rem;
+}
+.ops-console .ops-panel :is(.error-notice, .success) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.ops-console .ops-panel .error-notice {
+  border: 1px solid color-mix(in srgb, var(--panel-danger) 40%, white);
+  color: var(--panel-danger);
+  background: color-mix(in srgb, var(--panel-danger) 6%, white);
+}
+.ops-console .ops-panel .success {
+  color: var(--panel-brand);
+  background: var(--panel-tint);
+}
+
+@media (max-width: 46rem) {
+  .ops-console .ops-panel .ops-user-filters {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ops-console .ops-panel .ops-user-filters > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 34rem) {
+  .ops-console .ops-panel .ops-disclosure > summary {
+    grid-template-columns: minmax(0, 1fr) 0.7rem;
+    gap: 0.35rem 0.6rem;
+  }
+  .ops-console .ops-panel .ops-disclosure > summary > :nth-child(2) {
+    grid-column: 1;
+  }
+  .ops-console .ops-panel .ops-disclosure > summary::after {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .ops-console .ops-panel .ops-actions > .ops-field {
+    flex-basis: 100%;
+  }
+  .ops-console .ops-panel .ops-entry,
+  .ops-console .ops-panel .ops-detail,
+  .ops-console .ops-panel .ops-disclosure > summary {
+    padding: 0.8rem;
+  }
+}

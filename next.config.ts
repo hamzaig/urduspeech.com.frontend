@@ -72,6 +72,14 @@ const config: NextConfig = {
       { source: "/auth/:path*", headers: NOINDEX_HEADERS },
       { source: "/studio", headers: NOINDEX_HEADERS },
       { source: "/studio/:path*", headers: NOINDEX_HEADERS },
+      {
+        source: "/admin/:path*",
+        headers: [
+          ...NOINDEX_HEADERS,
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
       { source: "/deletion-status", headers: NOINDEX_HEADERS },
       { source: "/reset-password", headers: NOINDEX_HEADERS },
       { source: "/verify-email", headers: NOINDEX_HEADERS },

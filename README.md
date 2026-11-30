@@ -15,7 +15,7 @@ Node 22 or newer. `npm ci`, then `npm run dev`. Copy `.env.example` to `.env.loc
 - `/studio/projects/:id`: processing, versioned cue text/timing changes, correction review, text/subtitle exports, video renders, local media timing preview, deletion.
 - `/studio/settings`: saved output/correction/render defaults and account deletion.
 - `/studio/billing`: live PKR plan catalog and provider-gated card/manual payment flows.
-- `/studio/admin`: verified owner access to encrypted service settings, Modal account management/tests and manual-payment review.
+- `/admin`: operator dashboard for account activity, users, contact messages, render feedback, payments, compute accounts and private settings. Existing `/studio/admin` bookmarks open their corresponding dashboard sections.
 - `/deletion-status`: private deletion receipt checks and account-bound retries after sign-out.
 - `/auth/:mode`: register, sign in, email verification, password recovery/reset. Root `/verify-email` and `/reset-password` routes match backend email URLs.
 

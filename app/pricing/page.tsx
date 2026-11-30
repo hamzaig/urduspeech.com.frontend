@@ -17,7 +17,7 @@ import {
 } from "@/components/marketing";
 import { PlanCalculator } from "@/components/plan-calculator";
 import { StructuredData } from "@/components/structured-data";
-import { MANUAL_PAYMENT_METHODS, PLANS } from "@/lib/plans";
+import { MANUAL_PAYMENT_METHODS, MP4_LIMITS, PLANS } from "@/lib/plans";
 import {
   SITE_URL,
   buildBreadcrumbJsonLd,
@@ -31,7 +31,7 @@ import {
 
 const title = "Pricing in PKR for Urdu Captions & Transcripts";
 const description =
-  "Compare Free, Starter, Creator, and Studio plans in Pakistani rupees by monthly minutes, max file duration, original-quality exports, and media retention.";
+  "Compare Free, Starter, Creator, and Studio plans in Pakistani rupees by minutes, upload limits, MP4 resolution, and media retention.";
 
 export const metadata: Metadata = publicMetadata({
   title,
@@ -43,7 +43,7 @@ export const metadata: Metadata = publicMetadata({
 
 const included = [
   "Urdu Nastaliq script, Roman Urdu, English translation, and stacked Urdu + English bilingual output",
-  "Browser cue editor with local recording playback, non-overlapping timestamp checks, and saved track versions",
+  "Play the project's saved source recording from S3 in the browser cue editor, check timestamps for overlaps, and save track versions",
   "Optional conservative AI text correction with accept/reject suggestions",
   "Unlimited UTF-8 TXT, SRT, and WebVTT subtitle downloads for your projects",
   "All caption templates for MP4 exports, including Word pop and karaoke",
@@ -75,7 +75,7 @@ export default function Pricing() {
       featureList: [
         "10 free minutes one-time trial with no card required",
         "Monthly PKR plans (Starter PKR 999, Creator PKR 2,499, Studio PKR 5,999)",
-        "Original-resolution (up to 4K) unwatermarked Nastaliq and bilingual MP4 video exports on paid plans",
+        `Paid Nastaliq and bilingual MP4 exports at ${MP4_LIMITS.paid.videoQuality}`,
         "Card checkout via Stripe and manual Pakistani payment verification (bank transfer, JazzCash, Easypaisa, SadaPay, NayaPay)",
       ],
     }),
@@ -112,12 +112,12 @@ export default function Pricing() {
       <section className="product-section" aria-labelledby="plan-spec-table">
         <h2 id="plan-spec-table">Full plan limits side by side</h2>
         <p>
-          Every paid plan removes the video watermark and raises burned-in MP4
-          exports to your original resolution (up to 4K). See{" "}
+          Paid plans export at {MP4_LIMITS.paid.videoQuality}. Smaller sources
+          keep their original dimensions. See{" "}
           <Link href="/supported-formats">
             supported formats and render limits
           </Link>{" "}
-          for codec requirements and the 256 MiB MP4 safety cap.
+          for codec requirements.
         </p>
         <div
           className="pricing-scroll"
@@ -157,7 +157,9 @@ export default function Pricing() {
                   </td>
                   <td>{plan.maxDurationMinutes} min</td>
                   <td>{plan.maxUploadLabel}</td>
-                  <td>{plan.videoQuality}</td>
+                  <td>
+                    {plan.videoQuality} (max {plan.maxOutputLabel})
+                  </td>
                   <td>{plan.retentionDays} days</td>
                 </tr>
               ))}

@@ -5,7 +5,11 @@ import { SiteHeader } from "@/components/site-header";
 import { QuestionList, type QuestionItem } from "@/components/marketing";
 import { PublicFooter } from "@/components/public-site";
 import { StructuredData } from "@/components/structured-data";
-import { PLANS } from "@/lib/plans";
+import {
+  formatUploadLimit,
+  PLANS,
+  STUDIO_UPLOAD_ENTITLEMENT,
+} from "@/lib/plans";
 import {
   buildGraphJsonLd,
   buildOrganizationJsonLd,
@@ -100,7 +104,8 @@ const questions: readonly QuestionItem[] = [
     answer: (
       <p>
         ہر نئے اکاؤنٹ کو ایک بار 10 منٹ مفت ملتے ہیں، کارڈ کی ضرورت نہیں۔ مفت
-        پلان میں 10 منٹ تک کی ایک فائل اور واٹر مارک والی 720p ویڈیو شامل ہے۔
+        پلان میں 10 منٹ تک کی ایک فائل اور واٹر مارک کے ساتھ 720p تک کی ویڈیو
+        شامل ہے۔
       </p>
     ),
   },
@@ -303,11 +308,20 @@ export default function UrduHome() {
                       <dd>{formatNumber(plan.maxDurationMinutes)} منٹ</dd>
                     </div>
                     <div>
+                      <dt>ایک فائل کا زیادہ سے زیادہ سائز</dt>
+                      <dd>
+                        <bdi>
+                          {formatUploadLimit(plan.maxUploadBytes, "ur")}
+                        </bdi>
+                      </dd>
+                    </div>
+                    <div>
                       <dt>ویڈیو</dt>
                       <dd>
                         {plan.watermark
-                          ? "720p، واٹر مارک کے ساتھ"
+                          ? "720p تک، واٹر مارک کے ساتھ"
                           : "اصل ریزولوشن (4K تک)، بغیر واٹر مارک"}
+                        ۔ زیادہ سے زیادہ <bdi>{plan.maxOutputLabel}</bdi>۔
                       </dd>
                     </div>
                     <div>
@@ -334,6 +348,12 @@ export default function UrduHome() {
                 </li>
               ))}
             </ul>
+            <p>
+              اسٹوڈیو پلان میں <bdi>{STUDIO_UPLOAD_ENTITLEMENT}</bdi> کی گنجائش
+              شامل ہے، مگر اسکیننگ کی موجودہ حد کی وجہ سے ہر فائل اوپر دی گئی حد
+              کے اندر ہونی چاہیے۔ ویڈیو کی ریزولوشن مصنوعی طور پر نہیں بڑھائی
+              جاتی۔
+            </p>
           </div>
         </section>
 

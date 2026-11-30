@@ -607,7 +607,7 @@ function CaptionProject({ id }: { id: string }) {
       setSaved("Caption changes saved.");
     });
   }
-  async function process() {
+  async function startProcessing() {
     await action(async () => {
       const j = await api<JobStatusV1>(
         `/v1/projects/${id}/process`,
@@ -863,7 +863,7 @@ function CaptionProject({ id }: { id: string }) {
                 mediaReady &&
                 !uploadId &&
                 (!job || settledJobs.includes(job.state)) && (
-                  <button onClick={process} disabled={busy || dirty}>
+                  <button onClick={startProcessing} disabled={busy || dirty}>
                     <Play size={16} />
                     Generate again
                   </button>
@@ -983,7 +983,7 @@ function CaptionProject({ id }: { id: string }) {
                 cancelAction={cancelAction}
                 mediaReady={mediaReady}
                 busy={busy}
-                onStart={process}
+                onStart={startProcessing}
               />
             )}
             {!focusGeneration && (

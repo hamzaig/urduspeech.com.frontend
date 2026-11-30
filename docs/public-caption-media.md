@@ -1,0 +1,16 @@
+# Public caption sample
+
+The homepage and video captions gallery play an original 12-second UrduSpeech pottery animation. A terracotta bowl opens on a rotating wheel as a slip pattern appears around its rim. The speech is a synthetic Urdu reading of the same three example cues used by the public editor. The English lines are translations and Roman Urdu is a transliteration.
+
+| Material     | Origin and publication record                                                                                                                                                                                                                                          |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Footage      | Original POV-Ray scene written for UrduSpeech on 30 November 2026. All 180 source frames are rendered from its geometry, materials, lighting and camera.                                                                                                               |
+| Audio        | The offline eSpeak NG 1.51 Urdu voice reads the project’s script. A seeded oscillator and filtered noise generate the wheel sound. There are no human participants, customer recordings, music or stock assets.                                                        |
+| Captions     | UrduSpeech’s production `renderVideo` produced 12 unwatermarked examples from a single source master. Presets are `clean:1`, `social-highlight:1` and `boxed:1`. Each has Urdu, Roman Urdu, English and an Urdu-first bilingual track.                                 |
+| Fonts        | Noto Nastaliq Urdu and Inter are pinned by the renderer and licensed under SIL OFL 1.1. [Noto license](../public/fonts/captions/OFL-Noto.txt) · [Inter license](../public/fonts/captions/OFL-Inter.txt)                                                                |
+| Posters      | The three WebP files are frames from the uncaptioned source at 2, 6 and 10 seconds. The homepage displays the selected cue’s frame and the gallery opens on the first cue.                                                                                             |
+| Web delivery | Each self-hosted MP4 is a full-frame 1280×720 H.264 distribution copy of its native render with the AAC narration preserved. Only a visitor’s Play action requests video. Native controls, a timed Urdu WebVTT track and a readable transcript accompany the examples. |
+
+The source packet contains the original ray-tracer scene, sound generator, cue text, renderer and compression recipes, all 12 ASS scripts and the SHA-256 hashes for the native and public MP4s. It identifies the backend commit and pinned Linux golden image used for the renders. [Source packet](../assets/pottery-demo-source.zip) · [Public media](../public/demo-media/pottery)
+
+The separate launch walkthrough captures the local site and Studio with a synthetic project. The project launch assets directory holds that screen recording, its accessible text and product screenshots separately from the public player files.

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MP4_SIZE_LIMITS, PLAN_BY_ID } from "@/lib/plans";
 import {
   ArrowRight,
   Building2,
@@ -130,9 +131,9 @@ export default function AboutPage() {
             <p>
               Automated AI models can mishear regional names, figures, and noisy
               speech. Instead of hiding uncertainty behind inflated accuracy
-              claims, Studio gives you local audio/video playback, reviewable
-              accept/reject AI correction cards, and non-overlapping timestamp
-              editing before export.
+              claims, Studio gives you playback of your saved recording,
+              reviewable accept/reject AI correction cards, and non-overlapping
+              timestamp editing before export.
             </p>
           </li>
           <li>
@@ -181,11 +182,12 @@ export default function AboutPage() {
         </p>
         <p>
           Every guide and comparison adheres to strict factual verification: we
-          document actual Studio limits (including the 2 GiB scanning ceiling,
-          256 MiB MP4 render limit (100 MiB on Free), 720p Free watermark, and unsupported
-          workflows like live dictation or speaker diarization), link primary
-          standards such as W3C WebVTT and YouTube Help, and never publish
-          unverified accuracy percentages or fabricated customer reviews.
+          document actual Studio limits (including the scanning ceiling of{" "}
+          {PLAN_BY_ID.creator.maxUploadLabel}, MP4 limits of {MP4_SIZE_LIMITS},
+          the 720p Free watermark, and unsupported workflows like live dictation
+          or speaker diarization), link primary standards such as W3C WebVTT and
+          YouTube Help, and never publish unverified accuracy percentages or
+          fabricated customer reviews.
         </p>
         <p>
           Questions, corrections, or press inquiries can be sent directly to{" "}

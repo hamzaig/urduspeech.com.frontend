@@ -1,4 +1,11 @@
-import { PLANS, MANUAL_PAYMENT_METHODS } from "@/lib/plans";
+import {
+  MANUAL_PAYMENT_METHODS,
+  MP4_LIMITS,
+  MP4_SIZE_LIMITS,
+  PLAN_BY_ID,
+  PLANS,
+  STUDIO_UPLOAD_NOTE,
+} from "@/lib/plans";
 import { publicAlternatives } from "@/lib/public-alternatives";
 import { publicGuides } from "@/lib/public-guides";
 import { publicComparisons } from "@/lib/public-comparisons";
@@ -50,7 +57,7 @@ Complete digest for AI agents: [${SITE_URL}/llms-full.txt](${SITE_URL}/llms-full
 - [Urdu Audio to English Text & Subtitles](${SITE_URL}/urdu-audio-to-english-text): Translate spoken Urdu audio/video into English or stacked Urdu + English captions ([Markdown](${SITE_URL}/urdu-audio-to-english-text.md))
 - [Interactive Caption Editor Demo](${SITE_URL}/demo): Zero-signup browser editor with live Nastaliq/bilingual preview and sample SRT/VTT/TXT downloads
 - [Pricing in PKR](${SITE_URL}/pricing): Free (10 min one-time), Starter (PKR 999/mo), Creator (PKR 2,499/mo), Studio (PKR 5,999/mo) ([Markdown](${SITE_URL}/pricing.md))
-- [Supported Formats & Upload Limits](${SITE_URL}/supported-formats): Accepted codecs, iPhone HDR BT.2020-to-BT.709 tone-mapping, 2 GiB scan cap, and 256 MiB MP4 render cap ([Markdown](${SITE_URL}/supported-formats.md))
+- [Supported Formats & Upload Limits](${SITE_URL}/supported-formats): Accepted codecs, iPhone HDR BT.2020-to-BT.709 tone-mapping, and per-file limits. Uploads: ${PLAN_BY_ID.free.maxUploadLabel} on Free, ${PLAN_BY_ID.starter.maxUploadLabel} on Starter. ${STUDIO_UPLOAD_NOTE} MP4 outputs: ${MP4_SIZE_LIMITS}. Free renders ${MP4_LIMITS.free.videoQuality}. Paid plans render at ${MP4_LIMITS.paid.videoQuality}. Smaller sources are never upscaled ([Markdown](${SITE_URL}/supported-formats.md))
 
 ## Use Cases & Free Tools
 
@@ -88,16 +95,18 @@ ${alternativeLines}
 `;
 }
 
-export function buildLlmsFullTxt(): string {
-  const plansTable = [
-    "| Plan | Price (PKR) | Minutes | Max Recording | Max Upload | Video Quality | Media Retention |",
+function markdownPlanTable(): string {
+  return [
+    "| Plan | Price (PKR) | Minutes | Max recording | Max upload | Captioned MP4 | Media retention |",
     "| --- | --- | --- | --- | --- | --- | --- |",
     ...PLANS.map(
       (p) =>
-        `| ${p.name}${p.recommended ? " (Recommended)" : ""} | PKR ${p.priceDisplay}${p.billingPeriod === "monthly" ? "/mo" : " one-time"} | ${p.minutes} min | ${p.maxDurationMinutes} min | ${p.maxUploadLabel} | ${p.videoQuality} | ${p.retentionDays} days |`,
+        `| ${p.name}${p.recommended ? " (Recommended)" : ""} | PKR ${p.priceDisplay}${p.billingPeriod === "monthly" ? "/mo" : " one-time"} | ${p.minutes} min | ${p.maxDurationMinutes} min | ${p.maxUploadLabel} | ${p.videoQuality} (max ${p.maxOutputLabel}) | ${p.retentionDays} days |`,
     ),
   ].join("\n");
+}
 
+export function buildLlmsFullTxt(): string {
   const guideSummary = publicGuides
     .map(
       (g) =>
@@ -133,8 +142,8 @@ export function buildLlmsFullTxt(): string {
 - **Unsupported directly:** Encrypted files, videos without audio, and WhatsApp .opus/.ogg files (convert locally to .m4a, .mp3, or .wav before uploading).
 - **Multi-track video:** Studio Media check lets users choose which audio track to transcribe.
 - **HDR video:** Properly tagged BT.2020 HLG or PQ HDR video is automatically tone-mapped to SDR BT.709 for captioned MP4 rendering.
-- **Scanning cap:** Strictly 2 GiB minus 1 byte across all plans.
-- **Rendered MP4 safety cap:** 256 MiB operational limit (TXT, SRT, and VTT downloads remain independent and always available).
+- **Upload limits:** ${STUDIO_UPLOAD_NOTE}
+- **Rendered MP4 safety cap:** ${MP4_SIZE_LIMITS}. Smaller videos keep their original resolution without upscaling. TXT, SRT, and VTT downloads remain independent.
 - **Unsupported workflows (stated transparently):** No live microphone dictation, no speaker diarization, no OCR of on-screen text, no ripping embedded soft subtitles, no YouTube URL scraping, no English-to-Urdu dubbing.
 
 ## Outputs & Export Formats
@@ -150,11 +159,11 @@ export function buildLlmsFullTxt(): string {
 - Optional conservative AI text correction normalizes equivalent Urdu Unicode character forms (such as Urdu ک and ی) and safe punctuation.
 - Numbers, currencies, dates, URLs, emails, hashtags, and @handles are protected against silent alteration.
 - Uncertain wording suggestions appear with before/after cards and a reason so users can accept or reject each change individually, or turn AI correction off at upload time.
-- Users review cues alongside local zero-upload playback of their original file and save versioned non-overlapping timestamps before exporting.
+- The browser cue editor plays the project’s saved source recording from S3. Users can check cue timing and save versioned, non-overlapping timestamps before exporting.
 
 ## Pricing in Pakistani Rupees (PKR)
 
-${plansTable}
+${markdownPlanTable()}
 
 - Audio and video share the same duration-based minute allowance. Unused monthly minutes do not roll over.
 - Payment methods shown inside Studio Billing: Stripe card checkout (where available) and manual Pakistani local verification via ${MANUAL_PAYMENT_METHODS.join(", ")}.
@@ -185,15 +194,7 @@ export function renderMarkdownMirror(
   }
 
   if (key === "pricing") {
-    const table = [
-      "| Plan | Price (PKR) | Minutes | Max Recording | Max Upload | Video Quality | Retention |",
-      "| --- | --- | --- | --- | --- | --- | --- |",
-      ...PLANS.map(
-        (p) =>
-          `| ${p.name}${p.recommended ? " (Recommended)" : ""} | PKR ${p.priceDisplay}${p.billingPeriod === "monthly" ? "/mo" : " once"} | ${p.minutes} | ${p.maxDurationMinutes} min | ${p.maxUploadLabel} | ${p.videoQuality} | ${p.retentionDays} days |`,
-      ),
-    ].join("\n");
-    return `# UrduSpeech Pricing in Pakistani Rupees (PKR)\n\nCanonical URL: ${SITE_URL}/pricing\n\n${table}\n\n- All caption templates are included on every plan for MP4 exports.\n- Audio and video share one duration-based minute allowance.\n- Available payment rails inside Studio Billing: card checkout (Stripe) and local manual verification (${MANUAL_PAYMENT_METHODS.join(", ")}).\n- Unused monthly minutes do not roll over.\n- Refund & payment review policy: ${SITE_URL}/refunds\n`;
+    return `# UrduSpeech Pricing in Pakistani Rupees (PKR)\n\nCanonical URL: ${SITE_URL}/pricing\n\n${markdownPlanTable()}\n\n${STUDIO_UPLOAD_NOTE} Captioned MP4 limits are ${MP4_SIZE_LIMITS}. Smaller sources are never upscaled.\n\n- All caption templates are included on every plan for MP4 exports.\n- Audio and video share one duration-based minute allowance.\n- Available payment rails inside Studio Billing: card checkout (Stripe) and local manual verification (${MANUAL_PAYMENT_METHODS.join(", ")}).\n- Unused monthly minutes do not roll over.\n- Refund & payment review policy: ${SITE_URL}/refunds\n`;
   }
 
   if (key === "about") {
@@ -201,7 +202,7 @@ export function renderMarkdownMirror(
   }
 
   if (key === "methodology") {
-    return `# UrduSpeech AI Transcription & Nastaliq Rendering Methodology\n\nCanonical URL: ${SITE_URL}/methodology\n\n1. **Container inspection & speech-track selection:** Validates real MP3/FLAC/WAV/M4A/MP4/MOV codecs under the 2 GiB scanning limit and allows selecting a speech track on multi-track video.\n2. **Canonical Urdu recognition & script outputs:** Produces Urdu script (RTL), Roman Urdu (ur-Latn), English translation, or stacked bilingual Urdu + English (Urdu-first or English-first).\n3. **Conservative AI correction:** Normalizes Urdu Unicode forms (ک/ی) and safe punctuation while protecting numbers, currencies, URLs, emails, and handles. Uncertain suggestions require user Accept/Reject review; AI correction can also be disabled.\n4. **Non-overlapping timing & local preview:** Users scrub local recordings zero-upload and save validated non-overlapping timestamps.\n5. **Noto Nastaliq safe-area rendering & HDR tone-mapping:** Burned-in MP4 renders use Noto Nastaliq Urdu + Inter, verified safe-area margins, and BT.2020 HLG/PQ to SDR BT.709 tone-mapping (up to 720p watermarked Free; 1080p clean Paid; 256 MiB MP4 cap).\n`;
+    return `# UrduSpeech AI Transcription & Nastaliq Rendering Methodology\n\nCanonical URL: ${SITE_URL}/methodology\n\n1. **Container inspection & speech-track selection:** Validates real MP3/FLAC/WAV/M4A/MP4/MOV codecs within the effective upload limit for each plan and allows selecting a speech track on multi-track video.\n2. **Canonical Urdu recognition & script outputs:** Produces Urdu script (RTL), Roman Urdu (ur-Latn), English translation, or stacked bilingual Urdu + English (Urdu-first or English-first).\n3. **Conservative AI correction:** Normalizes Urdu Unicode forms (ک/ی) and safe punctuation while protecting numbers, currencies, URLs, emails, and handles. Uncertain suggestions require user Accept/Reject review; AI correction can also be disabled.\n4. **Non-overlapping timing and source playback:** Studio plays the project’s saved source recording from S3. Users scrub the recording and save validated, non-overlapping timestamps.\n5. **Noto Nastaliq safe-area rendering & HDR tone-mapping:** Burned-in MP4 renders use Noto Nastaliq Urdu + Inter, verified safe-area margins, and BT.2020 HLG/PQ to SDR BT.709 tone-mapping. Free renders ${MP4_LIMITS.free.videoQuality}. Paid plans render at ${MP4_LIMITS.paid.videoQuality}. Smaller sources are never upscaled. The MP4 size limit is ${MP4_SIZE_LIMITS}.\n`;
   }
 
   if (key === "security") {
@@ -209,7 +210,7 @@ export function renderMarkdownMirror(
   }
 
   if (key === "supported-formats") {
-    return `# Supported Audio, Video Formats & Upload Limits\n\nCanonical URL: ${SITE_URL}/supported-formats\n\n- **Audio:** MP3, FLAC, PCM WAV, AAC M4A.\n- **Video:** MP4, MOV (H.264 or HEVC video + audible AAC speech track).\n- **WhatsApp voice notes (.opus/.ogg):** Convert locally to .m4a, .mp3, or .wav before uploading.\n- **HDR video:** Properly tagged BT.2020 HLG/PQ video is tone-mapped to SDR BT.709 for captioned MP4 output.\n- **Plan caps:** Free (10 min / 250 MiB / 3d), Starter (60 min / 1 GiB / 15d), Creator (180 min / <2 GiB / 30d), Studio (360 min / <2 GiB / 90d).\n- **Hard ceilings:** 2 GiB minus 1 byte scanning cap; 256 MiB rendered captioned MP4 safety cap (TXT/SRT/VTT stay independent).\n`;
+    return `# Supported Audio, Video Formats & Upload Limits\n\nCanonical URL: ${SITE_URL}/supported-formats\n\n- **Audio:** MP3, FLAC, PCM WAV, AAC M4A.\n- **Video:** MP4, MOV (H.264 or HEVC video + audible AAC speech track).\n- **WhatsApp voice notes (.opus/.ogg):** Convert locally to .m4a, .mp3, or .wav before uploading.\n- **HDR video:** Properly tagged BT.2020 HLG/PQ video is tone-mapped to SDR BT.709 for captioned MP4 output.\n\n## Plan limits\n\n${markdownPlanTable()}\n\n${STUDIO_UPLOAD_NOTE} MP4 outputs are capped at ${MP4_SIZE_LIMITS}, with no upscaling. TXT/SRT/VTT downloads stay independent.\n`;
   }
 
   if (

@@ -1,4 +1,4 @@
-import { PLANS, type PlanSpec } from "./plans";
+import { PLAN_BY_ID, type PlanSpec } from "./plans";
 
 export interface PlanCalculatorInput {
   /** Monthly short-form clips (Reels, TikTok, Shorts) */
@@ -11,8 +11,8 @@ export interface PlanCalculatorInput {
   avgLongMinutes: number;
   /** Monthly voice notes / audio memos in total minutes */
   voiceNoteMinutesPerMonth: number;
-  /** Whether the creator requires clean 1080p unwatermarked MP4 exports */
-  needsClean1080p: boolean;
+  /** Whether the creator needs a paid MP4 export without a watermark */
+  needsUnwatermarkedVideo: boolean;
 }
 
 export interface PlanRecommendation {
@@ -24,12 +24,6 @@ export interface PlanRecommendation {
   spareMinutes: number;
   exceedsStudioAllowance: boolean;
   reasons: string[];
-}
-
-function getPlan(id: PlanSpec["id"]): PlanSpec {
-  const found = PLANS.find((plan) => plan.id === id);
-  if (!found) throw new Error(`Missing plan ${id}`);
-  return found;
 }
 
 export function calculateRecommendedPlan(
@@ -59,19 +53,25 @@ export function calculateRecommendedPlan(
   let exceedsStudioAllowance = false;
 
   if (
-    totalMonthlyMinutes <= 10 &&
-    longestSingleRecordingMinutes <= 10 &&
-    !input.needsClean1080p
+    totalMonthlyMinutes <= PLAN_BY_ID.free.minutes &&
+    longestSingleRecordingMinutes <= PLAN_BY_ID.free.maxDurationMinutes &&
+    !input.needsUnwatermarkedVideo
   ) {
-    chosen = getPlan("free");
+    chosen = PLAN_BY_ID.free;
     reasons.push(
       "Your estimated workload fits inside the 10-minute one-time Free trial (no card required).",
     );
-  } else if (totalMonthlyMinutes <= 60 && longestSingleRecordingMinutes <= 60) {
-    chosen = getPlan("starter");
-    if (input.needsClean1080p && totalMonthlyMinutes <= 10) {
+  } else if (
+    totalMonthlyMinutes <= PLAN_BY_ID.starter.minutes &&
+    longestSingleRecordingMinutes <= PLAN_BY_ID.starter.maxDurationMinutes
+  ) {
+    chosen = PLAN_BY_ID.starter;
+    if (
+      input.needsUnwatermarkedVideo &&
+      totalMonthlyMinutes <= PLAN_BY_ID.free.minutes
+    ) {
       reasons.push(
-        "Starter is the lowest tier that removes the video watermark and unlocks clean 1080p MP4 exports.",
+        `Starter is the lowest-priced plan that exports MP4 at ${chosen.videoQuality}.`,
       );
     } else {
       reasons.push(
@@ -79,22 +79,22 @@ export function calculateRecommendedPlan(
       );
     }
   } else if (
-    totalMonthlyMinutes <= 200 &&
-    longestSingleRecordingMinutes <= 180
+    totalMonthlyMinutes <= PLAN_BY_ID.creator.minutes &&
+    longestSingleRecordingMinutes <= PLAN_BY_ID.creator.maxDurationMinutes
   ) {
-    chosen = getPlan("creator");
+    chosen = PLAN_BY_ID.creator;
     if (longestSingleRecordingMinutes > 60 && totalMonthlyMinutes <= 60) {
       reasons.push(
         `Your longest recording (${longestSingleRecordingMinutes} min) exceeds Starter's 60-minute single-file cap; Creator supports files up to 180 minutes.`,
       );
     } else {
       reasons.push(
-        "Creator covers up to 200 monthly minutes, 3-hour single recordings, clean 1080p MP4 renders, and 30-day media retention.",
+        `Creator covers ${chosen.minutes} monthly minutes, 3-hour recordings, and ${chosen.retentionDays}-day media retention.`,
       );
     }
   } else {
-    chosen = getPlan("studio");
-    if (totalMonthlyMinutes > 500) {
+    chosen = PLAN_BY_ID.studio;
+    if (totalMonthlyMinutes > chosen.minutes) {
       exceedsStudioAllowance = true;
       reasons.push(
         `Your estimate (${totalMonthlyMinutes} min/mo) exceeds the standard 500-minute Studio allowance. Start on Studio or contact support for high-volume workflows.`,

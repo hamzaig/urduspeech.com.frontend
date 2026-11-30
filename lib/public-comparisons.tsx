@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MP4_LIMITS, MP4_SIZE_LIMITS } from "@/lib/plans";
 import type { ReactNode } from "react";
 import type { QuestionItem } from "@/components/marketing";
 
@@ -83,8 +84,7 @@ export const publicComparisons: readonly ComparisonSpec[] = [
       },
       {
         dimension: "Export files",
-        urduSpeech:
-          "UTF-8 TXT, SRT, WebVTT, and burned-in MP4 (720p watermarked Free; 1080p clean Paid; 256 MiB cap)",
+        urduSpeech: `UTF-8 TXT, SRT, WebVTT, and burned-in MP4. Free renders ${MP4_LIMITS.free.videoQuality}. Paid plans render at ${MP4_LIMITS.paid.videoQuality}. MP4 limits are ${MP4_SIZE_LIMITS}.`,
         competitor:
           "Full edited video renders; SRT export and Pro caption styles vary by subscription tier",
       },
@@ -359,8 +359,7 @@ export const publicComparisons: readonly ComparisonSpec[] = [
       },
       {
         dimension: "Pricing & currency",
-        urduSpeech:
-          "10 free min (720p watermarked), then PKR 999 / 2,499 / 5,999 per month (1080p clean)",
+        urduSpeech: `10 free min (${MP4_LIMITS.free.videoQuality}), then PKR 999 / 2,499 / 5,999 per month (${MP4_LIMITS.paid.videoQuality})`,
         competitor:
           "USD subscriptions (typically $19–$49+/mo billed annually/monthly)",
       },
@@ -408,7 +407,8 @@ export const publicComparisons: readonly ComparisonSpec[] = [
           <p>
             No. Only the 10-minute Free trial adds a watermark (at up to 720p).
             Starter (PKR 999), Creator (PKR 2,499), and Studio (PKR 5,999) all
-            render up to 1080p without any watermark.
+            render at {MP4_LIMITS.paid.videoQuality}. Smaller videos are never
+            upscaled.
           </p>
         ),
       },
@@ -442,7 +442,7 @@ export const publicComparisons: readonly ComparisonSpec[] = [
       "You want to upload a recording in your browser and export reviewed Urdu, Roman Urdu, English, or bilingual TXT/SRT/VTT/MP4 without Python, FFmpeg, or GPU setup.",
       "You need conservative Urdu Unicode cleanup (normalizing Arabic/Urdu character variants while protecting numbers and URLs) plus accept/reject review cards.",
       "You need burned-in Noto Nastaliq Urdu MP4 videos with verified safe-area margins and iPhone HDR-to-SDR tone-mapping.",
-      "You want local playback synced to a structured cue editor that validates non-overlapping timestamps automatically.",
+      "You want playback of the saved recording synced to a structured cue editor that validates non-overlapping timestamps automatically.",
     ],
     chooseCompetitor: [
       "You are comfortable with Python, FFmpeg, and CLI tooling and already own a fast NVIDIA GPU or Apple Silicon Mac.",
@@ -471,9 +471,9 @@ export const publicComparisons: readonly ComparisonSpec[] = [
           "Speech-to-text and English translation only; Roman Urdu & bilingual stacking require separate LLM scripts",
       },
       {
-        dimension: "Visual cue editor & local playback",
+        dimension: "Visual cue editor and source playback",
         urduSpeech:
-          "Browser cue editor with local video/audio preview, versioned saves, and overlap validation",
+          "Play the saved source in the browser cue editor, save track versions, and check for overlapping timestamps",
         competitor:
           "CLI text/SRT output only; requires external tools like Subtitle Edit or Aegisub to review",
       },

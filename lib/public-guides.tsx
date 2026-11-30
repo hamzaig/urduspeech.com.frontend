@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MP4_LIMITS, MP4_SIZE_LIMITS, PLAN_BY_ID } from "@/lib/plans";
 import type { DocumentSection } from "@/components/public-site";
 
 export type PublicGuide = {
@@ -65,7 +66,7 @@ export const publicGuides: readonly PublicGuide[] = [
               you to assemble three separate tools—an external transcriber, a
               third-party font plugin, and an offline subtitle burner—you upload
               your finished edit once, review the text and cue boundaries
-              against local video playback, and export either
+              against the project’s saved video, and export either
               standards-compliant UTF-8 subtitle tracks or a burned-in MP4
               rendered in{" "}
               <a
@@ -95,8 +96,9 @@ export const publicGuides: readonly PublicGuide[] = [
               <Link href="/supported-formats">
                 supported formats and per-plan upload ceilings
               </Link>{" "}
-              (250 MiB / 10 min on Free, 1 GiB / 60 min on Starter, and up to
-              just under 2 GiB on Creator and Studio).
+              ({PLAN_BY_ID.free.maxUploadLabel} / 10 min on Free,{" "}
+              {PLAN_BY_ID.starter.maxUploadLabel} / 60 min on Starter, and{" "}
+              {PLAN_BY_ID.creator.maxUploadLabel} on Creator and Studio).
             </p>
             <p>
               Audio cleanliness has the single largest impact on draft quality.
@@ -216,11 +218,10 @@ export const publicGuides: readonly PublicGuide[] = [
         body: (
           <>
             <p>
-              Once transcription finishes, attach your original local video in
-              Studio’s <strong>Media preview</strong> player. The preview plays
-              directly from your device without re-uploading bytes, letting you
-              scrub line by line with zero latency. Work through a quick
-              four-pass review checklist before exporting:
+              Once transcription finishes, open the project’s{" "}
+              <strong>Media preview</strong>. Studio plays the saved source
+              video from S3 while it is within its retention period. Scrub
+              through each cue and check these four things before exporting.
             </p>
             <ol>
               <li>
@@ -352,11 +353,11 @@ export const publicGuides: readonly PublicGuide[] = [
               <strong>Boxed</strong> (white text over a dark backing plate).
               Studio checks every rendered cue against safe-area margins so
               ascenders and Nastaliq dots never clip off-frame. Free accounts
-              render up to 720p with a watermark, while{" "}
+              render {MP4_LIMITS.free.videoQuality}.{" "}
               <Link href="/pricing">Starter, Creator, and Studio plans</Link>{" "}
-              render up to 1080p unwatermarked (subject to the 256 MiB MP4
-              render cap; TXT/SRT/VTT remain downloadable regardless of video
-              size).
+              render at {MP4_LIMITS.paid.videoQuality}. Smaller videos are never
+              upscaled. Each MP4 is limited to {MP4_SIZE_LIMITS}. TXT/SRT/VTT
+              remain downloadable regardless of video size.
             </p>
           </>
         ),
@@ -373,14 +374,14 @@ export const publicGuides: readonly PublicGuide[] = [
               <li>
                 <strong>Video rejected during media check:</strong> Verify the
                 audio codec is AAC (not AC-3, Opus, or PCM inside MOV) and the
-                file size is under your plan ceiling and below 2 GiB.
+                file size is within your plan’s effective upload limit.
               </li>
               <li>
-                <strong>Rendered MP4 exceeds 256 MiB:</strong> Long or
-                high-motion recordings can cross the 256 MiB render cap. Export
-                the UTF-8 <strong>SRT</strong> or <strong>VTT</strong> file
-                instead and attach it in YouTube Studio or burn it locally in
-                your editor.
+                <strong>Rendered MP4 is too large.</strong> Long or high-motion
+                recordings can exceed the output limit of {MP4_SIZE_LIMITS}.
+                Export the UTF-8 <strong>SRT</strong> or <strong>VTT</strong>{" "}
+                file instead and attach it in YouTube Studio or burn it locally
+                in your editor.
               </li>
               <li>
                 <strong>Bilingual lines feel crowded on vertical video:</strong>{" "}
@@ -945,7 +946,7 @@ export const publicGuides: readonly PublicGuide[] = [
       },
       {
         title:
-          "Burned-in captioned MP4: resolution, presets, and the 256 MiB cap",
+          "Burned-in captioned MP4 resolution, presets, and file size limits",
         body: (
           <>
             <p>
@@ -966,16 +967,15 @@ export const publicGuides: readonly PublicGuide[] = [
             <ul>
               <li>
                 <strong>Resolution &amp; watermark:</strong> Free accounts
-                render up to 720p with a watermark. Paid plans (
-                <Link href="/pricing">Starter, Creator, Studio</Link>) render up
-                to 1080p without a watermark while preserving 16:9, 9:16, or 1:1
-                orientation.
+                render {MP4_LIMITS.free.videoQuality}. Paid plans (
+                <Link href="/pricing">Starter, Creator, Studio</Link>) render at{" "}
+                {MP4_LIMITS.paid.videoQuality}. All plans preserve the source
+                aspect ratio and never upscale smaller videos.
               </li>
               <li>
-                <strong>256 MiB output safety cap:</strong> Rendered captioned
-                MP4 files have a 256 MiB ceiling. For 30- to 90-minute videos
-                destined for YouTube, upload your master video separately and
-                attach the UTF-8 SRT or VTT track in{" "}
+                <strong>MP4 output size.</strong> The limit is {MP4_SIZE_LIMITS}
+                . For 30- to 90-minute videos destined for YouTube, upload your
+                master video separately and attach the UTF-8 SRT or VTT track in{" "}
                 <Link href="/guides/urdu-subtitles-for-youtube">
                   YouTube Studio
                 </Link>{" "}
@@ -1091,8 +1091,9 @@ export const publicGuides: readonly PublicGuide[] = [
               <Link href="/supported-formats">
                 supported formats and plan limits
               </Link>{" "}
-              for exact duration and upload caps (10 min / 250 MiB on Free, up
-              to 360 min and under 2 GiB on Studio).
+              for exact duration and upload caps (10 min /{" "}
+              {PLAN_BY_ID.free.maxUploadLabel} on Free, up to 360 min and{" "}
+              {PLAN_BY_ID.studio.maxUploadLabel} on Studio).
             </p>
           </>
         ),
@@ -1200,8 +1201,8 @@ export const publicGuides: readonly PublicGuide[] = [
               Speakers talk while walking, switch abruptly between Urdu and
               English, dictate phone numbers or PKR quotes quickly, and drop
               words in traffic or fan noise. Before copying text into an email,
-              invoice, or news story, play back your local file inside Studio
-              and verify four high-risk elements:
+              invoice, or news story, play the project’s saved recording in
+              Studio and verify four high-risk elements:
             </p>
             <ul>
               <li>
@@ -1332,14 +1333,14 @@ export const publicGuides: readonly PublicGuide[] = [
             </p>
             <p>
               <strong>Pro tip for long 4K YouTube videos:</strong> If your
-              finished 4K <code>.mp4</code> master is larger than 2 GiB (the
-              scanning ceiling), do not compress your YouTube master. Instead,
-              export a lightweight AAC <code>.m4a</code> or <code>.mp3</code>{" "}
-              audio bounce of the exact same timeline (zero frame offset) and
-              upload that audio file to Studio. Because audio and video share
-              the same duration-based minute allowance, the resulting{" "}
-              <code>.srt</code> or <code>.vtt</code> timestamps will match your
-              4K YouTube upload frame-for-frame while uploading in seconds.
+              finished 4K <code>.mp4</code> master exceeds your upload limit,
+              keep the full-resolution master for YouTube and export a
+              lightweight AAC <code>.m4a</code> or <code>.mp3</code> audio
+              bounce of the exact same timeline (zero frame offset) and upload
+              that audio file to Studio. Because audio and video share the same
+              duration-based minute allowance, the resulting <code>.srt</code>{" "}
+              or <code>.vtt</code> timestamps will match your 4K YouTube upload
+              frame-for-frame while uploading in seconds.
             </p>
           </>
         ),
@@ -1371,10 +1372,10 @@ export const publicGuides: readonly PublicGuide[] = [
                 bilingual file.
               </li>
               <li>
-                Review every cue in Studio’s editor alongside local playback.
-                Correct guest names, brands, figures, and mixed Urdu-English
-                terms, and verify cue start and end times so no two lines
-                overlap.
+                Review every cue in Studio’s editor while playing the project’s
+                saved recording. Correct guest names, brands, figures, and mixed
+                Urdu-English terms, and verify cue start and end times so no two
+                lines overlap.
               </li>
               <li>
                 Save your track version and download a UTF-8{" "}
@@ -1428,7 +1429,8 @@ export const publicGuides: readonly PublicGuide[] = [
               <Link href="/guides/subtitle-and-video-exports">
                 TXT, SRT, VTT, and MP4 exports
               </Link>{" "}
-              for syntax examples and 720p Free vs 1080p paid render details.
+              for syntax examples and captioned MP4 limits on Free and paid
+              plans.
             </p>
           </>
         ),

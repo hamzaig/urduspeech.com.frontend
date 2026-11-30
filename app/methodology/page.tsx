@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MP4_LIMITS, MP4_SIZE_LIMITS, PLAN_BY_ID } from "@/lib/plans";
 import { ArrowRight } from "lucide-react";
 import {
   Breadcrumbs,
@@ -45,8 +46,8 @@ const sections: readonly DocumentSection[] = [
           Before any transcription minutes are committed, Studio runs an
           automated media inspection on your uploaded MP3, FLAC, PCM WAV, AAC
           M4A, MP4, or MOV file. Validation verifies the real container format,
-          audio stream presence, duration against your plan ceiling, and the 2
-          GiB minus one byte scanning limit.
+          audio stream presence, duration against your plan ceiling, and file
+          size against the scanner limit of {PLAN_BY_ID.creator.maxUploadLabel}.
         </p>
         <p>
           If an uploaded video contains multiple audio streams (common on
@@ -137,9 +138,9 @@ const sections: readonly DocumentSection[] = [
           Timed caption cues are aligned to the recording timeline and validated
           server-side so start and end times remain strictly ordered,
           non-overlapping, and within the media duration. Inside Studio, you
-          attach your original local recording for zero-upload playback review,
-          edit text or timestamps in seconds, and save a versioned track
-          snapshot before exporting UTF-8 TXT, SRT, WebVTT, or video.
+          play the project's saved source recording from S3, edit text or
+          timestamps in seconds, and save a versioned track snapshot before
+          exporting UTF-8 TXT, SRT, WebVTT, or video.
         </p>
       </>
     ),
@@ -160,10 +161,10 @@ const sections: readonly DocumentSection[] = [
         <p>
           Properly tagged BT.2020 HLG and PQ HDR phone videos are tone-mapped to
           standard 8-bit SDR BT.709 H.264 MP4 with AAC audio so playback looks
-          consistent across mobile social feeds. Rendered videos respect plan
-          height tiers (720p watermarked on Free; original resolution up to 4K,
-          unwatermarked, on paid plans) and their MP4 size limits (100 MiB on
-          Free, 256 MiB on paid plans).
+          consistent across mobile social feeds. Free renders{" "}
+          {MP4_LIMITS.free.videoQuality}. Paid plans render at{" "}
+          {MP4_LIMITS.paid.videoQuality}. Smaller videos are never upscaled. The
+          output limit is {MP4_SIZE_LIMITS}.
         </p>
       </>
     ),
@@ -273,7 +274,8 @@ export default function MethodologyPage() {
           </h2>
           <p>
             Every new account includes 10 free minutes with no card required,
-            including optional AI correction and local preview review.
+            including optional AI correction and playback of your saved
+            recording.
           </p>
         </div>
         <StartFree />

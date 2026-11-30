@@ -6,7 +6,9 @@ export interface PlanSpec {
   billingPeriod: "one-time" | "monthly";
   minutes: number;
   maxDurationMinutes: number;
+  maxUploadBytes: number;
   maxUploadLabel: string;
+  maxOutputLabel: string;
   retentionDays: number;
   videoQuality: string;
   watermark: boolean;
@@ -14,8 +16,46 @@ export interface PlanSpec {
   summary: string;
 }
 
-export const PLANS: readonly PlanSpec[] = [
-  {
+const MiB = 1024 ** 2;
+const GiB = 1024 ** 3;
+// Mirrors MAX_SCANNABLE_SOURCE_BYTES in the backend media-capabilities contract.
+const scannerLimit = 2 * GiB - 4096;
+
+export function formatUploadLimit(
+  bytes: number,
+  locale: "en" | "ur" = "en",
+): string {
+  if (bytes === scannerLimit)
+    return locale === "ur" ? "2 GiB سے ذرا کم" : "just under 2 GiB";
+  if (bytes % GiB === 0) return `${bytes / GiB} GiB`;
+  if (bytes % MiB === 0) return `${bytes / MiB} MiB`;
+  return `${bytes.toLocaleString("en-US")} bytes`;
+}
+
+function uploadLimit(maxUploadBytes: number) {
+  return { maxUploadBytes, maxUploadLabel: formatUploadLimit(maxUploadBytes) };
+}
+
+export const MP4_LIMITS = {
+  free: {
+    videoQuality: "up to 720p with a watermark",
+    maxOutputLabel: "100 MiB",
+    watermark: true,
+  },
+  paid: {
+    videoQuality: "original resolution up to 4K without a watermark",
+    maxOutputLabel: "256 MiB",
+    watermark: false,
+  },
+} as const;
+
+export const MP4_SIZE_LIMITS = `${MP4_LIMITS.free.maxOutputLabel} on Free and ${MP4_LIMITS.paid.maxOutputLabel} on paid plans`;
+
+export const STUDIO_UPLOAD_ENTITLEMENT = "5 GiB";
+export const STUDIO_UPLOAD_NOTE = `Studio includes a ${STUDIO_UPLOAD_ENTITLEMENT} upload entitlement. The scanner currently limits each Creator and Studio upload to ${formatUploadLimit(scannerLimit)}.`;
+
+export const PLAN_BY_ID = {
+  free: {
     id: "free",
     name: "Free",
     pricePkr: 0,
@@ -23,15 +63,14 @@ export const PLANS: readonly PlanSpec[] = [
     billingPeriod: "one-time",
     minutes: 10,
     maxDurationMinutes: 10,
-    maxUploadLabel: "250 MiB",
+    ...uploadLimit(100 * MiB),
     retentionDays: 3,
-    videoQuality: "720p with watermark",
-    watermark: true,
+    ...MP4_LIMITS.free,
     recommended: false,
     summary:
-      "One-time 10-minute allowance (no card required) to test Urdu transcription, subtitle exports, and 720p watermarked MP4 rendering.",
+      "One-time 10-minute allowance (no card required) to test Urdu transcription, subtitle exports, and captioned MP4 rendering.",
   },
-  {
+  starter: {
     id: "starter",
     name: "Starter",
     pricePkr: 999,
@@ -39,15 +78,14 @@ export const PLANS: readonly PlanSpec[] = [
     billingPeriod: "monthly",
     minutes: 60,
     maxDurationMinutes: 60,
-    maxUploadLabel: "1 GiB",
+    ...uploadLimit(GiB),
     retentionDays: 15,
-    videoQuality: "1080p without watermark",
-    watermark: false,
+    ...MP4_LIMITS.paid,
     recommended: false,
     summary:
-      "60 monthly minutes for weekly reels, voice notes, and short interviews with clean 1080p unwatermarked exports and 15-day retention.",
+      "60 monthly minutes for weekly reels, voice notes, and short interviews with 15-day retention.",
   },
-  {
+  creator: {
     id: "creator",
     name: "Creator",
     pricePkr: 2499,
@@ -55,15 +93,14 @@ export const PLANS: readonly PlanSpec[] = [
     billingPeriod: "monthly",
     minutes: 200,
     maxDurationMinutes: 180,
-    maxUploadLabel: "Less than 2 GiB",
+    ...uploadLimit(scannerLimit),
     retentionDays: 30,
-    videoQuality: "1080p without watermark",
-    watermark: false,
+    ...MP4_LIMITS.paid,
     recommended: true,
     summary:
       "200 monthly minutes for active YouTube channels, podcasts, and bilingual creators with 3-hour max recordings and 30-day retention.",
   },
-  {
+  studio: {
     id: "studio",
     name: "Studio",
     pricePkr: 5999,
@@ -71,15 +108,16 @@ export const PLANS: readonly PlanSpec[] = [
     billingPeriod: "monthly",
     minutes: 500,
     maxDurationMinutes: 360,
-    maxUploadLabel: "Less than 2 GiB",
+    ...uploadLimit(scannerLimit),
     retentionDays: 90,
-    videoQuality: "1080p without watermark",
-    watermark: false,
+    ...MP4_LIMITS.paid,
     recommended: false,
     summary:
       "500 monthly minutes for production teams, journalists, and high-volume channels with 6-hour max recordings and 90-day retention.",
   },
-] as const;
+} satisfies Record<PlanSpec["id"], PlanSpec>;
+
+export const PLANS: readonly PlanSpec[] = Object.values(PLAN_BY_ID);
 
 export const MANUAL_PAYMENT_METHODS = [
   "Bank transfer",

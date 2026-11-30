@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MP4_SIZE_LIMITS } from "@/lib/plans";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs, PublicPage } from "@/components/public-site";
 import {
@@ -100,7 +101,7 @@ const scriptFaq: readonly QuestionItem[] = [
         and technical terms into spoken Urdu. Studio preserves spoken numbers,
         currencies, URLs, emails, and handles against silent reformatting and
         highlights uncertain edits as reviewable suggestions. Always review
-        names, figures, and mixed phrases against your local audio preview
+        names, figures, and mixed phrases against the project's saved audio
         before exporting.
       </p>
     ),
@@ -179,15 +180,14 @@ const exportFaq: readonly QuestionItem[] = [
   },
   {
     question:
-      "Why is there a 256 MiB limit on burned-in MP4 renders, and what if my video is longer?",
+      "How large can a captioned MP4 be, and what if my video exceeds the limit?",
     answer: (
       <p>
-        Rendered captioned MP4 files have a 256 MiB operational safety limit to
-        keep cloud rendering fast and reliable. If a long or high-bitrate video
-        exceeds 256 MiB during MP4 rendering, your UTF-8 <strong>TXT</strong>,{" "}
-        <strong>SRT</strong>, and <strong>VTT</strong> files remain fully
-        downloadable so you can attach them directly in YouTube Studio or your
-        local desktop editor.
+        The maximum size per captioned MP4 is {MP4_SIZE_LIMITS}. If a long or
+        high-bitrate video exceeds your output limit, your UTF-8{" "}
+        <strong>TXT</strong>, <strong>SRT</strong>, and <strong>VTT</strong>{" "}
+        files remain fully downloadable so you can attach them directly in
+        YouTube Studio or your local desktop editor.
       </p>
     ),
   },

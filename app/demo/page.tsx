@@ -128,8 +128,7 @@ export default function CaptionDemo() {
               <code>dir=&quot;rtl&quot;</code>) or English/Roman Urdu input (
               <code>dir=&quot;ltr&quot;</code>) and watch the monitor frame
               update immediately. In full Studio, you also adjust cue start and
-              end times in seconds alongside local playback of your original
-              recording.
+              end times in seconds while playing the project’s saved recording.
             </p>
           </li>
           <li>

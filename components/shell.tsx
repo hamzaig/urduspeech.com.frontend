@@ -23,6 +23,17 @@ const links = [
 ];
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  if (path === "/studio/admin") return children;
+  return <StudioShell path={path}>{children}</StudioShell>;
+}
+
+function StudioShell({
+  path,
+  children,
+}: {
+  path: string;
+  children: React.ReactNode;
+}) {
   const router = useRouter();
   const projectRoute = path.startsWith("/studio/projects/");
   const [navOpen, setNavOpen] = useState(false);
@@ -142,16 +153,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
               );
             })}
             {admin && (
-              <Link
-                href="/studio/admin"
-                className={
-                  "nav-link " + (path === "/studio/admin" ? "active" : "")
-                }
-                aria-current={path === "/studio/admin" ? "page" : undefined}
-              >
+              <a href="/admin" className="nav-link">
                 <Settings size={18} aria-hidden="true" />
                 Operations
-              </Link>
+              </a>
             )}
             {projectRoute && session && (
               <button

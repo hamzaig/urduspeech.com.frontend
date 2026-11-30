@@ -203,7 +203,7 @@ export default function UrduTranscription() {
             <PencilLine size={24} aria-hidden="true" />
             <h3>3. Review names, numbers, and mixed phrases</h3>
             <p>
-              Read the draft in Studio alongside a local preview of your
+              Read the draft in Studio while playing the project’s saved
               recording. Check proper names, figures, unclear words, and spoken
               Urdu mixed with English terms, and accept or reject any flagged AI
               correction suggestions.
@@ -378,7 +378,7 @@ export default function UrduTranscription() {
             <h3>Interviews and reporting</h3>
             <p>
               Upload recorded Urdu interviews to review exact phrasing, verify
-              names and figures against local playback, and copy verified
+              names and figures against the saved recording, and copy verified
               quotations into articles.
             </p>
           </li>

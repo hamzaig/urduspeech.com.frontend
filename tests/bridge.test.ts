@@ -71,6 +71,8 @@ test("only known public product paths are bridged", () => {
   assert.equal(allowedRoute("/v1/projects", "GET"), true);
   assert.equal(allowedRoute("/v1/projects", "PUT"), false);
   assert.equal(allowedRoute("/v1/admin/settings", "GET"), true);
+  assert.equal(allowedRoute("/v1/admin/overview", "GET"), true);
+  assert.equal(allowedRoute("/v1/admin/overview", "POST"), false);
   assert.equal(allowedRoute("/v1/admin/render-feedback", "GET"), true);
   assert.equal(allowedRoute("/v1/admin/render-feedback", "POST"), false);
   for (const path of ["feedback-prompt", "feedback"]) {

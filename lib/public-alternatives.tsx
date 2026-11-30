@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MP4_LIMITS, PLAN_BY_ID } from "@/lib/plans";
 import type { ReactNode } from "react";
 import type { QuestionItem } from "@/components/marketing";
 
@@ -86,14 +87,14 @@ export const publicAlternatives: readonly AlternativeSpec[] = [
           "Open Studio in your desktop or mobile browser, drop your MP4, and choose Urdu Nastaliq, Roman Urdu, English, or stacked Urdu + English.",
       },
       {
-        step: "Review names and cue timing against local playback",
+        step: "Review names and cue timing against the saved recording",
         detail:
-          "Check brand names, accept or reject conservative AI suggestions, and nudge timestamps with zero extra upload wait.",
+          "Check brand names, accept or reject conservative AI suggestions, and adjust timestamps while playing your project’s saved source.",
       },
       {
         step: "Export burned-in MP4 or bring UTF-8 SRT back",
         detail:
-          "Render a ready-to-post 1080p MP4 (Clean, Social highlight #FFD54F, or Boxed) or export UTF-8 .srt for YouTube Studio and desktop NLEs.",
+          "Render a ready-to-post MP4 (Clean, Social highlight #FFD54F, or Boxed) or export UTF-8 .srt for YouTube Studio and desktop NLEs.",
       },
     ],
     quickMatrix: [
@@ -140,7 +141,7 @@ export const publicAlternatives: readonly AlternativeSpec[] = [
         answer: (
           <p>
             No. Paid plans (Starter PKR 999, Creator PKR 2,499, Studio PKR
-            5,999) export clean 1080p MP4 video without any watermark. Only the
+            5,999) export MP4 at {MP4_LIMITS.paid.videoQuality}. Only the
             10-minute Free trial adds a watermark at up to 720p.
           </p>
         ),
@@ -206,8 +207,7 @@ export const publicAlternatives: readonly AlternativeSpec[] = [
       },
       {
         step: "Test one real Urdu clip in UrduSpeech (10 free min)",
-        detail:
-          "Upload a finished MP4, MOV, MP3, or M4A recording up to 10 minutes (250 MiB) with no card required.",
+        detail: `Upload a finished MP4, MOV, MP3, or M4A recording up to 10 minutes (${PLAN_BY_ID.free.maxUploadLabel}) with no card required.`,
       },
       {
         step: "Pick your script preset and save defaults",
@@ -238,8 +238,7 @@ export const publicAlternatives: readonly AlternativeSpec[] = [
       },
       {
         factor: "Export independence",
-        urduSpeech:
-          "Unlimited UTF-8 TXT, SRT, VTT plus 1080p MP4 on paid tiers",
+        urduSpeech: `Unlimited UTF-8 TXT, SRT, VTT plus MP4 at ${MP4_LIMITS.paid.videoQuality} on paid tiers`,
         competitor: "Feature caps and watermark removal vary by USD plan",
       },
     ],
@@ -307,8 +306,7 @@ export const publicAlternatives: readonly AlternativeSpec[] = [
       },
       {
         title: "Long-form episode support up to 3 to 6 hours",
-        detail:
-          "Creator supports single recordings up to 180 minutes (3 hours) and Studio supports up to 360 minutes (6 hours), under the <2 GiB scan cap.",
+        detail: `Creator supports recordings up to 180 minutes (3 hours) and Studio up to 360 minutes (6 hours). Both allow uploads of ${PLAN_BY_ID.creator.maxUploadLabel} per file.`,
       },
       {
         title: "Urdu show notes + English subtitles from one master file",
@@ -335,7 +333,7 @@ export const publicAlternatives: readonly AlternativeSpec[] = [
       {
         step: "Export clean AAC M4A / MP3 audio or 1080p MP4 video",
         detail:
-          "For 2-to-6-hour episodes where raw 4K video exceeds 2 GiB, export a lightweight M4A/MP3 audio master for fast transcription and YouTube SRT/VTT generation.",
+          "For 2-to-6-hour episodes where raw 4K video exceeds your upload limit, export a lightweight M4A/MP3 audio master for fast transcription and YouTube SRT/VTT generation.",
       },
       {
         step: "Choose Urdu, Roman Urdu, English, or bilingual output",
@@ -345,7 +343,7 @@ export const publicAlternatives: readonly AlternativeSpec[] = [
       {
         step: "Render vertical Nastaliq promo clips for Reels & Shorts",
         detail:
-          "Upload 60-to-90-second episode highlights to render burned-in 1080p Nastaliq or bilingual MP4 clips for social distribution.",
+          "Upload 60-to-90-second episode highlights to render burned-in Nastaliq or bilingual MP4 clips for social distribution.",
       },
     ],
     quickMatrix: [
@@ -404,7 +402,7 @@ export const publicAlternatives: readonly AlternativeSpec[] = [
         ),
       },
       {
-        question: "What if my full 4K podcast video is larger than 2 GiB?",
+        question: "What if my full 4K podcast video exceeds my upload limit?",
         answer: (
           <p>
             Upload a compressed 1080p MP4 or an audio-only M4A/MP3 bounce (which

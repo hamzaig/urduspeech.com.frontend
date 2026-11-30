@@ -2,9 +2,20 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Upload, FileVideo, X, ShieldCheck, Languages, Type, Palette, SlidersHorizontal, Sparkles } from "lucide-react";
+import {
+  Upload,
+  FileVideo,
+  X,
+  ShieldCheck,
+  Languages,
+  Type,
+  Palette,
+  SlidersHorizontal,
+  Sparkles,
+} from "lucide-react";
 import { api, ApiError, mutation, explain } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
+import { formatUploadLimit } from "@/lib/plans";
 import type {
   Defaults,
   CreatedProject,
@@ -97,17 +108,14 @@ function NewProjectWizard() {
       return;
     }
     if (cap && f.size > cap.maxUploadBytes) {
-      const capLabel =
-        cap.maxUploadBytes < 1024 ** 3
-          ? `${Math.round(cap.maxUploadBytes / 1024 ** 2)} MiB`
-          : `${(cap.maxUploadBytes / 1024 ** 3).toFixed(1)} GiB`;
+      const capLabel = formatUploadLimit(cap.maxUploadBytes);
       const canUpgradeSize =
-        usage?.plan.slug === "free" || usage?.plan.slug === "starter";
+        policy?.plans.some((p) => f.size <= p.maxUploadBytes) ?? false;
       setOversizeUpgradeHint(canUpgradeSize);
       setError(
         canUpgradeSize
-          ? `This file (${(f.size / 1024 ** 2).toFixed(0)} MiB) is above your ${usage?.plan.name} plan upload limit (${capLabel}). Upgrade your plan for up to 2 GiB uploads, or export a smaller M4A/MP3 audio bounce.`
-          : `This file is above the ${capLabel} scanning limit. For very large recordings, export a smaller MP4 or a lightweight M4A/MP3 audio bounce to generate TXT, SRT, and VTT.`,
+          ? `This file (${formatUploadLimit(f.size)}) exceeds your ${usage?.plan.name} upload limit (${capLabel}). A higher plan accepts this file size. You can also export a smaller M4A/MP3 audio bounce.`
+          : `This file exceeds your ${usage?.plan.name} upload limit (${capLabel}). Export a smaller MP4 or an M4A/MP3 audio bounce to generate TXT, SRT, and VTT.`,
       );
       return;
     }
@@ -233,21 +241,23 @@ function NewProjectWizard() {
         )
       ) : (
         <div className="wizard-shell wizard-upload">
-          <WizardRail current={0} steps={[
-            { label: "Upload", detail: "", icon: Upload },
-            { label: "Captions", detail: "", icon: Languages },
-            { label: "Font", detail: "", icon: Type },
-            { label: "Style", detail: "", icon: Palette },
-            { label: "Options", detail: "", icon: SlidersHorizontal },
-            { label: "Generate", detail: "", icon: Sparkles },
-          ]} />
+          <WizardRail
+            current={0}
+            steps={[
+              { label: "Upload", detail: "", icon: Upload },
+              { label: "Captions", detail: "", icon: Languages },
+              { label: "Font", detail: "", icon: Type },
+              { label: "Style", detail: "", icon: Palette },
+              { label: "Options", detail: "", icon: SlidersHorizontal },
+              { label: "Generate", detail: "", icon: Sparkles },
+            ]}
+          />
           <div className="upload-form wizard-card wizard-main">
             {error && (
               <div>
                 <ErrorNotice message={error} />
                 {oversizeUpgradeHint && (
                   <p className="field-help">
-                    Need larger uploads up to 1 to 5 GiB and clean original-quality video?{" "}
                     <Link href="/studio/billing">
                       Compare Starter, Creator, and Studio in Billing
                     </Link>
@@ -274,7 +284,7 @@ function NewProjectWizard() {
                 </strong>
                 <span>
                   {file
-                    ? `${(file.size / 1024 ** 2).toFixed(1)} MB, choose a different file`
+                    ? `${(file.size / 1024 ** 2).toFixed(1)} MiB, choose a different file`
                     : "Or drop it here to start your project."}
                 </span>
               </button>
@@ -292,9 +302,9 @@ function NewProjectWizard() {
               />
               {cap && (
                 <p className="field-help">
-                  Up to {(cap.maxUploadBytes / 1024 ** 3).toFixed(1)} GiB and{" "}
-                  {Math.floor(cap.maxSourceSeconds / 60)} minutes per file.
-                  Format and content are checked after upload.
+                  Maximum upload size: {formatUploadLimit(cap.maxUploadBytes)}.
+                  Maximum duration: {Math.floor(cap.maxSourceSeconds / 60)}{" "}
+                  minutes per file. Format and content are checked after upload.
                 </p>
               )}
               <label className="field">
@@ -373,7 +383,10 @@ function NewProjectWizard() {
               </div>
             </section>
           </div>
-          <aside className="upload-aside wizard-card wizard-preview" aria-labelledby="upload-summary">
+          <aside
+            className="upload-aside wizard-card wizard-preview"
+            aria-labelledby="upload-summary"
+          >
             <h2 id="upload-summary">Upload details</h2>
             <dl>
               <div>

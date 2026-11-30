@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MP4_LIMITS, MP4_SIZE_LIMITS } from "@/lib/plans";
 import { ArrowRight, CheckCircle2, Clock, Wallet } from "lucide-react";
 import { Breadcrumbs, PublicPage } from "@/components/public-site";
 import { MarketingIntro, Plans, StartFree } from "@/components/marketing";
@@ -53,7 +54,7 @@ export default function CaptionPlanCalculatorPage() {
       includeOffers: true,
       featureList: [
         "Interactive monthly minute estimator across Reels, TikTok, YouTube videos, podcasts, and voice notes",
-        "Single-recording duration limit and original-quality unwatermarked video matching",
+        `Matches single-recording duration and paid MP4 exports at ${MP4_LIMITS.paid.videoQuality}`,
         "Exact Pakistani rupee (PKR) cost-per-minute breakdown for Free, Starter, Creator, and Studio tiers",
       ],
     }),
@@ -105,10 +106,11 @@ export default function CaptionPlanCalculatorPage() {
             <Wallet size={24} aria-hidden="true" />
             <h3>Fixed PKR prices, local payment rails</h3>
             <p>
-              Every paid tier includes clean original-quality unwatermarked MP4 exports and
-              supports Stripe card checkout plus Pakistani manual verification
-              (Bank transfer, JazzCash, Easypaisa, SadaPay, NayaPay) when
-              enabled.
+              Every paid tier exports MP4 at {MP4_LIMITS.paid.videoQuality}.
+              Smaller videos are never upscaled. The output limit is{" "}
+              {MP4_SIZE_LIMITS}. Paid plans support Stripe card checkout plus
+              Pakistani manual verification (Bank transfer, JazzCash, Easypaisa,
+              SadaPay, NayaPay) when enabled.
             </p>
           </li>
         </ul>
@@ -125,7 +127,7 @@ export default function CaptionPlanCalculatorPage() {
           <ArrowRight size={17} aria-hidden="true" />
         </Link>
         <Link href="/supported-formats">
-          Check file sizes, codecs &amp; 256 MiB MP4 limit{" "}
+          Check file sizes, codecs &amp; MP4 limits{" "}
           <ArrowRight size={17} aria-hidden="true" />
         </Link>
         <Link href="/tools/urdu-subtitle-checker">

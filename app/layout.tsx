@@ -9,9 +9,15 @@ import "./site.css";
 import "./premium.css";
 import "./theme.css";
 import "./ajrak.css";
-import { AnalyticsProvider } from "@/components/analytics-provider";
-import { ThemeProvider } from "@/components/theme-provider";
+import { AppProviders } from "@/components/app-providers";
 import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
+
+const initialTheme = `
+  if (location.pathname === "/admin" || location.pathname.startsWith("/admin/") || location.pathname === "/studio/admin") {
+    document.documentElement.style.colorScheme = "light";
+  } else {
+    ${THEME_INIT_SCRIPT}
+  }`;
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -43,6 +49,8 @@ const SPECULATION_RULES = JSON.stringify({
           { not: { href_matches: "/api/*" } },
           { not: { href_matches: "/studio/*" } },
           { not: { href_matches: "/studio" } },
+          { not: { href_matches: "/admin" } },
+          { not: { href_matches: "/admin/*" } },
           { not: { href_matches: "/auth/*" } },
           { not: { href_matches: "/deletion-status" } },
         ],
@@ -60,20 +68,19 @@ export default function RootLayout({
   return (
     <html lang="en" data-type="software" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: initialTheme }} />
         <script
           type="speculationrules"
           dangerouslySetInnerHTML={{ __html: SPECULATION_RULES }}
         />
       </head>
       <body>
-        <ThemeProvider>
-          <AnalyticsProvider />
+        <AppProviders>
           <a className="skip" href="#main">
             Skip to content
           </a>
           {children}
-        </ThemeProvider>
+        </AppProviders>
       </body>
     </html>
   );

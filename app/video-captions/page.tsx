@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MP4_LIMITS, MP4_SIZE_LIMITS } from "@/lib/plans";
 import {
   ArrowRight,
   Captions,
@@ -65,9 +66,9 @@ const videoCaptionQuestions = [
         required). On the Free plan, rendered captioned MP4 videos are up to
         720p (<code>1280×720</code> landscape or <code>720×1280</code> portrait)
         with a watermark. Paid plans (
-        <Link href="/pricing">Starter, Creator, and Studio</Link>) render at the
-        original resolution (up to 4K) without a watermark. Generated MP4 files currently have a 256 MiB
-        operational safety limit, while TXT, SRT, and VTT files remain
+        <Link href="/pricing">Starter, Creator, and Studio</Link>) render at{" "}
+        {MP4_LIMITS.paid.videoQuality}. Smaller videos are never upscaled. Each
+        MP4 is limited to {MP4_SIZE_LIMITS}. TXT, SRT, and VTT files remain
         downloadable separately.
       </p>
     ),
@@ -165,7 +166,9 @@ export default function VideoCaptions() {
           <p className="free-note">
             10 free minutes once per account, no card required. Free MP4 exports
             up to 720p with watermark.{" "}
-            <Link href="/pricing">See original-quality unwatermarked plans</Link>
+            <Link href="/pricing">
+              See paid plans for original resolution up to 4K
+            </Link>
           </p>
         </MarketingIntro>
         <CaptionStyleGallery preload />
@@ -210,9 +213,9 @@ export default function VideoCaptions() {
             <Clock size={24} aria-hidden="true" />
             <h3>3. Review wording and cue timestamps</h3>
             <p>
-              Inspect each numbered cue alongside a local preview of your
-              recording. Check names, figures, and mixed Urdu/English phrases,
-              and adjust start and end times in seconds so cues never overlap.
+              Play your saved recording alongside each numbered cue. Check
+              names, figures, and mixed Urdu/English phrases, and adjust start
+              and end times in seconds so cues never overlap.
             </p>
           </li>
           <li>
@@ -319,8 +322,9 @@ export default function VideoCaptions() {
                   safe-area margins
                 </td>
                 <td>
-                  Free: up to 720p with watermark; Paid: original resolution (up to 4K) without
-                  watermark; 256 MiB output cap
+                  Free renders {MP4_LIMITS.free.videoQuality}. Paid plans render
+                  at {MP4_LIMITS.paid.videoQuality}. File limits are{" "}
+                  {MP4_SIZE_LIMITS}.
                 </td>
               </tr>
             </tbody>
@@ -361,8 +365,8 @@ export default function VideoCaptions() {
             <h3>Orientation, HDR, and file limits</h3>
             <p>
               Landscape, portrait, and square videos keep their aspect ratio up
-              to your plan’s tier (720p on Free, original resolution on paid plans). Properly tagged BT.2020 HLG or
-              PQ HDR phone videos are tone-mapped to SDR BT.709 MP4. See{" "}
+              to your plan’s resolution limit. Properly tagged BT.2020 HLG or PQ
+              HDR phone videos are tone-mapped to SDR BT.709 MP4. See{" "}
               <Link href="/supported-formats">
                 supported formats and render limits
               </Link>{" "}
@@ -411,7 +415,7 @@ export default function VideoCaptions() {
         <div className="product-actions">
           <StartFree />
           <Link href="/pricing" className="button secondary">
-            Compare plans &amp; original-quality exports
+            Compare plans and export resolutions
           </Link>
         </div>
       </section>

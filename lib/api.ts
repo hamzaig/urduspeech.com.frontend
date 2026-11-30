@@ -6,6 +6,10 @@ export class ApiError extends Error {
     super(code);
   }
 }
+
+export const operatorAccessLost = "urduspeech:operator-access-lost";
+export type LostOperatorAccess = "anonymous" | "denied";
+
 export async function api<T>(
   path: string,
   options: RequestInit = {},
@@ -20,7 +24,30 @@ export async function api<T>(
   });
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
-    throw new ApiError(response.status, data.code ?? "REQUEST_FAILED");
+    const code = data?.code ?? "REQUEST_FAILED";
+    const endpoint = path.split("?")[0];
+    if (
+      typeof window !== "undefined" &&
+      !options.signal?.aborted &&
+      endpoint.startsWith("/v1/admin/") &&
+      endpoint !== "/v1/admin/session" &&
+      code !== "ADMIN_REAUTH_REQUIRED" &&
+      code !== "RECENT_AUTH_REQUIRED"
+    ) {
+      const method = (options.method ?? "GET").toUpperCase();
+      if (
+        response.status === 401 ||
+        (response.status === 403 &&
+          (method === "GET" || code === "SYSTEM_ADMIN_REQUIRED"))
+      ) {
+        window.dispatchEvent(
+          new CustomEvent<LostOperatorAccess>(operatorAccessLost, {
+            detail: response.status === 401 ? "anonymous" : "denied",
+          }),
+        );
+      }
+    }
+    throw new ApiError(response.status, code);
   }
   if (response.status === 204) return undefined as T;
   return response.json();
