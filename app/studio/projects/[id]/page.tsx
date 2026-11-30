@@ -1,5 +1,5 @@
 "use client";
-import { use, useCallback, useEffect, useRef, useState } from "react";
+import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -22,7 +22,20 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { api, mutation, explain, ApiError } from "@/lib/api";
-import { captionChanges } from "@/lib/caption-edits";
+import {
+  firstDraftProblem,
+  captionReviewHint,
+  captionSavePayload,
+  editCaptionField,
+  hasCaptionEdits,
+  joinCaption,
+  replaceCaptions,
+  splitCaption,
+  MAX_CAPTION_PATCH_BYTES,
+  type CaptionEditResult,
+  type LiteralReplacement,
+  type DraftCue as Cue,
+} from "@/lib/caption-edits";
 import { startDownload } from "@/lib/download";
 import { sameRenderAppearance } from "@/lib/render-appearance";
 import type {
@@ -35,6 +48,7 @@ import type {
   Render,
   ExportFile,
   ProjectActivity,
+  AudioTrackStatus,
   Usage,
 } from "@/lib/contracts";
 import { PageTitle, ErrorNotice, Saved } from "@/components/common";
@@ -44,8 +58,9 @@ import {
   templateLabel,
   templateFrame,
 } from "@/components/caption-template";
-import { ProjectCaptionLines } from "@/components/project-caption-lines";
+import { ProjectCaptionLines, ProjectCaptionTools } from "@/components/project-caption-lines";
 import { ProjectExports } from "@/components/project-exports";
+import { Mp4Preflight } from "@/components/mp4-preflight";
 import { FinalVideoReview } from "@/components/final-video-review";
 import { ProjectStyle } from "@/components/project-style";
 import "./workspace.css";
@@ -63,7 +78,6 @@ import { GenerationPanel } from "@/components/generation-panel";
 import { WizardSteps } from "@/components/wizard-steps";
 import type { CaptionFontChoice } from "@/lib/caption-fonts";
 import { ResumeUpload } from "@/components/resume-upload";
-type Cue = Track["content"]["cues"][number];
 const terminal = ["completed", "failed", "cancelled"];
 const settledJobs = [
   ...terminal,
@@ -99,7 +113,7 @@ function CaptionProject({ id }: { id: string }) {
     [files, setFiles] = useState<ExportFile[]>([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
-    [dirty, setDirty] = useState(false),
+    [editFeedback, setEditFeedback] = useState(""),
     [saved, setSaved] = useState(""),
     [remoteMedia, setRemoteMedia] = useState<{
       url: string;
@@ -125,8 +139,9 @@ function CaptionProject({ id }: { id: string }) {
   >();
   const [mediaPhase, setMediaPhase] = useState<MediaCheckPhase>("verifying");
   const mediaReady = mediaPhase === "ready";
-  const [maxRenderHeight, setMaxRenderHeight] =
-    useState<Usage["plan"]["maxRenderHeight"]>(720);
+  const [renderPlan, setRenderPlan] = useState<Usage["plan"] | null>(null);
+  const [renderPreflight, setRenderPreflight] =
+    useState<AudioTrackStatus["renderPreflight"]>();
   const [uploadId, setUploadId] = useState<string | null>(null);
   const [tool, setTool] = useState<"captions" | "style">("captions");
   const [previewEnlarged, setPreviewEnlarged] = useState(false);
@@ -142,12 +157,18 @@ function CaptionProject({ id }: { id: string }) {
   const [mediaDimensions, setMediaDimensions] = useState<{
     width: number;
     height: number;
+    durationMs: number;
   } | null>(null);
   const [previewPosition, setPreviewPosition] = useState<number | null>(null);
   const player = useRef<HTMLMediaElement>(null);
   // Resume point and retry budget when a signed storage URL lapses mid-session.
   const resumeAt = useRef(0);
   const previewRetries = useRef(0);
+  const replacements = useRef<LiteralReplacement[]>([]);
+  const dirty = useMemo(
+    () => !!track && hasCaptionEdits(track.content.cues, cues),
+    [track, cues],
+  );
   const pendingCaptionSave = useRef<{
     trackId: string;
     etag: string;
@@ -223,6 +244,8 @@ function CaptionProject({ id }: { id: string }) {
     if (!alive.current) return;
     setTranscript(recoveredTranscript);
     if (initialTrack) {
+      replacements.current = [];
+      setEditFeedback("");
       setTrack(initialTrack);
       setCues(initialTrack.content.cues);
     }
@@ -336,6 +359,7 @@ function CaptionProject({ id }: { id: string }) {
     !!track?.content.timingReady &&
     !track.parentTrackId &&
     track.content.variant === (project.settings.outputVariant ?? "urdu") &&
+    renderPreflight !== null &&
     !remoteMedia?.audio &&
     (render?.trackId !== track.id || render.presetVersionId !== preset);
   useEffect(() => {
@@ -343,9 +367,13 @@ function CaptionProject({ id }: { id: string }) {
     const trackId = track.id;
     const controller = new AbortController();
     const seen = new Set<string>();
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     let delay = 2500;
     let polling = false;
+    function schedule() {
+      timer = setTimeout(discover, delay);
+      delay = Math.min(delay * 2, 60000);
+    }
     async function discover() {
       if (document.hidden || polling || controller.signal.aborted) return;
       clearTimeout(timer);
@@ -372,17 +400,17 @@ function CaptionProject({ id }: { id: string }) {
         polling = false;
       }
       if (controller.signal.aborted) return;
-      delay = Math.min(delay * 2, 60000);
-      timer = setTimeout(discover, delay);
+      schedule();
     }
-    timer = setTimeout(discover, delay);
+    if (exportOpen) void discover();
+    else schedule();
     document.addEventListener("visibilitychange", discover);
     return () => {
       controller.abort();
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", discover);
     };
-  }, [id, expectAutoRender, track?.id, preset, render?.id]);
+  }, [id, expectAutoRender, track?.id, preset, render?.id, exportOpen]);
 
   useEffect(() => {
     function showLinkedPanel() {
@@ -518,61 +546,152 @@ function CaptionProject({ id }: { id: string }) {
     ) => {
       setCues((old) =>
         old.map((c, i) =>
-          i === index ? { ...c, [key]: value, granularity: "customer" } : c,
+          i === index
+            ? editCaptionField(c, key, value, track?.content.variant ?? "")
+            : c,
         ),
       );
-      setDirty(true);
+      setEditFeedback("");
+      setError("");
       setSaved("");
     },
-    [],
+    [track?.content.variant],
   );
+  const applyEdit = useCallback((result: CaptionEditResult) => {
+    setError("");
+    if ("error" in result) {
+      setEditFeedback(result.error);
+      return;
+    }
+    player.current?.pause();
+    setCues(result.cues);
+    setSaved("");
+    setEditFeedback(result.message);
+    if (result.focus !== undefined) {
+      const position = result.focus;
+      setPreviewPosition(position);
+      requestAnimationFrame(() =>
+        document
+          .getElementById("caption-line-" + position)
+          ?.querySelector("button")
+          ?.focus(),
+      );
+    }
+  }, []);
+  const join = useCallback(
+    async (index: number) => {
+      if (!track) return;
+      const applyJoin = (source?: string) =>
+        applyEdit(
+          joinCaption(
+            cues,
+            index,
+            track.content.variant,
+            track.content.mediaDurationMs,
+            source,
+          ),
+        );
+      const a = cues[index],
+        b = cues[index + 1];
+      const hasGap =
+        a &&
+        b &&
+        Math.min(a.sourceEnd, b.sourceEnd) <
+          Math.max(a.sourceStart, b.sourceStart);
+      if (!hasGap) return applyJoin();
+      if (transcript?.id === track.sourceVersionId)
+        return applyJoin(transcript.text);
+      if (track.content.variant === "urdu" && !track.parentTrackId)
+        return applyJoin(track.content.plainText);
+      await action(async () => {
+        const source = await api<Transcript>(
+          "/v1/transcripts/" + track.sourceVersionId,
+        ).catch(() => null);
+        if (!source || source.id !== track.sourceVersionId) {
+          setEditFeedback(
+            "The source transcript could not be loaded. Try joining again or keep these captions separate.",
+          );
+          return;
+        }
+        applyJoin(source.text);
+      });
+    },
+    [track, transcript, cues, applyEdit],
+  );
+  function splitAtPlayhead() {
+    if (!track) return;
+    const media = player.current;
+    const at = media && media.readyState > 0 ? media.currentTime * 1000 : time;
+    applyEdit(
+      splitCaption(
+        cues,
+        at,
+        track.content.variant,
+        track.content.mediaDurationMs,
+      ),
+    );
+  }
+  function replaceAll(find: string, replacement: string) {
+    if (!track) return;
+    if (!dirty) replacements.current = [];
+    const result = replaceCaptions(
+      cues,
+      find,
+      replacement,
+      track.content.variant,
+      track.content.mediaDurationMs,
+      replacements.current.length,
+    );
+    if ("cues" in result)
+      replacements.current = hasCaptionEdits(track.content.cues, result.cues)
+        ? [...replacements.current, { find, replace: replacement }]
+        : [];
+    applyEdit(result);
+  }
   async function switchTrack(next: string) {
     if (dirty && !window.confirm("Discard unsaved caption changes?")) return;
     await action(async () => {
       const t = await api<Track>("/v1/caption-tracks/" + next);
       setTrack(t);
       setCues(t.content.cues);
-      setDirty(false);
+      replacements.current = [];
+      setPreviewPosition(null);
+      setEditFeedback("");
     });
   }
   async function save() {
     if (!track) return;
     await action(async () => {
-      const changes = captionChanges(track.content.cues, cues);
-      if (!changes.length) {
-        setDirty(false);
+      setEditFeedback("");
+      const payload = captionSavePayload(
+        track.content.cues,
+        cues,
+        replacements.current,
+      );
+      if (!payload) return;
+      const problem = firstDraftProblem(track.content, cues);
+      if (problem) {
+        const c = cues[problem.index];
+        setEditFeedback(`Caption ${problem.index + 1}: ${problem.message}`);
+        const row = document.getElementById("caption-line-" + c.position);
+        if (problem.field === "timing")
+          row?.querySelector("details")?.setAttribute("open", "");
+        requestAnimationFrame(() =>
+          row
+            ?.querySelector<HTMLElement>(
+              problem.field === "timing" ? "input" : "textarea",
+            )
+            ?.focus(),
+        );
         return;
       }
-      for (let i = 0; i < cues.length; i++) {
-        const c = cues[i];
-        if (
-          !c.text.trim() ||
-          !Number.isInteger(c.startMs) ||
-          !Number.isInteger(c.endMs) ||
-          c.startMs < 0 ||
-          c.endMs <= c.startMs ||
-          c.endMs > track.content.mediaDurationMs ||
-          (i > 0 && c.startMs < cues[i - 1].endMs)
-        ) {
-          const reason = !c.text.trim()
-            ? "Enter some text."
-            : i > 0 && c.startMs < cues[i - 1].endMs
-              ? "Its start time overlaps the previous line."
-              : "Set its end after its start and within the recording.";
-          setError(`Caption ${i + 1}: ${reason}`);
-          const row = document.getElementById("caption-line-" + c.position);
-          if (row && c.text.trim())
-            row.querySelector("details")?.setAttribute("open", "");
-          requestAnimationFrame(() =>
-            (c.text.trim()
-              ? row?.querySelector("input")
-              : row?.querySelector("textarea")
-            )?.focus(),
-          );
-          return;
-        }
+      const body = JSON.stringify(payload);
+      const oversized =
+        "These changes are too large for one save. Save fewer edits per version.";
+      if (new Blob([body]).size > MAX_CAPTION_PATCH_BYTES) {
+        setEditFeedback(oversized);
+        return;
       }
-      const body = JSON.stringify({ changes });
       const pending = pendingCaptionSave.current;
       const key =
         pending?.trackId === track.id &&
@@ -586,14 +705,41 @@ function CaptionProject({ id }: { id: string }) {
         body,
         key,
       };
-      const t = await api<Track>("/v1/caption-tracks/" + track.id, {
-        method: "PATCH",
-        body,
-        headers: {
-          "If-Match": track.etag,
-          "Idempotency-Key": key,
-        },
-      });
+      let t: Track;
+      try {
+        t = await api<Track>("/v1/caption-tracks/" + track.id, {
+          method: "PATCH",
+          body,
+          headers: { "If-Match": track.etag, "Idempotency-Key": key },
+        });
+      } catch (e) {
+        if (
+          e instanceof ApiError &&
+          ["CAPTION_VERSION_CONFLICT", "CAPTION_SOURCE_CHANGED"].includes(
+            e.code,
+          )
+        ) {
+          setEditFeedback(
+            "A newer version is available. Your draft is still here. Select the latest caption track to edit and save it.",
+          );
+          const list = await api<TrackList>(
+            `/v1/projects/${id}/caption-tracks`,
+          ).catch(() => null);
+          if (list) setTracks(list.tracks);
+          return;
+        }
+        if (e instanceof ApiError && e.code === "CAPTION_SOURCE_GAP") {
+          setEditFeedback(
+            "Transcript text between these captions has no timing. Keep them separate and use Export to download the full TXT.",
+          );
+          return;
+        }
+        if (e instanceof ApiError && e.status === 413) {
+          setEditFeedback(oversized);
+          return;
+        }
+        throw e;
+      }
       pendingCaptionSave.current = null;
       setTrack(t);
       setCues(t.content.cues);
@@ -608,7 +754,7 @@ function CaptionProject({ id }: { id: string }) {
         },
         ...old.filter((entry) => entry.id !== t.id),
       ]);
-      setDirty(false);
+      replacements.current = [];
       setSaved("Caption changes saved.");
     });
   }
@@ -701,7 +847,8 @@ function CaptionProject({ id }: { id: string }) {
       setTranscript(t);
       setTrack(null);
       setCues([]);
-      setDirty(false);
+      replacements.current = [];
+      setEditFeedback("");
       setSaved(
         "Correction decision saved. Reload captions when derivation finishes.",
       );
@@ -709,10 +856,21 @@ function CaptionProject({ id }: { id: string }) {
   }
   const selectCue = useCallback((cue: Cue, play: boolean) => {
     setPreviewPosition(cue.position);
-    setTime(cue.startMs);
     const el = player.current;
-    if (!el || el.readyState === 0) return;
-    if (!play) el.pause();
+    if (!el || el.readyState === 0) {
+      setTime((at) =>
+        !play && at >= cue.startMs && at < cue.endMs ? at : cue.startMs,
+      );
+      return;
+    }
+    if (!play) {
+      el.pause();
+      const at = Math.round(el.currentTime * 1000);
+      if (at >= cue.startMs && at < cue.endMs) {
+        setTime(at);
+        return;
+      }
+    }
     const at = Math.max(
       0,
       Math.min(
@@ -724,6 +882,25 @@ function CaptionProject({ id }: { id: string }) {
     setTime(at * 1000);
     if (play) void el.play().catch(() => {});
   }, []);
+  const englishFirst = useMemo(() => {
+    if (track?.content.variant !== "bilingual") return false;
+    const order =
+      transcript?.id === track.sourceVersionId
+        ? transcript.variants.find((v) => v.kind === "bilingual")?.content
+            .bilingualOrder
+        : null;
+    if (order) return order === "english-first";
+    // An older version can predate the current project settings. The saved lines retain their order.
+    for (const cue of track.content.cues) {
+      const lines = cue.text.split("\n");
+      if (lines.length !== 2) continue;
+      const [first, second] = lines.map((line) =>
+        /\p{Script=Arabic}/u.test(line),
+      );
+      if (first !== second) return second;
+    }
+    return project?.settings.bilingualOrder === "english-first";
+  }, [track, transcript, project?.settings.bilingualOrder]);
   const activeCue = cues.find((c) => time >= c.startMs && time < c.endMs);
   const playableMedia = previewState === "ready" ? remoteMedia : null;
   const activeTool = playableMedia?.audio ? "captions" : tool;
@@ -742,8 +919,7 @@ function CaptionProject({ id }: { id: string }) {
     const controller = new AbortController();
     api<Usage>("/v1/usage", { signal: controller.signal })
       .then(({ plan }) => {
-        if (!controller.signal.aborted)
-          setMaxRenderHeight(plan.maxRenderHeight);
+        if (!controller.signal.aborted) setRenderPlan(plan);
       })
       .catch(() => {});
     return () => controller.abort();
@@ -781,12 +957,13 @@ function CaptionProject({ id }: { id: string }) {
     ? templateLabel(renderedPreset)
     : (render?.presetVersionId.split(":")[0].replaceAll("-", " ") ??
       "Saved style");
+  const reviewHint = track ? captionReviewHint(track.content.timingReady, track.content.qa.defects) : null;
   const videoBlock =
     appearanceStatus === "saving"
       ? "Saving your style and placement…"
       : appearanceStatus === "error"
         ? "Close Export and retry saving your style before creating the video."
-        : playableMedia?.audio
+        : renderPreflight === null || playableMedia?.audio
           ? "This project contains audio only. You can download the subtitle files below."
           : previewState === "expired"
             ? "The source video has expired. Available downloads are listed here."
@@ -800,6 +977,16 @@ function CaptionProject({ id }: { id: string }) {
                     ? "Choose a caption template in Style before exporting."
                     : "";
   const download = (path: string) => action(() => startDownload(path));
+  const preflight = {
+    details: renderPreflight,
+    plan: renderPlan,
+    sourceFrame: mediaDimensions,
+    durationMs: track?.content.mediaDurationMs ?? mediaDimensions?.durationMs,
+    audioOnly: remoteMedia?.audio,
+  };
+  const automaticMp4 = project?.settings.autoEmbed === true && previewState !== "expired" && (
+    <Mp4Preflight {...preflight} automatic />
+  );
   const cancelAction = generating && job.capabilities.canCancel && (
     <button
       className="secondary"
@@ -813,7 +1000,7 @@ function CaptionProject({ id }: { id: string }) {
           "quota_reserved",
         ].includes(job.state) &&
           !window.confirm(
-            "Processing has already started, so these minutes will still be used. Retrying this file later will not charge them again. Cancel processing?",
+            "Cancelling now uses the reserved minutes. If your transcript has not been delivered yet, you can retry this upload in this project without using minutes again. Cancel processing?",
           )) ||
         action(async () =>
           setJob(
@@ -834,6 +1021,9 @@ function CaptionProject({ id }: { id: string }) {
     failure && failure.recovery !== "retry"
       ? recoveryLinks[failure.recovery]
       : null;
+  const canRegenerate =
+    !!track && !job?.capabilities.canonicalText && !recoveryLink && !generating && mediaReady &&
+    !uploadId && (!job || settledJobs.includes(job.state));
   const processingStatus =
     failure?.title ??
     job?.state.replaceAll("_", " ") ??
@@ -855,7 +1045,11 @@ function CaptionProject({ id }: { id: string }) {
           <ChevronDown size={17} aria-hidden="true" />
         </summary>
         <div className="processing-grid">
-          <MediaReadiness projectId={id} onPhaseChange={setMediaPhase} />
+          <MediaReadiness
+            projectId={id}
+            onPhaseChange={setMediaPhase}
+            onRenderPreflightChange={setRenderPreflight}
+          />
           <section className="job-status" aria-label="Transcription">
             <p>
               {job
@@ -871,18 +1065,14 @@ function CaptionProject({ id }: { id: string }) {
                 )}
               </>
             )}
+            {canRegenerate && automaticMp4}
             <div className="actions">
-              {track &&
-                !recoveryLink &&
-                !generating &&
-                mediaReady &&
-                !uploadId &&
-                (!job || settledJobs.includes(job.state)) && (
-                  <button onClick={startProcessing} disabled={busy || dirty}>
-                    <Play size={16} />
-                    Generate again
-                  </button>
-                )}
+              {canRegenerate && (
+                <button onClick={startProcessing} disabled={busy || dirty}>
+                  <Play size={16} />
+                  Generate again
+                </button>
+              )}
               {hasDraft && (
                 <button
                   className="text-button"
@@ -994,6 +1184,7 @@ function CaptionProject({ id }: { id: string }) {
             {!uploadId && !job && !hasDraft && <WizardSteps current={5} />}
             {!uploadId && (focusGeneration || job || mediaReady) && (
               <GenerationPanel
+                mp4Preflight={automaticMp4}
                 job={job}
                 cancelAction={cancelAction}
                 mediaReady={mediaReady}
@@ -1103,6 +1294,7 @@ function CaptionProject({ id }: { id: string }) {
         <aside className="desk-prompt" role="status">
           <strong>Latest caption attempt: {failure.title}.</strong>{" "}
           {failure.detail}{" "}
+          {!recoveryLink && automaticMp4}
           {recoveryLink ? (
             <Link href={recoveryLink.href}>{recoveryLink.label}</Link>
           ) : (
@@ -1207,13 +1399,37 @@ function CaptionProject({ id }: { id: string }) {
                 {dirty ? "Unsaved caption edits" : saved}
               </small>
             )}
-            {track && track.content.qa.defects.length > 0 && (
-              <div className="desk-prompt">
-                Check caption timing before exporting.{" "}
-                {track.content.qa.defects
-                  .map((v) => v.replaceAll("_", " "))
-                  .join(", ")}
-              </div>
+            {reviewHint && <p className="cue-feedback">{reviewHint}</p>}
+            {track && (
+              <>
+                <ProjectCaptionTools
+                  key={track.id}
+                  cues={cues}
+                  busy={busy}
+                  hasMedia={!!playableMedia}
+                  timeMs={time}
+                  durationMs={track.content.mediaDurationMs}
+                  onSeek={(ms) => {
+                    setTime(ms);
+                    setPreviewPosition(
+                      cues.find((c) => c.startMs <= ms && ms < c.endMs)
+                        ?.position ?? null,
+                    );
+                  }}
+                  onSplit={splitAtPlayhead}
+                  onReplace={replaceAll}
+                />
+                {cues.length === 0 && (
+                  <p className="cue-feedback">
+                    No timed captions are available to split or join.
+                  </p>
+                )}
+                {editFeedback && (
+                  <p className="cue-feedback" role="status">
+                    {editFeedback}
+                  </p>
+                )}
+              </>
             )}
             {track ? (
               <ProjectCaptionLines
@@ -1225,6 +1441,8 @@ function CaptionProject({ id }: { id: string }) {
                 playing={player.current?.paused === false}
                 hasMedia={!!playableMedia}
                 busy={busy}
+                englishFirst={englishFirst}
+                onJoin={join}
                 onChange={updateCue}
                 onSelect={selectCue}
               />
@@ -1367,7 +1585,9 @@ function CaptionProject({ id }: { id: string }) {
                   cues={cues}
                   cue={stageCue}
                   playheadMs={time}
-                  maxRenderHeight={maxRenderHeight}
+                  maxRenderHeight={
+                    renderPreflight?.maxRenderHeight ?? renderPlan?.maxRenderHeight
+                  }
                   outputFrame={
                     currentRender &&
                     currentRender.width > 0 &&
@@ -1376,7 +1596,7 @@ function CaptionProject({ id }: { id: string }) {
                           width: currentRender.width,
                           height: currentRender.height,
                         }
-                      : undefined
+                      : renderPreflight?.geometry
                   }
                   placement={placement}
                   fonts={
@@ -1399,6 +1619,7 @@ function CaptionProject({ id }: { id: string }) {
                       setMediaDimensions({
                         width: media.videoWidth,
                         height: media.videoHeight,
+                        durationMs: media.duration * 1000,
                       });
                     setPortrait(
                       media instanceof HTMLVideoElement &&
@@ -1548,6 +1769,7 @@ function CaptionProject({ id }: { id: string }) {
           </p>
         )}
         <ProjectExports
+          preflight={previewState === "expired" ? null : preflight}
           timingReady={track?.content.timingReady ?? false}
           durationMs={track?.content.mediaDurationMs ?? 0}
           canPrepareFiles={!!track || !!transcriptVariant}

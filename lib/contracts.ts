@@ -173,6 +173,37 @@ export type UploadPolicy = {
     limitingReason: null | string;
   }[];
 };
+export type AudioTrackStatus = {
+  mediaId: string;
+  requiredAction: "select_audio_track" | null;
+  audioTracks: {
+    index: number;
+    codec: string;
+    sampleRate: number;
+    channels: number;
+    startMs: number;
+    language?: string;
+  }[];
+  selectedTrack: number | null;
+  renderPreflight?: {
+    geometry: { width: number; height: number } | null;
+    maxRenderHeight: 720 | 1080 | 2160;
+    maxRenderBytes: number;
+    durationMs: number | null;
+    bitrate: {
+      ceilingKbps: number;
+      pressure: "normal" | "size_limited" | "minimum";
+    } | null;
+  } | null;
+  errorCode?:
+    | "ENCRYPTED_MEDIA"
+    | "INVALID_DURATION"
+    | "SOURCE_DURATION_LIMIT"
+    | "MEDIA_SCAN_SIZE_LIMIT"
+    | "UPLOAD_SIZE_LIMIT"
+    | "NO_AUDIO"
+    | "UNSUPPORTED_MEDIA";
+};
 export type UploadSession = {
   id: string;
   mediaId: string;
@@ -571,16 +602,42 @@ export type AdminUserDetail = {
     projects: number;
     uploads: number;
     failedUploads: number;
-    incompleteUploads?: number;
+    incompleteUploads: number;
   };
   jobs: Record<string, number>;
   recentJobs: {
     id: string;
     state: string;
-    errorCode?: string | null;
     createdAt: string;
     updatedAt: string;
     durationSeconds: null | number;
+    errorCode: null | string;
+    stageTimings: {
+      queueWait: {
+        status:
+          "measured" | "in_progress" | "pending" | "retrying" | "unavailable";
+        durationMs: null | number;
+      };
+      audioPrep: {
+        status:
+          "measured" | "in_progress" | "pending" | "retrying" | "unavailable";
+        durationMs: null | number;
+      };
+      transcription: {
+        status:
+          "measured" | "in_progress" | "pending" | "retrying" | "unavailable";
+        durationMs: null | number;
+      };
+      mp4Render: null | {
+        renderId: string;
+        state: "pending" | "rendering" | "completed" | "failed" | "cancelled";
+        timing: {
+          status:
+            "measured" | "in_progress" | "pending" | "retrying" | "unavailable";
+          durationMs: null | number;
+        };
+      };
+    };
   }[];
   payments: {
     id: string;

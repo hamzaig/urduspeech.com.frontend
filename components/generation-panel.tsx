@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AudioLines, Check, Circle, Clock, Play } from "lucide-react";
 import type { JobStatusV1 } from "@/lib/contracts";
 import { jobFailure, recoveryLinks } from "@/lib/processing-failure";
+import { MINUTE_CANCELLATION } from "@/lib/plans";
 
 const milestones = [
   ["media", "Preparing audio"],
@@ -41,14 +42,17 @@ export function GenerationPanel({
   busy,
   onStart,
   cancelAction,
+  mp4Preflight,
 }: {
   job: JobStatusV1 | null;
   mediaReady: boolean;
   busy: boolean;
   onStart: () => void;
   cancelAction: ReactNode;
+  mp4Preflight?: ReactNode;
 }) {
   const failure = jobFailure(job);
+  const delivered = job?.capabilities.canonicalText === true;
   const stopped = !!failure || job?.state === "cancelled";
   const recoveryLink =
     failure && failure.recovery !== "retry"
@@ -84,14 +88,17 @@ export function GenerationPanel({
     detail = failure.detail;
   } else if (job.state === "cancelled") {
     title = "Caption generation cancelled";
-    detail = "You can start again from this project when you’re ready.";
+    detail = delivered
+      ? "Your transcript is available in this project."
+      : "You can start again from this project when you’re ready.";
   } else if (partial) {
     title = "Transcript available";
     detail = "Some caption timings need review.";
   } else if (waiting) {
     title = "Your video is in the Free queue";
-    detail =
-      "Both Free workers are busy. Your video will start automatically when a slot opens.";
+    detail = done.size
+      ? "Both Free workers are busy. Your next stage will resume automatically when a slot opens."
+      : "Both Free workers are busy. Your video will start automatically when a slot opens.";
   } else if (writing) {
     detail = "Writing the captions in your selected format.";
   }
@@ -147,11 +154,21 @@ export function GenerationPanel({
       {recoveryLink && (
         <Link href={recoveryLink.href}>{recoveryLink.label}</Link>
       )}
-      {!recoveryLink && mediaReady && (!job || stopped) && (
-        <button onClick={onStart} disabled={busy}>
-          <Play size={16} />
-          {stopped ? "Try again" : "Generate captions"}
-        </button>
+      {!recoveryLink && !delivered && mediaReady && (!job || stopped) && (
+        <>
+          {mp4Preflight}
+          <p className="field-help" id="generation-minute-policy">
+            {MINUTE_CANCELLATION}
+          </p>
+          <button
+            onClick={onStart}
+            disabled={busy}
+            aria-describedby="generation-minute-policy"
+          >
+            <Play size={16} />
+            {stopped ? "Try again" : "Generate captions"}
+          </button>
+        </>
       )}
       {job && (
         <div className="generation-footer">

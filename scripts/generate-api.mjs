@@ -60,6 +60,7 @@ const mappings = {
   Defaults: response("/v1/me/defaults"),
   PlanCatalog: response("/v1/public/plans"),
   UploadPolicy: response("/v1/public/upload-policy"),
+  AudioTrackStatus: response("/v1/projects/{projectId}/audio-tracks"),
   UploadSession: response("/v1/uploads/{uploadId}"),
   Track: response("/v1/caption-tracks/{trackId}"),
   TrackList: response("/v1/projects/{projectId}/caption-tracks"),

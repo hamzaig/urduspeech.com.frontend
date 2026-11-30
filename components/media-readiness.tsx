@@ -4,18 +4,7 @@ import Link from "next/link";
 import { Check, LoaderCircle } from "lucide-react";
 import { api, ApiError, mutation, explain } from "@/lib/api";
 import { processingFailure, recoveryLinks } from "@/lib/processing-failure";
-type AudioStatus = {
-  mediaId: string;
-  errorCode?: string | null;
-  requiredAction: "select_audio_track" | null;
-  audioTracks: {
-    index: number;
-    language?: string;
-    codec: string;
-    channels: number;
-  }[];
-  selectedTrack: number | null;
-};
+import type { AudioTrackStatus } from "@/lib/contracts";
 
 /** How often to ask again while the upload is still being checked. */
 const POLL_MS = 3000;
@@ -39,11 +28,15 @@ export type MediaCheckPhase =
 export function MediaReadiness({
   projectId,
   onPhaseChange,
+  onRenderPreflightChange,
 }: {
   projectId: string;
   onPhaseChange: (phase: MediaCheckPhase) => void;
+  onRenderPreflightChange?: (
+    value: AudioTrackStatus["renderPreflight"],
+  ) => void;
 }) {
-  const [status, setStatus] = useState<AudioStatus | null>(null),
+  const [status, setStatus] = useState<AudioTrackStatus | null>(null),
     [phase, setPhase] = useState<MediaCheckPhase>("verifying"),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -52,6 +45,10 @@ export function MediaReadiness({
   const started = useRef(Date.now());
   const report = useRef(onPhaseChange);
   report.current = onPhaseChange;
+  useEffect(
+    () => onRenderPreflightChange?.(status?.renderPreflight),
+    [onRenderPreflightChange, status],
+  );
   useEffect(() => report.current(phase), [phase]);
 
   useEffect(() => {
@@ -67,7 +64,7 @@ export function MediaReadiness({
     };
     async function check() {
       try {
-        const result = await api<AudioStatus>(
+        const result = await api<AudioTrackStatus>(
           `/v1/projects/${projectId}/audio-tracks`,
         );
         if (!live) return;

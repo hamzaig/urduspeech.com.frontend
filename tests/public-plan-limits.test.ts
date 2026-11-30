@@ -3,6 +3,8 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import Pricing from "../app/pricing/page";
+import Methodology from "../app/methodology/page";
+import Faq from "../app/faq/page";
 import { Plans } from "../components/marketing";
 import { ThemeProvider } from "../components/theme-provider";
 import {
@@ -19,6 +21,29 @@ import {
   buildWebPageJsonLd,
   publicMetadata,
 } from "../lib/seo";
+
+test("public minute guidance explains cancellation, same-upload retries and early failures", () => {
+  const documents = [
+    ...[Pricing, Methodology, Faq].map((Page) =>
+      renderToStaticMarkup(
+        createElement(ThemeProvider, { children: createElement(Page) }),
+      ),
+    ),
+    ...["pricing", "methodology", "faq"].map((path) =>
+      renderMarkdownMirror([path])!,
+    ),
+    publicDocuments.terms.sections
+      .map(({ body }) => renderToStaticMarkup(body))
+      .join(" "),
+  ];
+  for (const document of documents) {
+    assert.match(document, /cancel during the initial queue or recording check.{0,30}keep your minutes/i);
+    assert.match(document, /preparing audio stage.{0,40}uses the reserved minutes/i);
+    assert.match(document, /retry the same upload in this project/i);
+    assert.match(document, /transcription fails before.{0,90}return/i);
+    assert.doesNotMatch(document, /only (once|when) canonical transcription/i);
+  }
+});
 
 test("commercial tiers retain their terms and advertise effective upload and MP4 limits", () => {
   assert.deepEqual(

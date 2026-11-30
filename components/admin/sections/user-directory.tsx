@@ -489,6 +489,83 @@ function DirectoryUserDetails({
   return <UserDetails {...props} resource={resource} />;
 }
 
+type Job = AdminUserDetail["recentJobs"][number];
+type Timings = NonNullable<Job["stageTimings"]>;
+
+function durationLabel(ms: number) {
+  if (ms < 1) return "<1 ms";
+  if (ms < 1000) return `${Math.round(ms)} ms`;
+  if (ms < 60000) return `${Number((ms / 1000).toFixed(1))} s`;
+  const seconds = Math.floor(ms / 1000);
+  return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+}
+
+function stageLabel(timing?: Timings["audioPrep"]) {
+  if (timing?.status === "in_progress") return "In progress";
+  if (timing?.status === "retrying") return "Waiting to retry";
+  if (timing?.status === "pending") return "Not started";
+  if (
+    timing?.status === "measured" &&
+    typeof timing.durationMs === "number" &&
+    Number.isFinite(timing.durationMs) &&
+    timing.durationMs > 0
+  )
+    return durationLabel(timing.durationMs);
+  return "Unavailable";
+}
+
+export function RecentJob({
+  job,
+}: {
+  job: Omit<Job, "stageTimings"> & { stageTimings?: Timings };
+}) {
+  const timings = job.stageTimings;
+  const render = timings?.mp4Render;
+  return (
+    <li>
+      <PanelTime value={job.createdAt} /> · {job.state.replaceAll("_", " ")}
+      {job.durationSeconds !== null &&
+        job.durationSeconds > 0 &&
+        ` · Source length ${durationLabel(job.durationSeconds * 1000)}`}
+      {job.errorCode && <div>{jobFailure(job)?.title}</div>}
+      <details>
+        <summary>Stage timings</summary>
+        <dl className="ops-facts">
+          <div>
+            <dt>Queue wait</dt>
+            <dd>{stageLabel(timings?.queueWait)}</dd>
+          </div>
+          <div>
+            <dt>Audio prep</dt>
+            <dd>{stageLabel(timings?.audioPrep)}</dd>
+          </div>
+          <div>
+            <dt>Transcription</dt>
+            <dd>{stageLabel(timings?.transcription)}</dd>
+          </div>
+          <div>
+            <dt>{render ? "Latest MP4 render" : "MP4 render"}</dt>
+            <dd>
+              {render === null
+                ? "No render requested"
+                : stageLabel(render?.timing)}
+              {render && (
+                <small>
+                  {" "}
+                  · {render.state} · <code>{render.renderId}</code>
+                </small>
+              )}
+            </dd>
+          </div>
+        </dl>
+        <p>
+          Job <code>{job.id}</code> · Stage times include waits between retries.
+        </p>
+      </details>
+    </li>
+  );
+}
+
 function UserDetails({
   user,
   fresh,
@@ -613,22 +690,7 @@ function UserDetails({
               {detail.recentJobs.length ? (
                 <ul>
                   {detail.recentJobs.map((job) => (
-                    <li key={job.id}>
-                      <PanelTime value={job.createdAt} /> ·{" "}
-                      {job.state.replaceAll("_", " ")}
-                      {job.durationSeconds !== null &&
-                        ` · ${minutes(job.durationSeconds)} min`}
-                      {job.errorCode && (
-                        <div>
-                          {
-                            jobFailure({
-                              state: job.state,
-                              errorCode: job.errorCode,
-                            })?.title
-                          }
-                        </div>
-                      )}
-                    </li>
+                    <RecentJob key={job.id} job={job} />
                   ))}
                 </ul>
               ) : (

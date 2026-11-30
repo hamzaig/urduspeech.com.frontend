@@ -216,7 +216,7 @@ function NewProjectWizard() {
             projectId={resumedProject}
             presets={presets}
             initial={options}
-            maxRenderHeight={usage?.plan.maxRenderHeight}
+            plan={usage?.plan}
           />
         )}
       </div>

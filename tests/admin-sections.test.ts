@@ -12,6 +12,7 @@ import {
   UserDirectory,
 } from "../components/admin/sections";
 import {
+  RecentJob,
   readUserDetail,
   reconcileDirectoryUsers,
   refreshExpandedUser,
@@ -35,6 +36,73 @@ test("each route gets a named subsection, initial loading status and refresh con
     assert.match(html, /<button[^>]*>Refresh [^<]+<\/button>/);
     assert.doesNotMatch(html, /<h1\b|No accounts are listed/);
   }
+});
+
+test("recent job details separate source length, measured stages and outstanding work", () => {
+  const job = {
+    id: "job-1",
+    createdAt: "2026-01-01T00:00:00Z",
+    updatedAt: "2026-01-01T00:11:00Z",
+    state: "timing_transcribing",
+    errorCode: null,
+    durationSeconds: 4,
+  };
+  const html = renderToStaticMarkup(
+    h(RecentJob, {
+      job: {
+        ...job,
+        stageTimings: {
+          queueWait: { status: "measured", durationMs: 0.4 },
+          audioPrep: { status: "measured", durationMs: 1800 },
+          transcription: { status: "in_progress", durationMs: null },
+          mp4Render: null,
+        },
+      },
+    }),
+  );
+  assert.match(html, /Source length[^<]*4 s/);
+  assert.match(html, /Queue wait<\/dt><dd>&lt;1 ms/);
+  assert.match(html, /Audio prep<\/dt><dd>1\.8 s/);
+  assert.match(html, /Transcription<\/dt><dd>In progress/);
+  assert.match(html, /MP4 render<\/dt><dd>No render requested/);
+  const retrying = renderToStaticMarkup(
+    h(RecentJob, {
+      job: {
+        ...job,
+        state: "uploaded",
+        stageTimings: {
+          queueWait: { status: "measured", durationMs: 5 },
+          audioPrep: { status: "retrying", durationMs: null },
+          transcription: { status: "pending", durationMs: null },
+          mp4Render: null,
+        },
+      },
+    }),
+  );
+  assert.match(retrying, /Audio prep<\/dt><dd>Waiting to retry/);
+  assert.match(retrying, /Transcription<\/dt><dd>Not started/);
+  const timedRender = renderToStaticMarkup(
+    h(RecentJob, {
+      job: {
+        ...job,
+        stageTimings: {
+          queueWait: { status: "unavailable", durationMs: null },
+          audioPrep: { status: "unavailable", durationMs: null },
+          transcription: { status: "unavailable", durationMs: null },
+          mp4Render: {
+            renderId: "render-2",
+            state: "completed",
+            timing: { status: "measured", durationMs: 73125 },
+          },
+        },
+      },
+    }),
+  );
+  assert.match(timedRender, /Latest MP4 render<\/dt><dd>1 min 13 s/);
+  assert.match(timedRender, /completed · <code>render-2<\/code>/);
+  const legacy = renderToStaticMarkup(h(RecentJob, { job }));
+  assert.equal((legacy.match(/Unavailable/g) ?? []).length, 4);
+  assert.doesNotMatch(legacy, /No render requested|>0 ms|>0 s/);
 });
 
 test("fresh-only sections lead a returning operator back to their own route", () => {

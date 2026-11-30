@@ -1,5 +1,7 @@
 import {
   MANUAL_PAYMENT_METHODS,
+  MINUTE_CANCELLATION,
+  MINUTE_RESERVATION,
   MP4_LIMITS,
   MP4_SIZE_LIMITS,
   PLAN_BY_ID,
@@ -166,6 +168,7 @@ export function buildLlmsFullTxt(): string {
 ${markdownPlanTable()}
 
 - Audio and video share the same duration-based minute allowance. Unused monthly minutes do not roll over.
+- ${MINUTE_RESERVATION} ${MINUTE_CANCELLATION}
 - Payment methods shown inside Studio Billing: Stripe card checkout (where available) and manual Pakistani local verification via ${MANUAL_PAYMENT_METHODS.join(", ")}.
 
 ## Security, Sub-Processors & Deletion
@@ -194,7 +197,7 @@ export function renderMarkdownMirror(
   }
 
   if (key === "pricing") {
-    return `# UrduSpeech Pricing in Pakistani Rupees (PKR)\n\nCanonical URL: ${SITE_URL}/pricing\n\n${markdownPlanTable()}\n\n${STUDIO_UPLOAD_NOTE} Captioned MP4 limits are ${MP4_SIZE_LIMITS}. Smaller sources are never upscaled.\n\n- All caption templates are included on every plan for MP4 exports.\n- Audio and video share one duration-based minute allowance.\n- Available payment rails inside Studio Billing: card checkout (Stripe) and local manual verification (${MANUAL_PAYMENT_METHODS.join(", ")}).\n- Unused monthly minutes do not roll over.\n- Refund & payment review policy: ${SITE_URL}/refunds\n`;
+    return `# UrduSpeech Pricing in Pakistani Rupees (PKR)\n\nCanonical URL: ${SITE_URL}/pricing\n\n${markdownPlanTable()}\n\n${STUDIO_UPLOAD_NOTE} Captioned MP4 limits are ${MP4_SIZE_LIMITS}. Smaller sources are never upscaled.\n\n- All caption templates are included on every plan for MP4 exports.\n- Audio and video share one duration-based minute allowance.\n- ${MINUTE_RESERVATION} ${MINUTE_CANCELLATION}\n- Available payment rails inside Studio Billing: card checkout (Stripe) and local manual verification (${MANUAL_PAYMENT_METHODS.join(", ")}).\n- Unused monthly minutes do not roll over.\n- Refund & payment review policy: ${SITE_URL}/refunds\n`;
   }
 
   if (key === "about") {
@@ -202,7 +205,7 @@ export function renderMarkdownMirror(
   }
 
   if (key === "methodology") {
-    return `# UrduSpeech AI Transcription & Nastaliq Rendering Methodology\n\nCanonical URL: ${SITE_URL}/methodology\n\n1. **Container inspection & speech-track selection:** Validates real MP3/FLAC/WAV/M4A/MP4/MOV codecs within the effective upload limit for each plan and allows selecting a speech track on multi-track video.\n2. **Canonical Urdu recognition & script outputs:** Produces Urdu script (RTL), Roman Urdu (ur-Latn), English translation, or stacked bilingual Urdu + English (Urdu-first or English-first).\n3. **Conservative AI correction:** Normalizes Urdu Unicode forms (ک/ی) and safe punctuation while protecting numbers, currencies, URLs, emails, and handles. Uncertain suggestions require user Accept/Reject review; AI correction can also be disabled.\n4. **Non-overlapping timing and source playback:** Studio plays the project’s saved source recording from S3. Users scrub the recording and save validated, non-overlapping timestamps.\n5. **Noto Nastaliq safe-area rendering & HDR tone-mapping:** Burned-in MP4 renders use Noto Nastaliq Urdu + Inter, verified safe-area margins, and BT.2020 HLG/PQ to SDR BT.709 tone-mapping. Free renders ${MP4_LIMITS.free.videoQuality}. Paid plans render at ${MP4_LIMITS.paid.videoQuality}. Smaller sources are never upscaled. The MP4 size limit is ${MP4_SIZE_LIMITS}.\n`;
+    return `# UrduSpeech AI Transcription & Nastaliq Rendering Methodology\n\nCanonical URL: ${SITE_URL}/methodology\n\n1. **Container inspection & speech-track selection:** Validates real MP3/FLAC/WAV/M4A/MP4/MOV codecs within the effective upload limit for each plan and allows selecting a speech track on multi-track video. ${MINUTE_RESERVATION} ${MINUTE_CANCELLATION}\n2. **Canonical Urdu recognition & script outputs:** Produces Urdu script (RTL), Roman Urdu (ur-Latn), English translation, or stacked bilingual Urdu + English (Urdu-first or English-first).\n3. **Conservative AI correction:** Normalizes Urdu Unicode forms (ک/ی) and safe punctuation while protecting numbers, currencies, URLs, emails, and handles. Uncertain suggestions require user Accept/Reject review; AI correction can also be disabled.\n4. **Non-overlapping timing and source playback:** Studio plays the project’s saved source recording from S3. Users scrub the recording and save validated, non-overlapping timestamps.\n5. **Noto Nastaliq safe-area rendering & HDR tone-mapping:** Burned-in MP4 renders use Noto Nastaliq Urdu + Inter, verified safe-area margins, and BT.2020 HLG/PQ to SDR BT.709 tone-mapping. Free renders ${MP4_LIMITS.free.videoQuality}. Paid plans render at ${MP4_LIMITS.paid.videoQuality}. Smaller sources are never upscaled. The MP4 size limit is ${MP4_SIZE_LIMITS}.\n`;
   }
 
   if (key === "security") {
