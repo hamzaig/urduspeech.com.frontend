@@ -336,8 +336,9 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             <p>
               <strong>UrduSpeech Studio</strong>
               <br />
-              Review Urdu Nastaliq, Roman Urdu, and English captions alongside
-              local playback before exporting UTF-8 TXT, SRT, VTT, or MP4.
+              Play your project’s saved recording while reviewing Urdu Nastaliq,
+              Roman Urdu, and English captions before exporting UTF-8 TXT, SRT,
+              VTT, or MP4.
             </p>
           </aside>
         )}

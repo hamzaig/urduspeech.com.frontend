@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Plus } from "lucide-react";
-import { PLANS } from "@/lib/plans";
+import { PLANS, PLAN_BY_ID, STUDIO_UPLOAD_NOTE } from "@/lib/plans";
 
 export type QuestionItem = {
   category?: string;
@@ -38,9 +38,9 @@ export const commonQuestions: readonly QuestionItem[] = [
     question: "Can I change the transcript or caption timing?",
     answer: (
       <p>
-        Yes. Review the AI draft in Studio alongside a local preview of your
-        recording, correct names, numbers, or mixed Urdu-English phrases, accept
-        or reject AI suggestions, and adjust cue start and end times in seconds
+        Yes. Play the project’s saved recording alongside the AI draft in
+        Studio, correct names, numbers, or mixed Urdu-English phrases, accept or
+        reject AI suggestions, and adjust cue start and end times in seconds
         before exporting.
       </p>
     ),
@@ -51,9 +51,10 @@ export const commonQuestions: readonly QuestionItem[] = [
     answer: (
       <p>
         You get a one-time 10-minute free allowance per account with no card
-        required. Free uploads can be up to 10 minutes and 100 MiB, with full
-        TXT, SRT, and VTT downloads plus captioned MP4 renders up to 720p with a
-        watermark.
+        required. Free uploads can be up to 10 minutes and{" "}
+        {PLAN_BY_ID.free.maxUploadLabel}. Download TXT, SRT, and VTT or render a
+        captioned MP4 {PLAN_BY_ID.free.videoQuality} (
+        {PLAN_BY_ID.free.maxOutputLabel} per MP4).
       </p>
     ),
   },
@@ -217,7 +218,9 @@ export function Plans({
                 </div>
                 <div>
                   <dt>Video exports</dt>
-                  <dd>{plan.videoQuality}</dd>
+                  <dd>
+                    {plan.videoQuality} (max {plan.maxOutputLabel})
+                  </dd>
                 </div>
                 <div>
                   <dt>Media retention</dt>
@@ -245,6 +248,10 @@ export function Plans({
         })}
       </ul>
       <div className="pricing-footnote">
+        <p>
+          {STUDIO_UPLOAD_NOTE} Smaller videos keep their original resolution
+          without upscaling.
+        </p>
         <p>
           Available payment methods (card checkout via Stripe and manual local
           verification via bank transfer, JazzCash, Easypaisa, SadaPay, and

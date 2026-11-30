@@ -247,8 +247,8 @@ export default function Home() {
               </h2>
               <p>
                 Compare clean, highlighted, and boxed Nastaliq over real
-                lighting, then render an MP4 at your original quality for Reels, TikTok, or
-                YouTube.
+                lighting. Paid plans render MP4s at the original resolution up
+                to 4K for Reels, TikTok, or YouTube.
               </p>
               <Link href="/video-captions" className="home-inline-link">
                 Explore video captions

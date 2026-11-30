@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MP4_LIMITS, PLAN_BY_ID } from "@/lib/plans";
 import type { ReactNode } from "react";
 import type { QuestionItem } from "@/components/marketing";
 import type { OgImageKey } from "@/lib/seo";
@@ -67,7 +68,7 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
     ogImage: "captions",
     appName: "UrduSpeech — Urdu Captions for Instagram Reels & TikTok",
     featureList: [
-      "9:16 portrait video support preserving vertical framing up to 1080p",
+      "9:16 portrait video support preserving the source’s vertical framing",
       "Clean, Social highlight (#FFD54F), and Boxed Nastaliq burned-in presets",
       "Automatic BT.2020 HLG/PQ iPhone HDR to SDR BT.709 tone-mapping",
       "Urdu script, Roman Urdu, English, and stacked bilingual caption modes",
@@ -136,8 +137,8 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
             Choose <strong>Social highlight</strong> (<code>#FFD54F</code> gold)
             for energetic short videos, <strong>Boxed</strong> over busy outdoor
             backgrounds, or <strong>Clean</strong> for minimal talking-head
-            lighting. Paid plans export crisp 1080p vertical MP4 with zero
-            watermark.
+            lighting. Paid plans export vertical MP4 at{" "}
+            {MP4_LIMITS.paid.videoQuality}.
           </p>
         ),
       },
@@ -179,11 +180,10 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         </p>
         <p>
           Rendering a single burned-in captioned MP4 in UrduSpeech Studio gives
-          you one consistent 1080p vertical master with verified safe-area
-          margins, balanced Noto Nastaliq Urdu and Inter sizing for mixed
-          Urdu-English words, and a companion UTF-8 <code>.srt</code> file if
-          you also need captions in Premiere or CapCut. See how UrduSpeech
-          compares directly in{" "}
+          you one vertical master with verified safe-area margins, balanced Noto
+          Nastaliq Urdu and Inter sizing for mixed Urdu-English words, and a
+          companion UTF-8 <code>.srt</code> file if you also need captions in
+          Premiere or CapCut. See how UrduSpeech compares directly in{" "}
           <Link href="/compare/urduspeech-vs-capcut">
             UrduSpeech vs CapCut for Urdu captions
           </Link>
@@ -199,8 +199,9 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
           <p>
             Yes. Portrait (9:16), square (1:1), and landscape (16:9) videos keep
             their original orientation. Free exports render up to 720p (
-            <code>720×1280</code> vertical) with a watermark; paid plans render
-            up to 1080p without a watermark.
+            <code>720×1280</code> vertical) with a watermark. Paid plans render
+            at {MP4_LIMITS.paid.videoQuality}. Smaller videos are never
+            upscaled.
           </p>
         ),
       },
@@ -326,7 +327,7 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         ),
       },
       {
-        title: "3. Edit both scripts against local playback",
+        title: "3. Edit both scripts against the saved recording",
         body: (
           <p>
             Review Urdu spelling and English idioms together inside each cue
@@ -524,9 +525,9 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         title: "3. Review names, prices, and quick pauses",
         body: (
           <p>
-            Play your local audio file inside Studio alongside the draft text to
-            verify spoken numbers, client names, dates, and mixed Urdu-English
-            phrases.
+            Play your project’s saved recording in Studio alongside the draft
+            text to verify spoken numbers, client names, dates, and mixed
+            Urdu-English phrases.
           </p>
         ),
       },
@@ -621,8 +622,8 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         answer: (
           <p>
             Studio will still produce an editable draft, though heavy road noise
-            or wind increases uncertain words. Always replay noisy segments
-            using Studio’s local audio player to verify names and figures.
+            or wind increases uncertain words. Always replay noisy segments in
+            Studio’s source player to verify names and figures.
           </p>
         ),
       },
@@ -726,9 +727,9 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         title: "3. Edit cues and validate timestamps in seconds",
         body: (
           <p>
-            Review text alongside local playback and adjust cue start/end times.
-            Studio prevents overlapping cues and out-of-bounds timestamps before
-            saving a track version.
+            Play the saved source while reviewing text and adjusting cue
+            start/end times. Studio prevents overlapping cues and out-of-bounds
+            timestamps before saving a track version.
           </p>
         ),
       },
@@ -824,8 +825,9 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         answer: (
           <p>
             Yes. The Creator plan supports recordings up to 180 minutes and
-            Studio supports up to 360 minutes (under 2 GiB scanning limit—use a
-            synced audio bounce if your 4K video is larger than 2 GiB).
+            Studio supports up to 360 minutes. Both have a per-file upload limit
+            of {PLAN_BY_ID.creator.maxUploadLabel}. Use a synced audio bounce if
+            your 4K video exceeds that limit.
           </p>
         ),
       },
@@ -874,9 +876,9 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
     appName: "UrduSpeech — YouTube Urdu Subtitles & Closed Captions",
     featureList: [
       "Frame-accurate UTF-8 SRT and VTT exports built for YouTube Studio upload",
-      "Audio-bounce workflow for 4K masters exceeding 2 GiB",
+      "Audio-bounce workflow for 4K masters above the upload limit",
       "Separate Urdu script, Roman Urdu, and English translation outputs",
-      "Burned-in 1080p Nastaliq MP4 renders for YouTube Shorts",
+      "Burned-in Nastaliq MP4 renders for YouTube Shorts",
     ],
     sampleLabel: "YouTube channel subtitle sample",
     sampleCues: [
@@ -909,8 +911,9 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         body: (
           <p>
             Lock your YouTube timeline first so cues never drift. If your 4K
-            master exceeds 2 GiB, upload a matching-length M4A or MP3 audio
-            bounce—it uploads in seconds and generates identical timestamps.
+            master exceeds your upload limit, upload a matching-length M4A or
+            MP3 audio bounce—it uploads in seconds and generates identical
+            timestamps.
           </p>
         ),
       },
@@ -968,7 +971,7 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
       ],
       [
         "9:16 YouTube Shorts (<60 sec)",
-        "Burned-in 1080p Captioned MP4",
+        "Burned-in captioned MP4",
         "Guarantees authentic Noto Nastaliq Urdu styling with Social highlight or Boxed contrast",
       ],
       [
@@ -1107,9 +1110,10 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         title: "1. Upload your episode audio (MP3, WAV, M4A, FLAC) or video",
         body: (
           <p>
-            For 1- to 3-hour video podcasts whose 4K file exceeds 2 GiB, upload
-            the mastered audio mix (MP3 or AAC M4A) so transcription finishes
-            fast while timestamps still align with your full YouTube episode.
+            For 1- to 3-hour video podcasts whose 4K file exceeds your upload
+            limit, upload the mastered audio mix (MP3 or AAC M4A) so
+            transcription finishes fast while timestamps still align with your
+            full YouTube episode.
           </p>
         ),
       },
@@ -1128,7 +1132,7 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         title: "3. Review guest names, quotes, and figures",
         body: (
           <p>
-            Scrub key timestamps against local playback in Studio, verify guest
+            Play the saved recording at key timestamps in Studio, verify guest
             names and statistics, and accept or reject conservative AI
             suggestions before saving.
           </p>
@@ -1151,23 +1155,26 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
       "Pick a plan based on total monthly episode length and longest single recording.",
     tableAria: "Podcast transcription capacity by UrduSpeech plan",
     tableColumns: ["Plan", "Monthly minutes & max episode", "Best for"],
-    tableRows: [
+    tableRows: (
       [
-        "Starter (PKR 999 / mo)",
-        "60 min/mo · max 60 min · 1 GiB · 15-day retention",
-        "Monthly solo podcast, guest interviews, or short video essays",
-      ],
-      [
-        "Creator (PKR 2,499 / mo)",
-        "200 min/mo · max 180 min · <2 GiB · 30-day retention",
-        "Weekly 45-minute Urdu podcasts and active YouTube interview channels",
-      ],
-      [
-        "Studio (PKR 5,999 / mo)",
-        "500 min/mo · max 360 min · <2 GiB · 90-day retention",
-        "Multi-show networks, newsrooms, and marathon 3–6 hour livestreams",
-      ],
-    ],
+        [
+          PLAN_BY_ID.starter,
+          "Monthly solo podcast, guest interviews, or short video essays",
+        ],
+        [
+          PLAN_BY_ID.creator,
+          "Weekly 45-minute Urdu podcasts and active YouTube interview channels",
+        ],
+        [
+          PLAN_BY_ID.studio,
+          "Multi-show networks, newsrooms, and marathon 3–6 hour livestreams",
+        ],
+      ] as const
+    ).map(([plan, audience]) => [
+      `${plan.name} (PKR ${plan.priceDisplay} / mo)`,
+      `${plan.minutes} min/mo · max ${plan.maxDurationMinutes} min · ${plan.maxUploadLabel} · ${plan.retentionDays}-day retention`,
+      audience,
+    ]),
     deepDiveHeading:
       "Multi-guest podcasts: speaker labels and code-switching tips",
     deepDiveBody: (
@@ -1218,8 +1225,9 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         answer: (
           <p>
             Yes—Creator supports single files up to 180 minutes (3 hours) and
-            Studio supports up to 360 minutes (6 hours), provided the file size
-            is under 2 GiB and fits within your remaining monthly minutes.
+            Studio supports up to 360 minutes (6 hours), provided the file fits
+            the upload limit ({PLAN_BY_ID.studio.maxUploadLabel}) and you have
+            enough monthly minutes left.
           </p>
         ),
       },

@@ -12,7 +12,7 @@ wide plan tables as keyboard-focusable scrolling regions.
 The one-time 10-minute trial and PKR 999/2499/5999 monthly prices follow launch-v1.
 Source/render retention is 3/15/30/90 days; text survives media expiry until explicit
 deletion. Upload copy discloses the scanner cap below 2 GiB, and export copy discloses
-the current 256 MiB generated-video bound. Media admission/render changes must pass
+the 100 MiB Free and 256 MiB paid MP4 output limits. Media admission/render changes must pass
 native CI before the advertised HEVC/HLG/PQ support reaches production.
 
 On18November2026 the owner approved payment-issue review and correction/refunds

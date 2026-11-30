@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MP4_LIMITS, PLAN_BY_ID } from "@/lib/plans";
 import {
   ArrowRight,
   Captions,
@@ -86,11 +87,10 @@ const romanUrduQuestions = [
     answer: (
       <p>
         Your account starts with a one-time 10-minute free allowance (no card
-        required) shared across audio and video uploads up to 100 MiB per file.
+        required) shared across audio and video uploads up to {PLAN_BY_ID.free.maxUploadLabel} per file.
         You can download Roman Urdu TXT transcripts and SRT or VTT subtitles, or
-        render a captioned MP4 up to 720p with a watermark. See{" "}
-        <Link href="/pricing">plans and pricing</Link> for original-quality unwatermarked
-        video exports.
+        render a captioned MP4 {MP4_LIMITS.free.videoQuality}.{" "}
+        <Link href="/pricing">Paid plans</Link> export video at {MP4_LIMITS.paid.videoQuality}.
       </p>
     ),
   },

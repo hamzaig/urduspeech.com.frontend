@@ -25,7 +25,7 @@ const PRESETS: readonly CreatorPreset[] = [
       longVideosPerMonth: 1,
       avgLongMinutes: 12,
       voiceNoteMinutesPerMonth: 5,
-      needsClean1080p: true,
+      needsUnwatermarkedVideo: true,
     },
   },
   {
@@ -37,7 +37,7 @@ const PRESETS: readonly CreatorPreset[] = [
       longVideosPerMonth: 6,
       avgLongMinutes: 18,
       voiceNoteMinutesPerMonth: 10,
-      needsClean1080p: true,
+      needsUnwatermarkedVideo: true,
     },
   },
   {
@@ -49,7 +49,7 @@ const PRESETS: readonly CreatorPreset[] = [
       longVideosPerMonth: 4,
       avgLongMinutes: 45,
       voiceNoteMinutesPerMonth: 0,
-      needsClean1080p: true,
+      needsUnwatermarkedVideo: true,
     },
   },
   {
@@ -61,7 +61,7 @@ const PRESETS: readonly CreatorPreset[] = [
       longVideosPerMonth: 10,
       avgLongMinutes: 35,
       voiceNoteMinutesPerMonth: 40,
-      needsClean1080p: true,
+      needsUnwatermarkedVideo: true,
     },
   },
 ];
@@ -234,12 +234,12 @@ export function PlanCalculator({
             <label className="check-row calc-checkbox">
               <input
                 type="checkbox"
-                checked={input.needsClean1080p}
+                checked={input.needsUnwatermarkedVideo}
                 onChange={(e) =>
-                  updateField("needsClean1080p", e.target.checked)
+                  updateField("needsUnwatermarkedVideo", e.target.checked)
                 }
               />
-              <span>I need clean original-quality MP4 exports without watermark</span>
+              <span>I need MP4 exports without a watermark</span>
             </label>
           </div>
         </div>
@@ -261,6 +261,16 @@ export function PlanCalculator({
             <div>
               <dt>Included allowance</dt>
               <dd>{plan.minutes} min</dd>
+            </div>
+            <div>
+              <dt>Max upload</dt>
+              <dd>{plan.maxUploadLabel}</dd>
+            </div>
+            <div>
+              <dt>Captioned MP4</dt>
+              <dd>
+                {plan.videoQuality} (max {plan.maxOutputLabel})
+              </dd>
             </div>
             <div>
               <dt>Plan rate</dt>

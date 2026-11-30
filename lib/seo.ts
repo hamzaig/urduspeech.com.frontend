@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PLANS } from "@/lib/plans";
+import { PLANS, STUDIO_UPLOAD_NOTE } from "@/lib/plans";
 
 export const SITE_URL = "https://urduspeech.com";
 export const SITE_NAME = "UrduSpeech";
@@ -41,7 +41,7 @@ export const OG_IMAGES = {
     url: "/og/pricing.png",
     width: 1200,
     height: 630,
-    alt: "UrduSpeech — Pakistani rupee plans for Urdu transcription and 1080p video captions",
+    alt: "UrduSpeech plans in Pakistani rupees for Urdu transcription and video captions",
   },
   guides: {
     url: "/og/guides.png",
@@ -70,6 +70,19 @@ export const OG_IMAGES = {
 } as const;
 
 export type OgImageKey = keyof typeof OG_IMAGES;
+
+function socialImageUrl(path: string): string {
+  const url = new URL(path, SITE_URL);
+  // /og is served immutable. Give the two revised share cards a fresh cache key.
+  if (
+    url.origin === SITE_URL &&
+    (url.pathname === OG_IMAGES.pricing.url ||
+      url.pathname === OG_IMAGES.captions.url)
+  ) {
+    url.searchParams.set("v", "2");
+  }
+  return url.href;
+}
 
 export function canonicalFor(path: `/${string}`) {
   return path === "/" ? SITE_URL : `${SITE_URL}${path}`;
@@ -106,7 +119,7 @@ export function publicMetadata({
   const canonicalUrl = canonicalFor(path);
   const displayTitle = absoluteTitle ?? `${title} | ${SITE_NAME}`;
   const asset = OG_IMAGES[ogImage];
-  const imageUrl = `${SITE_URL}${asset.url}`;
+  const imageUrl = socialImageUrl(asset.url);
   const imageAlt = ogImageAlt ?? asset.alt;
 
   const openGraphBase = {
@@ -303,9 +316,7 @@ export function buildWebPageJsonLd({
       : {}),
     primaryImageOfPage: {
       "@type": "ImageObject",
-      url: primaryImage.startsWith("http")
-        ? primaryImage
-        : `${SITE_URL}${primaryImage}`,
+      url: socialImageUrl(primaryImage),
       width: 1200,
       height: 630,
     },
@@ -324,7 +335,7 @@ export function buildPlanOffers() {
     priceCurrency: "PKR",
     availability: "https://schema.org/OnlineOnly",
     url: `${SITE_URL}/pricing`,
-    description: plan.summary,
+    description: `${plan.summary} Each upload is limited to ${plan.maxUploadLabel}. MP4 exports support ${plan.videoQuality} and files up to ${plan.maxOutputLabel}.${plan.id === "studio" ? ` ${STUDIO_UPLOAD_NOTE}` : ""}`,
     ...(plan.billingPeriod === "monthly"
       ? {
           priceSpecification: {
@@ -450,7 +461,7 @@ export function buildArticleJsonLd({
     image: [
       {
         "@type": "ImageObject",
-        url: image.startsWith("http") ? image : `${SITE_URL}${image}`,
+        url: socialImageUrl(image),
         width: 1200,
         height: 630,
       },

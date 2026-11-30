@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { api, ApiError, explain, minutes } from "@/lib/api";
 import type { ProjectList, Usage } from "@/lib/contracts";
+import { MP4_LIMITS } from "@/lib/plans";
 import { ErrorNotice, PageTitle, UploadLink } from "@/components/common";
 import { outputLabel } from "@/components/output-options";
 
@@ -111,7 +112,7 @@ export default function Studio() {
             </strong>
             <p>
               {usage.plan.slug === "free"
-                ? "Upgrade to Starter (PKR 999 for 60 min) or Creator (PKR 2,499 for 200 min) for clean original-quality MP4 exports without watermarks and longer recordings. Existing TXT, SRT, and VTT transcripts remain downloadable."
+                ? `Upgrade to Starter (PKR 999 for 60 min) or Creator (PKR 2,499 for 200 min) for longer recordings and MP4 exports at ${MP4_LIMITS.paid.videoQuality}. Existing TXT, SRT, and VTT transcripts remain downloadable.`
                 : "Renew or upgrade in Studio Billing via card checkout or local Pakistani transfer to continue transcribing new recordings."}
             </p>
           </div>
@@ -223,7 +224,7 @@ export default function Studio() {
                 <Circle size={18} aria-hidden="true" />
                 <span>
                   <strong>Review words &amp; timing:</strong> accept or reject
-                  AI suggestions alongside local playback
+                  AI suggestions while playing the saved recording
                 </span>
               </li>
               <li>

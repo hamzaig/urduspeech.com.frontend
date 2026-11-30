@@ -1,4 +1,10 @@
 import Link from "next/link";
+import {
+  MP4_LIMITS,
+  MP4_SIZE_LIMITS,
+  PLANS,
+  STUDIO_UPLOAD_NOTE,
+} from "@/lib/plans";
 import type { DocumentSection } from "@/components/public-site";
 import type { OgImageKey } from "@/lib/seo";
 
@@ -422,8 +428,7 @@ export const publicDocuments: Record<PublicDocumentKey, PublicDocument> = {
     title: "Supported audio, video formats, and upload limits",
     seoTitle: "Supported Audio, Video & Upload Limits",
     breadcrumbLabel: "Supported formats",
-    description:
-      "File containers, codecs, HDR tone-mapping, per-plan upload ceilings, and the 256 MiB MP4 render safety limit explained clearly.",
+    description: `File containers, codecs, HDR tone-mapping, per-plan uploads, and MP4 output limits of ${MP4_SIZE_LIMITS}.`,
     metaDescription:
       "Check supported audio (MP3, FLAC, WAV, M4A) and video (MP4, MOV H.264/HEVC AAC) codecs, iPhone HDR conversion, plan size caps, and MP4 limits.",
     updated: "22 November 2026",
@@ -517,47 +522,30 @@ export const publicDocuments: Record<PublicDocumentKey, PublicDocument> = {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <th scope="row">Free</th>
-                    <td>10 minutes</td>
-                    <td>250 MiB</td>
-                    <td>3 days</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Starter</th>
-                    <td>60 minutes</td>
-                    <td>1 GiB</td>
-                    <td>15 days</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Creator</th>
-                    <td>180 minutes</td>
-                    <td>Less than 2 GiB</td>
-                    <td>30 days</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Studio</th>
-                    <td>360 minutes</td>
-                    <td>Less than 2 GiB</td>
-                    <td>90 days</td>
-                  </tr>
+                  {PLANS.map((plan) => (
+                    <tr key={plan.id}>
+                      <th scope="row">{plan.name}</th>
+                      <td>{plan.maxDurationMinutes} minutes</td>
+                      <td>{plan.maxUploadLabel}</td>
+                      <td>{plan.retentionDays} days</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
             <p>
-              The operational scanning ceiling is strictly{" "}
-              <strong>2 GiB minus one byte</strong> across all plans, alongside
-              your remaining account minute allowance. For long 4K camera
-              recordings that exceed 2 GiB, export a 1080p H.264/AAC proxy from
-              your editor—or upload a clean AAC M4A or MP3 audio bounce if you
-              only need UTF-8 <strong>TXT</strong>, <strong>SRT</strong>, or{" "}
+              {STUDIO_UPLOAD_NOTE} Each recording must also fit your remaining
+              minute allowance. For long 4K recordings above your upload limit,
+              export a 1080p H.264/AAC proxy from your editor—or upload a clean
+              AAC M4A or MP3 audio bounce if you only need UTF-8{" "}
+              <strong>TXT</strong>, <strong>SRT</strong>, or{" "}
               <strong>VTT</strong> files.
             </p>
           </>
         ),
       },
       {
-        title: "Outputs and the 256 MiB rendered MP4 safety limit",
+        title: "Output formats and captioned MP4 size limits",
         body: (
           <>
             <p>
@@ -565,17 +553,18 @@ export const publicDocuments: Record<PublicDocumentKey, PublicDocument> = {
               timed <strong>SRT</strong> or <strong>WebVTT</strong> subtitle
               downloads once timing is ready. Burned-in video captions render to
               H.264 MP4 with AAC audio using Noto Nastaliq Urdu and Inter inside
-              verified safe-area margins. Free plan MP4 exports are capped at
-              720p with a watermark; paid plans render up to 1080p without a
-              watermark.
+              verified safe-area margins. Free exports render{" "}
+              {MP4_LIMITS.free.videoQuality}. Paid plans render at{" "}
+              {MP4_LIMITS.paid.videoQuality}. Smaller sources keep their
+              original dimensions without upscaling.
             </p>
             <p>
-              Generated captioned MP4 files have a{" "}
-              <strong>256 MiB operational safety limit</strong>. A long,
-              high-motion video may exceed 256 MiB even when its source upload
-              passes validation. Transcript and subtitle downloads stay
-              completely independent of video rendering—so for hour-long YouTube
-              episodes, export the SRT or VTT track and attach it directly in{" "}
+              Each captioned MP4 is limited to{" "}
+              <strong>{MP4_SIZE_LIMITS}</strong>. A long, high-motion video may
+              exceed its output limit even when its source upload passes
+              validation. Transcript and subtitle downloads stay completely
+              independent of video rendering—so for hour-long YouTube episodes,
+              export the SRT or VTT track and attach it directly in{" "}
               <Link href="/youtube-urdu-subtitles">YouTube Studio</Link> or your
               non-linear editor.
             </p>

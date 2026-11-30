@@ -319,10 +319,10 @@ export default function UrduAudioToEnglishText() {
             <PencilLine size={24} aria-hidden="true" />
             <h3>3. Review meaning, context, names, and timing</h3>
             <p>
-              Check the English phrasing against your local media preview in
-              Studio. Verify proper nouns, figures, and idioms, and adjust start
-              and end timestamps in seconds, especially on bilingual cues where
-              viewers read two lines.
+              Check the English phrasing against your saved recording in Studio.
+              Verify proper nouns, figures, and idioms, and adjust start and end
+              timestamps in seconds, especially on bilingual cues where viewers
+              read two lines.
             </p>
           </li>
           <li>
@@ -386,8 +386,8 @@ export default function UrduAudioToEnglishText() {
                 </td>
                 <td>
                   Burned-in stacked Nastaliq Urdu + Inter English captions (720p
-                  watermarked on Free; original resolution, unwatermarked, on{" "}
-                  <Link href="/pricing">paid plans</Link>)
+                  watermarked on Free, original resolution up to 4K without a
+                  watermark on <Link href="/pricing">paid plans</Link>)
                 </td>
               </tr>
             </tbody>

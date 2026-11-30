@@ -1,0 +1,100 @@
+.stamp-frame .public-sample-video,
+.caption-style-stage .public-sample-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--color-stage);
+}
+
+.public-sample-video[hidden] {
+  display: none;
+}
+
+.stamp-frame .public-sample-play,
+.caption-style-stage .public-sample-play {
+  position: absolute;
+  inset-inline-start: var(--space-md);
+  inset-block-start: 45%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-control);
+  background: var(--color-stage-pill-bg);
+  color: var(--color-stage-ink);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.public-sample-info {
+  grid-column: 1 / -1;
+  padding: var(--space-xs) var(--space-md) var(--space-md);
+  font-size: var(--text-sm);
+}
+.stamp-hero .public-sample-info {
+  color: var(--color-stage-ink);
+}
+.public-sample-info p {
+  margin: 0 0 var(--space-2xs);
+}
+.public-sample-info summary {
+  display: list-item;
+  width: fit-content;
+  min-height: 32px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 650;
+}
+.public-sample-info ol {
+  padding: 0;
+  list-style: none;
+}
+.public-sample-info li {
+  margin-block: var(--space-xs);
+}
+.public-sample-info li span {
+  display: block;
+  width: fit-content;
+}
+.public-sample-info li span:first-child {
+  font-variant-numeric: tabular-nums;
+}
+.public-sample-info [lang="ur"] {
+  font-family: var(--font-urdu);
+  line-height: 2;
+}
+.public-sample-info a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.caption-style-gallery .public-sample-language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  grid-column: 1 / -1;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+}
+.public-sample-language select {
+  min-height: 44px;
+  padding-inline: var(--space-xs);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+}
+.caption-style-text.public-sample-lines span {
+  display: table;
+  margin-inline: auto;
+}
+.caption-style-text.public-sample-lines span:not([lang="ur"]) {
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  line-height: 1.4;
+}
