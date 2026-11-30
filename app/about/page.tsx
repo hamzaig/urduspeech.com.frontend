@@ -131,9 +131,9 @@ export default function AboutPage() {
             <p>
               Automated AI models can mishear regional names, figures, and noisy
               speech. Instead of hiding uncertainty behind inflated accuracy
-              claims, Studio gives you playback of your saved recording, reviewable
-              accept/reject AI correction cards, and non-overlapping timestamp
-              editing before export.
+              claims, Studio gives you playback of your saved recording,
+              reviewable accept/reject AI correction cards, and non-overlapping
+              timestamp editing before export.
             </p>
           </li>
           <li>

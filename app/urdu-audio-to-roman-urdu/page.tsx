@@ -87,10 +87,11 @@ const romanUrduQuestions = [
     answer: (
       <p>
         Your account starts with a one-time 10-minute free allowance (no card
-        required) shared across audio and video uploads up to {PLAN_BY_ID.free.maxUploadLabel} per file.
-        You can download Roman Urdu TXT transcripts and SRT or VTT subtitles, or
-        render a captioned MP4 {MP4_LIMITS.free.videoQuality}.{" "}
-        <Link href="/pricing">Paid plans</Link> export video at {MP4_LIMITS.paid.videoQuality}.
+        required) shared across audio and video uploads up to{" "}
+        {PLAN_BY_ID.free.maxUploadLabel} per file. You can download Roman Urdu
+        TXT transcripts and SRT or VTT subtitles, or render a captioned MP4{" "}
+        {MP4_LIMITS.free.videoQuality}. <Link href="/pricing">Paid plans</Link>{" "}
+        export video at {MP4_LIMITS.paid.videoQuality}.
       </p>
     ),
   },

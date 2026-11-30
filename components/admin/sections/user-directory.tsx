@@ -1,6 +1,13 @@
 "use client";
 
-import { Suspense, useCallback, useRef, useState, type ReactNode } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { api, ApiError, minutes, money, mutation } from "@/lib/api";
@@ -83,18 +90,41 @@ function DirectoryLink() {
   );
 }
 
-function useUserDetail(id: string) {
+const missingUser = "This account could not be found.";
+type UserSnapshot = (id: string, user: AdminUser | null) => void;
+
+export async function readUserDetail(id: string, signal: AbortSignal) {
+  try {
+    return await api<AdminUserDetail>(`/v1/admin/users/${id}`, { signal });
+  } catch (error) {
+    if (
+      error instanceof ApiError &&
+      error.status === 404 &&
+      error.code === "USER_NOT_FOUND"
+    )
+      return null;
+    throw error;
+  }
+}
+
+function useUserDetail(id: string, publish?: UserSnapshot) {
   const read = useCallback(
-    (_cursor: string | null, signal: AbortSignal) =>
-      api<AdminUserDetail>(`/v1/admin/users/${id}`, { signal }),
-    [id],
+    async (_cursor: string | null, signal: AbortSignal) => {
+      const detail = await readUserDetail(id, signal);
+      if (!signal.aborted) publish?.(id, detail?.user ?? null);
+      return detail;
+    },
+    [id, publish],
   );
   return usePanelRead(read);
 }
 
 function SelectedUser({ id, fresh }: { id: string; fresh: boolean }) {
-  const detail = useUserDetail(id);
   const [notice, setNotice] = useState("");
+  const clearMissingNotice = useCallback<UserSnapshot>((_id, user) => {
+    if (!user) setNotice("");
+  }, []);
+  const detail = useUserDetail(id, clearMissingNotice);
   const user = detail.page?.user;
   return (
     <Panel
@@ -118,7 +148,7 @@ function SelectedUser({ id, fresh }: { id: string; fresh: boolean }) {
           Changing plans or account access requires a recent sign-in.
         </RecentSignIn>
       )}
-      {notice && <Saved>{notice}</Saved>}
+      {user && notice && <Saved>{notice}</Saved>}
       {user ? (
         <div className="ops-rows">
           <UserRow user={user} expanded>
@@ -138,7 +168,7 @@ function SelectedUser({ id, fresh }: { id: string; fresh: boolean }) {
       ) : (
         <>
           <PanelError
-            message={detail.error}
+            message={detail.error || (detail.pending ? "" : missingUser)}
             section="users"
             retry={() => void detail.load()}
           />
@@ -147,6 +177,18 @@ function SelectedUser({ id, fresh }: { id: string; fresh: boolean }) {
       )}
     </Panel>
   );
+}
+
+export function reconcileDirectoryUsers(
+  users: AdminUser[],
+  snapshots: ReadonlyMap<string, AdminUser | null>,
+  filter: Filter,
+) {
+  return users.flatMap((user) => {
+    if (!snapshots.has(user.id)) return [user];
+    const current = snapshots.get(user.id);
+    return current && matchesFilter(current, filter) ? [current] : [];
+  });
 }
 
 function DirectoryPanel({
@@ -160,12 +202,16 @@ function DirectoryPanel({
   const [query, setQuery] = useState(initial);
   const [filter, setFilter] = useState<Filter>("all");
   const [notice, setNotice] = useState("");
+  const [missing, setMissing] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const snapshots = useRef(new Map<string, AdminUser | null>());
   const read = useCallback(
     async (
       before: string | null,
       signal: AbortSignal,
     ): Promise<DirectoryPage> => {
       const params = new URLSearchParams();
+      if (before === null) snapshots.current.clear();
       if (query) params.set("q", query);
       if (filter !== "all") params.set("filter", filter);
       if (before !== null) params.set("before", before);
@@ -173,7 +219,11 @@ function DirectoryPanel({
         "/v1/admin/users" + (params.size ? "?" + params : ""),
         { signal },
       );
-      return { ...result, filter };
+      return {
+        ...result,
+        filter,
+        users: reconcileDirectoryUsers(result.users, snapshots.current, filter),
+      };
     },
     [query, filter],
   );
@@ -182,7 +232,37 @@ function DirectoryPanel({
     appendUsers,
   );
 
+  const publish = useCallback<UserSnapshot>(
+    (id, user) => {
+      snapshots.current.set(id, user);
+      if (!user) {
+        setMissing(true);
+        setNotice("");
+      }
+      setPage(
+        (current) =>
+          current && {
+            ...current,
+            users: reconcileDirectoryUsers(
+              current.users,
+              snapshots.current,
+              current.filter,
+            ),
+          },
+      );
+    },
+    [setPage],
+  );
+
+  function refresh() {
+    setMissing(false);
+    setRevision((value) => value + 1);
+    void load();
+  }
+
   function changed(updated: AdminUser, message: string) {
+    if (snapshots.current.get(updated.id) === null) return;
+    snapshots.current.set(updated.id, updated);
     setNotice(message);
     // An outstanding list or pagination read may predate this write.
     reloadPending();
@@ -218,11 +298,7 @@ function DirectoryPanel({
       title="Account lookup"
       description="Look up account status, usage and payments. Transcripts and media stay private."
       actions={
-        <button
-          type="button"
-          className="ops-secondary"
-          onClick={() => void load()}
-        >
+        <button type="button" className="ops-secondary" onClick={refresh}>
           Refresh users
         </button>
       }
@@ -236,7 +312,8 @@ function DirectoryPanel({
           const submitted = draft.trim();
           setDraft(submitted);
           setNotice("");
-          if (submitted === query) void load();
+          setMissing(false);
+          if (submitted === query) refresh();
           else setQuery(submitted);
         }}
       >
@@ -257,6 +334,7 @@ function DirectoryPanel({
             onChange={(e) => {
               setFilter(e.target.value as Filter);
               setNotice("");
+              setMissing(false);
             }}
           >
             {Object.entries(filters).map(([value, label]) => (
@@ -291,6 +369,11 @@ function DirectoryPanel({
       )}
       {notice && <Saved>{notice}</Saved>}
       <PanelError message={error} section="users" />
+      {missing && (
+        <p role="alert">
+          {missingUser} <DirectoryLink />
+        </p>
+      )}
       <p className="ops-status" role="status">
         {pending
           ? "Loading users…"
@@ -303,11 +386,16 @@ function DirectoryPanel({
         <div className="ops-rows">
           {page.users.map((user) => (
             <UserRow key={user.id} user={user}>
-              <DirectoryUserDetails
-                user={user}
-                fresh={fresh}
-                changed={changed}
-              />
+              {(open) => (
+                <DirectoryUserDetails
+                  user={user}
+                  fresh={fresh}
+                  changed={changed}
+                  open={open}
+                  revision={revision}
+                  publish={publish}
+                />
+              )}
             </UserRow>
           ))}
         </div>
@@ -339,14 +427,16 @@ function UserRow({
 }: {
   user: AdminUser;
   expanded?: boolean;
-  children: ReactNode;
+  children: ReactNode | ((open: boolean) => ReactNode);
 }) {
   const [visited, setVisited] = useState(expanded);
+  const [open, setOpen] = useState(expanded);
   return (
     <details
       className="ops-disclosure"
       open={expanded || undefined}
       onToggle={(e) => {
+        setOpen(e.currentTarget.open);
         if (e.currentTarget.open) setVisited(true);
       }}
     >
@@ -365,13 +455,35 @@ function UserRow({
           )}
         </span>
       </summary>
-      {visited && children}
+      {visited && (typeof children === "function" ? children(open) : children)}
     </details>
   );
 }
 
-function DirectoryUserDetails(props: UserRowProps) {
-  const resource = useUserDetail(props.user.id);
+export function refreshExpandedUser(
+  open: boolean,
+  revision: number,
+  seen: { current: number },
+  reload: () => void,
+) {
+  if (open && seen.current !== revision) {
+    seen.current = revision;
+    reload();
+  }
+}
+
+function DirectoryUserDetails({
+  open,
+  revision,
+  publish,
+  ...props
+}: UserRowProps & { open: boolean; revision: number; publish: UserSnapshot }) {
+  const resource = useUserDetail(props.user.id, publish);
+  const seen = useRef(revision);
+  const { load } = resource;
+  useEffect(() => {
+    refreshExpandedUser(open, revision, seen, load);
+  }, [open, revision, load]);
   return <UserDetails {...props} resource={resource} />;
 }
 

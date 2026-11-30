@@ -166,7 +166,9 @@ export default function VideoCaptions() {
           <p className="free-note">
             10 free minutes once per account, no card required. Free MP4 exports
             up to 720p with watermark.{" "}
-            <Link href="/pricing">See paid plans for original resolution up to 4K</Link>
+            <Link href="/pricing">
+              See paid plans for original resolution up to 4K
+            </Link>
           </p>
         </MarketingIntro>
         <CaptionStyleGallery preload />
@@ -211,9 +213,9 @@ export default function VideoCaptions() {
             <Clock size={24} aria-hidden="true" />
             <h3>3. Review wording and cue timestamps</h3>
             <p>
-              Play your saved recording alongside each numbered cue.
-              Check names, figures, and mixed Urdu/English phrases,
-              and adjust start and end times in seconds so cues never overlap.
+              Play your saved recording alongside each numbered cue. Check
+              names, figures, and mixed Urdu/English phrases, and adjust start
+              and end times in seconds so cues never overlap.
             </p>
           </li>
           <li>

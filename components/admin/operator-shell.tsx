@@ -20,7 +20,13 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { api, ApiError, mutation } from "@/lib/api";
+import {
+  api,
+  ApiError,
+  mutation,
+  operatorAccessLost,
+  type LostOperatorAccess,
+} from "@/lib/api";
 import {
   adminSections,
   isAdminSection,
@@ -131,6 +137,7 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [state, setState] = useState<AccessState>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const [checkingAgain, setCheckingAgain] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
@@ -144,16 +151,22 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let controller: AbortController | undefined;
-    function verify() {
+    function conceal() {
       controller?.abort();
+      setCheckingAgain(true);
+    }
+    function verify() {
+      conceal();
+      if (document.visibilityState === "hidden") return;
       const current = new AbortController();
       controller = current;
       api<AdminSession>("/v1/admin/session", { signal: current.signal })
         .then((session) => {
-          if (!current.signal.aborted)
-            setState(
-              session.admin ? { kind: "allowed", session } : { kind: "denied" },
-            );
+          if (current.signal.aborted) return;
+          setState(
+            session.admin ? { kind: "allowed", session } : { kind: "denied" },
+          );
+          setCheckingAgain(false);
         })
         .catch((e: unknown) => {
           if (current.signal.aborted) return;
@@ -172,14 +185,25 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
     }
     function onVisibilityChange() {
       if (document.visibilityState === "visible") verify();
+      else conceal();
+    }
+    function revoke(event: Event) {
+      const { detail } = event as CustomEvent<LostOperatorAccess>;
+      if (detail !== "denied" && detail !== "anonymous") return;
+      controller?.abort();
+      setState({ kind: detail });
     }
     verify();
     window.addEventListener("focus", verify);
+    window.addEventListener(operatorAccessLost, revoke);
+    window.addEventListener("pagehide", conceal);
     window.addEventListener("pageshow", resume);
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       controller?.abort();
       window.removeEventListener("focus", verify);
+      window.removeEventListener(operatorAccessLost, revoke);
+      window.removeEventListener("pagehide", conceal);
       window.removeEventListener("pageshow", resume);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
@@ -325,7 +349,10 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
                 Sign-out failed. Try again.
               </p>
             )}
-            {children}
+            {checkingAgain && <p role="status">Verifying access…</p>}
+            <div hidden={checkingAgain} inert={checkingAgain}>
+              {children}
+            </div>
           </main>
         </div>
       </div>
