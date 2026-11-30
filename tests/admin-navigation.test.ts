@@ -17,6 +17,17 @@ test("old operator bookmarks and explicit sign-in returns open the matching sect
   assert.equal(adminDestination("#unknown"), "/admin");
   assert.equal(signInDestination("/studio/admin"), "/admin");
   assert.equal(signInDestination("/admin"), "/admin");
+  const detail = "/admin/users?user=22222222-2222-4222-8222-222222222222";
+  assert.equal(signInDestination(detail), detail);
+  for (const suffix of [
+    "&q=private",
+    "#private",
+    "\n",
+    "/other",
+    "&user=again",
+  ]) {
+    assert.equal(signInDestination(detail + suffix), "/studio");
+  }
 });
 
 test("sign-in accepts exact operator destinations and discards other input", () => {

@@ -10,6 +10,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { isAdminUserId } from "@/lib/admin-navigation";
 import { api, ApiError, minutes, money, mutation } from "@/lib/api";
 import type { AdminUser, AdminUserDetail, AdminUsers } from "@/lib/contracts";
 import { Saved } from "@/components/common";
@@ -68,7 +69,7 @@ function LinkedDirectory({ fresh }: { fresh: boolean }) {
   const params = useSearchParams();
   const id = params?.get("user");
   if (id != null) {
-    if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id))
+    if (!isAdminUserId(id))
       return (
         <Panel id="users" title="Account details" actions={<DirectoryLink />}>
           <p role="alert">

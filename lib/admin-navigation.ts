@@ -41,8 +41,27 @@ export function adminDestination(hash: string) {
   return section ? "/admin/" + section : "/admin";
 }
 
+export function isAdminUserId(value: string | null): value is string {
+  return (
+    value?.length === 36 &&
+    /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)
+  );
+}
+
+export function operatorReturnPath(path: string, userId: string | null) {
+  return path === "/admin/users" && isAdminUserId(userId)
+    ? path + "?user=" + userId
+    : path;
+}
+
 export function signInDestination(value: string | null) {
   if (value === "/admin" || value === "/studio/admin") return "/admin";
+  const userDetail = "/admin/users?user=";
+  if (
+    value?.startsWith(userDetail) &&
+    isAdminUserId(value.slice(userDetail.length))
+  )
+    return value;
   if (value?.startsWith("/admin/") && isAdminSection(value.slice(7)))
     return value;
   return "/studio";

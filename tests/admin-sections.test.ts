@@ -88,10 +88,17 @@ test("an overview user link opens one account and offers the full directory", ()
           q: "ignored",
         }),
       },
-      h(UserDirectory, { fresh: true }),
+      h(UserDirectory, { fresh: false }),
     ),
   );
   assert.match(html, /Loading user details/);
+  assert.ok(
+    html.includes(
+      encodeURIComponent(
+        "/admin/users?user=ea7db8e5-9d7d-4444-9999-3d236cfcd12f",
+      ),
+    ),
+  );
   assert.match(html, /href="\/admin\/users"[^>]*>Back to all users</);
   assert.doesNotMatch(html, /Search users|ignored/);
 });

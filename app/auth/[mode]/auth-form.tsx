@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -46,6 +46,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const router = useRouter();
   const query = useSearchParams();
   const startedRef = useRef(false);
+  const [interactive, setInteractive] = useState(false);
+  useEffect(() => setInteractive(true), []);
 
   // A failed Google round trip lands back on sign-in with ?oauth=failed&error=…
   const oauthError =
@@ -170,7 +172,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
               onError={setError}
             />
           )}
-          <form onSubmit={submit}>
+          <noscript>Enable JavaScript to use this account form.</noscript>
+          <form method="post" onSubmit={submit}>
             {mode === "register" && (
               <label className="field">
                 Your name
@@ -270,7 +273,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                 )}
               </div>
             )}
-            <button className="button" disabled={busy || !!message}>
+            <button
+              className="button"
+              disabled={!interactive || busy || !!message}
+            >
               {busy ? "Please wait…" : config.button}
               <ArrowRight size={17} aria-hidden="true" />
             </button>

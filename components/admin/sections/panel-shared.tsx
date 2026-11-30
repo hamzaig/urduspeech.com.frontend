@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -9,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { ApiError, explain } from "@/lib/api";
+import { operatorReturnPath } from "@/lib/admin-navigation";
 import { ErrorNotice } from "@/components/common";
 
 type WriteSection = "users" | "payments" | "compute" | "settings";
@@ -37,10 +39,14 @@ export function RecentSignIn({
   section: WriteSection;
   children: ReactNode;
 }) {
+  const userId = useSearchParams()?.get("user") ?? null;
+  const destination = operatorReturnPath("/admin/" + section, userId);
+  const next = destination.includes("?")
+    ? encodeURIComponent(destination)
+    : destination;
   return (
     <p className="ops-reauth">
-      {children}{" "}
-      <Link href={`/auth/sign-in?next=/admin/${section}`}>Sign in again</Link>
+      {children} <Link href={`/auth/sign-in?next=${next}`}>Sign in again</Link>
     </p>
   );
 }

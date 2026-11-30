@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -30,6 +30,7 @@ import {
 import {
   adminSections,
   isAdminSection,
+  operatorReturnPath,
   sectionIds,
   signInDestination,
 } from "@/lib/admin-navigation";
@@ -135,6 +136,7 @@ type AccessState =
 
 export function OperatorShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const selectedUser = useSearchParams()?.get("user") ?? null;
   const [state, setState] = useState<AccessState>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [checkingAgain, setCheckingAgain] = useState(false);
@@ -146,8 +148,9 @@ export function OperatorShell({ children }: { children: React.ReactNode }) {
   const title = isAdminSection(headingId)
     ? adminSections[headingId].title
     : "Overview";
+  const destination = operatorReturnPath(path, selectedUser);
   const signIn =
-    "/auth/sign-in?next=" + encodeURIComponent(signInDestination(path));
+    "/auth/sign-in?next=" + encodeURIComponent(signInDestination(destination));
 
   useEffect(() => {
     let controller: AbortController | undefined;
