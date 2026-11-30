@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Check, LoaderCircle } from "lucide-react";
 import { api, ApiError, mutation, explain } from "@/lib/api";
+import { processingFailure, recoveryLinks } from "@/lib/processing-failure";
 type AudioStatus = {
   mediaId: string;
+  errorCode?: string | null;
   requiredAction: "select_audio_track" | null;
   audioTracks: {
     index: number;
@@ -19,34 +22,45 @@ const POLL_MS = 3000;
 /** After this long, stop polling and offer a manual retry. */
 const GIVE_UP_MS = 15 * 60 * 1000;
 
-type Phase = "verifying" | "reading" | "choose" | "ready" | "error" | "stalled";
+export type MediaCheckPhase =
+  | "verifying"
+  | "reading"
+  | "choose"
+  | "ready"
+  | "rejected"
+  | "error"
+  | "stalled";
 
 /**
  * Shows the server-side checks that run after an upload (safety and format
  * check, then reading the audio tracks) with a live progress bar, and keeps
- * asking until the media is ready. Reports readiness through `onReady`.
+ * asking until the media is ready or needs action.
  */
 export function MediaReadiness({
   projectId,
-  onReady,
+  onPhaseChange,
 }: {
   projectId: string;
-  onReady: (ready: boolean) => void;
+  onPhaseChange: (phase: MediaCheckPhase) => void;
 }) {
   const [status, setStatus] = useState<AudioStatus | null>(null),
-    [phase, setPhase] = useState<Phase>("verifying"),
+    [phase, setPhase] = useState<MediaCheckPhase>("verifying"),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [elapsed, setElapsed] = useState(0),
     [attempt, setAttempt] = useState(0);
   const started = useRef(Date.now());
-  const report = useRef(onReady);
-  report.current = onReady;
+  const report = useRef(onPhaseChange);
+  report.current = onPhaseChange;
+  useEffect(() => report.current(phase), [phase]);
 
   useEffect(() => {
     let live = true,
       timer: ReturnType<typeof setTimeout> | undefined;
     started.current = Date.now();
+    setPhase("verifying");
+    setStatus(null);
+    setError("");
     const again = () => {
       if (Date.now() - started.current > GIVE_UP_MS) setPhase("stalled");
       else timer = setTimeout(check, POLL_MS);
@@ -59,20 +73,18 @@ export function MediaReadiness({
         if (!live) return;
         setStatus(result);
         setError("");
-        if (result.audioTracks.length === 0) {
+        if (result.errorCode) {
+          setPhase("rejected");
+        } else if (result.audioTracks.length === 0) {
           setPhase("reading");
-          report.current(false);
           again();
         } else if (result.requiredAction === "select_audio_track") {
           setPhase("choose");
-          report.current(false);
         } else {
           setPhase("ready");
-          report.current(true);
         }
       } catch (e) {
         if (!live) return;
-        report.current(false);
         if (e instanceof ApiError && e.code === "SOURCE_NOT_VERIFIED") {
           setPhase("verifying");
           again();
@@ -90,6 +102,12 @@ export function MediaReadiness({
   }, [projectId, attempt]);
 
   const working = phase === "verifying" || phase === "reading";
+  const rejection =
+    phase === "rejected" ? processingFailure(status?.errorCode) : null;
+  const recovery =
+    phase === "rejected"
+      ? recoveryLinks[rejection?.recovery === "upload" ? "upload" : "support"]
+      : null;
   useEffect(() => {
     if (!working) return;
     const tick = setInterval(
@@ -122,23 +140,29 @@ export function MediaReadiness({
 
   const stages = [
     { label: "Upload received", done: true },
-    { label: "Safety and format check", done: phase !== "verifying" && phase !== "error" && phase !== "stalled" },
+    {
+      label: "Safety and format check",
+      done: ["reading", "choose", "ready"].includes(phase),
+    },
     { label: "Audio ready", done: phase === "ready" },
   ];
   const current = stages.findIndex((s) => !s.done);
   return (
     <div className="media-readiness" data-phase={phase}>
       <div className="media-readiness-head">
-        <strong>
+        <strong role="status">
           {phase === "ready"
             ? "Your upload is ready"
             : phase === "choose"
               ? "Choose the audio to transcribe"
-              : phase === "error"
-                ? "We could not check your upload"
-                : phase === "stalled"
-                  ? "This is taking longer than usual"
-                  : "Checking your upload"}
+              : phase === "rejected"
+                ? (rejection?.title ??
+                  "We couldn’t finish checking this recording")
+                : phase === "error"
+                  ? "We could not check your upload"
+                  : phase === "stalled"
+                    ? "This is taking longer than usual"
+                    : "Checking your upload"}
         </strong>
         {working && (
           <span className="media-readiness-time" aria-hidden="true">
@@ -162,7 +186,11 @@ export function MediaReadiness({
           <li
             key={stage.label}
             data-state={
-              stage.done ? "done" : index === current && working ? "active" : "todo"
+              stage.done
+                ? "done"
+                : index === current && working
+                  ? "active"
+                  : "todo"
             }
           >
             <span aria-hidden="true">
@@ -203,6 +231,13 @@ export function MediaReadiness({
         </label>
       )}
       {error && <p role="alert">{error}</p>}
+      {recovery && (
+        <p className="media-readiness-note">
+          {rejection?.detail ??
+            "Contact support so we can check what happened to your upload."}{" "}
+          <Link href={recovery.href}>{recovery.label}</Link>
+        </p>
+      )}
       {(phase === "error" || phase === "stalled") && (
         <button
           className="text-button"

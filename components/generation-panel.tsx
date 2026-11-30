@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AudioLines, Check, Circle, Clock, Play } from "lucide-react";
 import type { JobStatusV1 } from "@/lib/contracts";
+import { jobFailure, recoveryLinks } from "@/lib/processing-failure";
 
 const milestones = [
   ["media", "Preparing audio"],
@@ -47,8 +48,12 @@ export function GenerationPanel({
   onStart: () => void;
   cancelAction: ReactNode;
 }) {
-  const stopped =
-    !!job && ["failed", "cancelled", "validation_failed"].includes(job.state);
+  const failure = jobFailure(job);
+  const stopped = !!failure || job?.state === "cancelled";
+  const recoveryLink =
+    failure && failure.recovery !== "retry"
+      ? recoveryLinks[failure.recovery]
+      : null;
   const partial = job?.state === "partial_ready";
   const waiting = job?.freeQueueBusy && !stopped;
   const progress = !!job && !stopped && !partial;
@@ -74,13 +79,12 @@ export function GenerationPanel({
   if (!job) {
     title = "Ready to generate captions";
     detail = "Your recording has been checked.";
-  } else if (stopped) {
-    title =
-      job.state === "cancelled"
-        ? "Caption generation cancelled"
-        : "Caption generation stopped";
-    detail =
-      job.errorCode?.replaceAll("_", " ").toLowerCase() ?? "You can try again.";
+  } else if (failure) {
+    title = failure.title;
+    detail = failure.detail;
+  } else if (job.state === "cancelled") {
+    title = "Caption generation cancelled";
+    detail = "You can start again from this project when you’re ready.";
   } else if (partial) {
     title = "Transcript available";
     detail = "Some caption timings need review.";
@@ -140,7 +144,10 @@ export function GenerationPanel({
         </div>
       )}
       {waiting && <Link href="/studio/billing">Compare paid plans</Link>}
-      {mediaReady && (!job || stopped) && (
+      {recoveryLink && (
+        <Link href={recoveryLink.href}>{recoveryLink.label}</Link>
+      )}
+      {!recoveryLink && mediaReady && (!job || stopped) && (
         <button onClick={onStart} disabled={busy}>
           <Play size={16} />
           {stopped ? "Try again" : "Generate captions"}
@@ -148,11 +155,15 @@ export function GenerationPanel({
       )}
       {job && (
         <div className="generation-footer">
-          <details>
-            <summary>Processing details</summary>
-            <p>Status: {job.state.replaceAll("_", " ")}</p>
-            <p>Support reference: {job.supportId}</p>
-          </details>
+          {failure ? (
+            <small>Support reference: {job.supportId}</small>
+          ) : (
+            <details>
+              <summary>Processing details</summary>
+              <p>Status: {job.state.replaceAll("_", " ")}</p>
+              <p>Support reference: {job.supportId}</p>
+            </details>
+          )}
           {cancelAction}
         </div>
       )}

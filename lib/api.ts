@@ -1,3 +1,5 @@
+import { processingFailure } from "./processing-failure";
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -75,11 +77,13 @@ export function explain(error: unknown) {
       return "You have reached today's limit for correction decisions on this account. Try again tomorrow.";
     if (error.code === "CONTACT_BUSY")
       return "We are receiving a lot of messages right now. Please try again in a little while.";
+    const failure = processingFailure(error.code);
+    if (failure) return `${failure.title}. ${failure.detail}`;
     if (error.status === 429)
       return "Too many requests. Wait a moment, then try again.";
     if (error.status >= 500)
       return "The service is unavailable. Check your project or payment status before trying again.";
-    return `The request could not be completed (${error.code}). Check your choices and try again.`;
+    return "We couldn’t complete this request. Check your choices and try again.";
   }
   return "The connection was interrupted. Check your connection and try again.";
 }

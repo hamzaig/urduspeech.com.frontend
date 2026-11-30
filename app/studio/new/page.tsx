@@ -22,7 +22,7 @@ import type {
   UploadPolicy,
   Usage,
 } from "@/lib/contracts";
-import { finishUpload } from "@/lib/upload";
+import { finishUpload, uploadGuidance } from "@/lib/upload";
 import {
   outputLabel,
   initialDefaults,
@@ -63,6 +63,7 @@ function NewProjectWizard() {
     [setupAttempt, setSetupAttempt] = useState(0),
     [rights, setRights] = useState(false),
     [error, setError] = useState(""),
+    [checkProjects, setCheckProjects] = useState(false),
     [oversizeUpgradeHint, setOversizeUpgradeHint] = useState(false),
     [busy, setBusy] = useState(false),
     [stage, setStage] = useState(""),
@@ -100,6 +101,7 @@ function NewProjectWizard() {
   function choose(f: File | undefined) {
     if (!f) return;
     setError("");
+    setCheckProjects(false);
     setOversizeUpgradeHint(false);
     if (created) {
       setError(
@@ -131,6 +133,7 @@ function NewProjectWizard() {
     if (!file || !rights || !ready) return;
     setBusy(true);
     setError("");
+    setCheckProjects(false);
     const controller = new AbortController();
     control.current = controller;
     let project = created;
@@ -173,12 +176,13 @@ function NewProjectWizard() {
       router.replace("/studio/new?project=" + project.project.id);
     } catch (e) {
       setError(
-        controller.signal.aborted
-          ? project
-            ? "Upload stopped. Open the saved project to resume uploading."
-            : "Upload stopped before the project was created."
-          : explain(e),
+        uploadGuidance(
+          e,
+          project ? "transfer" : "create",
+          controller.signal.aborted,
+        ),
       );
+      setCheckProjects(!project);
     } finally {
       setBusy(false);
     }
@@ -256,6 +260,7 @@ function NewProjectWizard() {
             {error && (
               <div>
                 <ErrorNotice message={error} />
+                {checkProjects && <Link href="/studio">My projects</Link>}
                 {oversizeUpgradeHint && (
                   <p className="field-help">
                     <Link href="/studio/billing">
@@ -264,6 +269,21 @@ function NewProjectWizard() {
                     .
                   </p>
                 )}
+              </div>
+            )}
+            {created && !busy && (
+              <div>
+                <p>
+                  Your project is saved. If you see “Finish your upload” when
+                  you open it, choose the same original file and select
+                  “Continue upload”.
+                </p>
+                <Link
+                  className="button secondary"
+                  href={`/studio/projects/${created.project.id}?upload=${created.upload.id}`}
+                >
+                  Resume in the project
+                </Link>
               </div>
             )}
             <section className="form-section">
@@ -284,7 +304,7 @@ function NewProjectWizard() {
                 </strong>
                 <span>
                   {file
-                    ? `${(file.size / 1024 ** 2).toFixed(1)} MiB, choose a different file`
+                    ? `${(file.size / 1024 ** 2).toFixed(1)} MiB${created || busy ? "" : ", choose a different file"}`
                     : "Or drop it here to start your project."}
                 </span>
               </button>
@@ -363,21 +383,6 @@ function NewProjectWizard() {
                   >
                     <X size={16} />
                     Stop upload
-                  </button>
-                )}
-                {created && !busy && (
-                  <button
-                    className="secondary"
-                    onClick={() =>
-                      router.push(
-                        "/studio/projects/" +
-                          created.project.id +
-                          "?upload=" +
-                          created.upload.id,
-                      )
-                    }
-                  >
-                    Resume in the project
                   </button>
                 )}
               </div>

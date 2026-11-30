@@ -567,11 +567,17 @@ export type AdminUserDetail = {
     activeJobs: number;
     blockingReason: null | string;
   };
-  counts: { projects: number; uploads: number; failedUploads: number };
+  counts: {
+    projects: number;
+    uploads: number;
+    failedUploads: number;
+    incompleteUploads?: number;
+  };
   jobs: Record<string, number>;
   recentJobs: {
     id: string;
     state: string;
+    errorCode?: string | null;
     createdAt: string;
     updatedAt: string;
     durationSeconds: null | number;
