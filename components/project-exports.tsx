@@ -10,11 +10,16 @@ import {
   Play,
 } from "lucide-react";
 import { outputLabel } from "@/components/output-options";
+import {
+  Mp4Preflight,
+  type Mp4PreflightProps,
+} from "@/components/mp4-preflight";
 import { explain, ApiError } from "@/lib/api";
 import type { ExportFile, Render } from "@/lib/contracts";
 
 type Props = {
   timingReady: boolean;
+  preflight?: Mp4PreflightProps | null;
   durationMs: number;
   canPrepareFiles: boolean;
   render: Render | null;
@@ -35,6 +40,7 @@ type Props = {
 
 export function ProjectExports({
   timingReady,
+  preflight,
   durationMs,
   canPrepareFiles,
   render,
@@ -154,6 +160,9 @@ export function ProjectExports({
               <p className="export-help">
                 Video export cancelled. Your captions are saved.
               </p>
+            )}
+            {preflight !== null && (
+              <Mp4Preflight durationMs={durationMs} {...preflight} />
             )}
             <button
               type="button"

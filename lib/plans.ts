@@ -51,6 +51,11 @@ export const MP4_LIMITS = {
 
 export const MP4_SIZE_LIMITS = `${MP4_LIMITS.free.maxOutputLabel} on Free and ${MP4_LIMITS.paid.maxOutputLabel} on paid plans`;
 
+export const MINUTE_RESERVATION =
+  "We reserve minutes based on the length of your recording. If transcription succeeds, those minutes are used. If transcription fails before the transcript is ready, the reserved minutes return to your balance.";
+export const MINUTE_CANCELLATION =
+  "Cancel during the initial queue or recording check to keep your minutes. Once your job reaches the Preparing audio stage, cancelling uses the reserved minutes. If you cancel before the transcript is delivered, you can retry the same upload in this project without using those minutes twice.";
+
 export const STUDIO_UPLOAD_ENTITLEMENT = "5 GiB";
 export const STUDIO_UPLOAD_NOTE = `Studio includes a ${STUDIO_UPLOAD_ENTITLEMENT} upload entitlement. The scanner currently limits each Creator and Studio upload to ${formatUploadLimit(scannerLimit)}.`;
 

@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MP4_LIMITS, MP4_SIZE_LIMITS, PLAN_BY_ID } from "@/lib/plans";
+import {
+  MINUTE_CANCELLATION,
+  MINUTE_RESERVATION,
+  MP4_LIMITS,
+  MP4_SIZE_LIMITS,
+  PLAN_BY_ID,
+} from "@/lib/plans";
 import { ArrowRight } from "lucide-react";
 import {
   Breadcrumbs,
@@ -33,7 +39,7 @@ export const metadata: Metadata = publicMetadata({
   ogType: "article",
   ogImage: "about",
   publishedTime: "2026-11-22T00:00:00+05:00",
-  modifiedTime: "2026-11-22T00:00:00+05:00",
+  modifiedTime: "2026-11-30T00:00:00+05:00",
   markdownPath: "/methodology.md",
 });
 
@@ -53,9 +59,10 @@ const sections: readonly DocumentSection[] = [
           If an uploaded video contains multiple audio streams (common on
           dual-mic interviews or screen recordings), Studio pauses at the{" "}
           <strong>Media check</strong> step and asks you to choose the exact
-          spoken-Urdu track. Minutes are committed only once canonical
-          transcription finishes; failures prior to commit release the reserved
-          allowance automatically.
+          spoken-Urdu track.
+        </p>
+        <p>
+          {MINUTE_RESERVATION} {MINUTE_CANCELLATION}
         </p>
       </>
     ),
@@ -200,7 +207,7 @@ export default function MethodologyPage() {
       path,
       primaryImage: "/og/about.png",
       datePublished: "2026-11-22T00:00:00+05:00",
-      dateModified: "2026-11-22T00:00:00+05:00",
+      dateModified: "2026-11-30T00:00:00+05:00",
       mainEntityId: `${SITE_URL}${path}#article`,
     }),
     buildBreadcrumbJsonLd([
@@ -214,7 +221,7 @@ export default function MethodologyPage() {
       description,
       path,
       datePublished: "2026-11-22T00:00:00+05:00",
-      dateModified: "2026-11-22T00:00:00+05:00",
+      dateModified: "2026-11-30T00:00:00+05:00",
       image: "/og/about.png",
       articleSection: "Engineering methodology",
       wordCount: 820,
@@ -237,7 +244,7 @@ export default function MethodologyPage() {
               </Link>
             </span>
             <span aria-hidden="true">·</span>
-            <span>Updated 22 November 2026</span>
+            <span>Updated 30 November 2026</span>
           </div>
           <p>
             A transparent technical look at our media validation, Urdu speech

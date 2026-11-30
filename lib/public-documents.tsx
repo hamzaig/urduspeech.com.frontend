@@ -1,5 +1,7 @@
 import Link from "next/link";
 import {
+  MINUTE_CANCELLATION,
+  MINUTE_RESERVATION,
   MP4_LIMITS,
   MP4_SIZE_LIMITS,
   PLANS,
@@ -152,8 +154,8 @@ export const publicDocuments: Record<PublicDocumentKey, PublicDocument> = {
       "UrduSpeech is an automated transcription and caption service operated by MoonSys Ltd.",
     metaDescription:
       "Review terms of service for accounts, content ownership, AI review responsibilities, Pakistani rupee minute plans, retention, and acceptable use.",
-    updated: "18 November 2026",
-    updatedIso: "2026-11-18T00:00:00+05:00",
+    updated: "30 November 2026",
+    updatedIso: "2026-11-30T00:00:00+05:00",
     ogImage: "about",
     sections: [
       {
@@ -192,14 +194,10 @@ export const publicDocuments: Record<PublicDocumentKey, PublicDocument> = {
               minutes, limits and payment methods before purchase.
             </p>
             <p>
-              A successful canonical transcription commits its reserved minutes.
-              A later export or caption-render problem does not by itself mean
-              the transcription was never delivered. Failures before that commit
-              release the reservation. If you cancel processing or delete the
-              project after audio preparation or transcription has started, the
-              reserved minutes are committed; retrying the same file later does
-              not charge them again. Cancelling before that point releases them.
-              Contact us if your usage looks incorrect.
+              {MINUTE_RESERVATION} {MINUTE_CANCELLATION} Deleting a project
+              follows the same cancellation rule. A
+              later export failure does not reverse the minutes used for a
+              completed transcript. Contact us if your usage looks incorrect.
             </p>
             <p>
               When available, card subscriptions renew automatically until

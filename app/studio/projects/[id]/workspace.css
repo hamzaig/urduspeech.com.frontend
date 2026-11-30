@@ -1065,3 +1065,82 @@
   padding: 0.3rem 0.5rem;
   font: inherit;
 }
+
+.caption-edit-tools,
+.line-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+}
+.caption-edit-tools {
+  flex: none;
+}
+.caption-edit-tools button,
+.caption-find summary,
+.cue-join {
+  min-height: 44px;
+  font-size: 0.8rem;
+}
+.caption-edit-tools .cue-split,
+.caption-find summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.caption-find summary {
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.caption-find[open] {
+  width: 100%;
+}
+.caption-find form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.45rem 0.65rem;
+  padding-block: 0.25rem;
+}
+.caption-find form > span,
+.cue-feedback {
+  align-self: center;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+.caption-find form button {
+  justify-self: end;
+}
+.caption-find label,
+.caption-playhead {
+  display: grid;
+  gap: 0.15rem;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+.caption-find input,
+.caption-playhead input {
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.caption-playhead input {
+  width: 6rem;
+}
+.cue-language {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  align-items: center;
+}
+.cue-language > span {
+  font-size: 0.73rem;
+  color: var(--color-muted);
+}
+.text-panel .caption-lines {
+  min-height: 7rem;
+}
+.line-actions .cue-join {
+  padding-inline: 0.35rem;
+}

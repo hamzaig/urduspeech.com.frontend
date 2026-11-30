@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MP4_SIZE_LIMITS } from "@/lib/plans";
+import {
+  MINUTE_CANCELLATION,
+  MINUTE_RESERVATION,
+  MP4_SIZE_LIMITS,
+} from "@/lib/plans";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumbs, PublicPage } from "@/components/public-site";
 import {
@@ -209,6 +213,14 @@ const exportFaq: readonly QuestionItem[] = [
 
 const billingPrivacyFaq: readonly QuestionItem[] = [
   {
+    question: "What happens to my minutes if I cancel or transcription fails?",
+    answer: (
+      <p>
+        {MINUTE_RESERVATION} {MINUTE_CANCELLATION}
+      </p>
+    ),
+  },
+  {
     question:
       "How long does manual payment verification (bank transfer, JazzCash, Easypaisa, SadaPay, NayaPay) take?",
     answer: (
@@ -264,7 +276,7 @@ export default function Faq() {
       description,
       path,
       primaryImage: "/og/default.png",
-      dateModified: "2026-11-22",
+      dateModified: "2026-11-30",
     }),
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },

@@ -73,6 +73,8 @@ export function explain(error: unknown) {
       return "This transcript changed in another session. Reload it before saving your edits.";
     if (error.code === "UPLOAD_RATE_LIMIT")
       return "You have several uploads in progress or reached today's upload limit. Finish or cancel an upload, then try again.";
+    if (error.code === "SOURCE_ALREADY_TRANSCRIBED")
+      return "This recording has already been transcribed. Open its transcript in this project to review or edit the captions.";
     if (error.code === "DECISION_LIMIT")
       return "You have reached today's limit for correction decisions on this account. Try again tomorrow.";
     if (error.code === "CONTACT_BUSY")

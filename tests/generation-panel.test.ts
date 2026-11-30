@@ -3,6 +3,7 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { GenerationPanel } from "../components/generation-panel";
+import { ApiError, explain } from "../lib/api";
 import type { JobStatusV1 } from "../lib/contracts";
 
 function panel(
@@ -25,7 +26,7 @@ function panel(
     errorCode,
     retry: { attempt: 0, nextAttemptAt: null },
     capabilities: {
-      canonicalText: false,
+      canonicalText: completedStages.includes("canonical"),
       correctionComplete: false,
       variantsReady: false,
       timingAvailable: false,
@@ -66,6 +67,25 @@ test("a full Free queue explains the wait without starting or advancing a milest
   assert.match(html, /Both Free workers are busy/);
   assert.match(html, /href="\/studio\/billing"/);
   assert.doesNotMatch(html, /aria-current="step"|>Generate captions</);
+});
+
+test("the minute policy appears beside a retry action before starting the job", () => {
+  assert.match(
+    panel("cancelled", []),
+    /retry the same upload in this project/i,
+  );
+  assert.doesNotMatch(
+    panel("aligning", ["canonical"]),
+    /retry the same upload in this project/i,
+  );
+});
+
+test("later Free-queue stages resume and a delivered transcript cannot be billed again", () => {
+  assert.match(panel("canonical_transcribing", ["media", "timing"], true), /resume automatically/i);
+  const delivered = panel("cancelled", ["media", "timing", "canonical"]);
+  assert.doesNotMatch(delivered, /Try again|start again/i);
+  assert.match(delivered, /transcript.*available/i);
+  assert.match(explain(new ApiError(409, "SOURCE_ALREADY_TRANSCRIBED")), /already.*transcribed/i);
 });
 
 test("retry preserves completed stages and a stopped job offers a retry", () => {

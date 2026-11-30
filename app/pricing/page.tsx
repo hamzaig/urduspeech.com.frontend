@@ -17,7 +17,13 @@ import {
 } from "@/components/marketing";
 import { PlanCalculator } from "@/components/plan-calculator";
 import { StructuredData } from "@/components/structured-data";
-import { MANUAL_PAYMENT_METHODS, MP4_LIMITS, PLANS } from "@/lib/plans";
+import {
+  MANUAL_PAYMENT_METHODS,
+  MINUTE_CANCELLATION,
+  MINUTE_RESERVATION,
+  MP4_LIMITS,
+  PLANS,
+} from "@/lib/plans";
 import {
   SITE_URL,
   buildBreadcrumbJsonLd,
@@ -60,7 +66,7 @@ export default function Pricing() {
       path,
       primaryImage: "/og/pricing.png",
       mainEntityId: `${SITE_URL}/#software`,
-      dateModified: "2026-11-22",
+      dateModified: "2026-11-30",
     }),
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
@@ -212,13 +218,11 @@ export default function Pricing() {
           </li>
           <li>
             <ShieldCheck size={24} aria-hidden="true" />
-            <h3>Fair minute reservation</h3>
+            <h3>When are minutes used?</h3>
+            <p>{MINUTE_RESERVATION}</p>
             <p>
-              Minutes are committed only when canonical transcription completes.
-              If a job fails before completion, reserved minutes are released
-              back to your allowance. See our{" "}
-              <Link href="/refunds">payments and refunds policy</Link> for
-              dispute resolution.
+              {MINUTE_CANCELLATION}{" "}
+              <Link href="/refunds">Payment and refund details</Link>.
             </p>
           </li>
         </ul>

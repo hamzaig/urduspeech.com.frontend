@@ -1,7 +1,25 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { bridge, MAX_BODY } from "../lib/bridge";
-import { captionChanges, captionTime } from "../lib/caption-edits";
+import {
+  captionChanges,
+  captionReviewHint,
+  captionTime,
+} from "../lib/caption-edits";
+
+test("caption review explains the available repair and keeps successful timing repairs quiet", () => {
+  assert.equal(captionReviewHint(true, ["readability_hold"]), null);
+  assert.match(captionReviewHint(false, ["cue_lines"])!, /split at playhead/i);
+  assert.match(captionReviewHint(false, ["cue_reading_rate"])!, /more time/i);
+  assert.match(
+    captionReviewHint(false, ["cue_lines", "text_coverage"])!,
+    /missing timing/i,
+  );
+  assert.doesNotMatch(
+    captionReviewHint(false, ["unknown_internal_state"])!,
+    /unknown_internal_state/,
+  );
+});
 
 for (const [hours, count] of [
   [3, 1919],
@@ -76,4 +94,67 @@ test("caption boundaries display millisecond precision and long recording times"
   assert.equal(captionTime(60120, true), "1:00.12");
   assert.equal(captionTime(3600000, true), "60:00");
   assert.equal(captionTime(61001), "1:01");
+});
+
+test("a split and a track-wide replacement cross the bridge in a small, ordinary PATCH", async () => {
+  const { captionSavePayload } = await import("../lib/caption-edits");
+  const base = Array.from({ length: 12000 }, (_, i) => ({
+    position: i,
+    startMs: i * 1600,
+    endMs: (i + 1) * 1600,
+    text: "آج موسم",
+    sourceStart: i * 10,
+    sourceEnd: i * 10 + 7,
+    confidence: 1,
+    granularity: "phrase",
+    fallback: false,
+  }));
+  const edited = base.map((c) => ({ ...c, text: "کل موسم" }));
+  const i = 5000,
+    c = edited[i];
+  edited.splice(
+    i,
+    1,
+    { ...c, endMs: c.startMs + 800, text: "کل" },
+    { ...c, startMs: c.startMs + 800, text: "موسم" },
+  );
+  const payload = captionSavePayload(
+    base,
+    edited.map((c, position) => ({ ...c, position })),
+    [{ find: "آج", replace: "کل" }],
+  );
+  assert.ok(Buffer.byteLength(JSON.stringify(base)) > 1024 * 1024);
+  const body = JSON.stringify(payload);
+  assert.ok(Buffer.byteLength(body) < 512);
+  const segments = ["v1", "caption-tracks", "track-1"];
+  const response = await bridge(
+    new Request(
+      "https://app.example.test/api/backend/v1/caption-tracks/track-1",
+      {
+        method: "PATCH",
+        body,
+        headers: {
+          origin: "https://app.example.test",
+          "content-type": "application/json",
+          "if-match": '"v1"',
+          "idempotency-key": "retry-key",
+        },
+      },
+    ),
+    segments,
+    {
+      APP_ORIGIN: "https://app.example.test",
+      BACKEND_ORIGIN: "https://api.example.test",
+    },
+    async (_url, init) => {
+      assert.equal(new Headers(init?.headers).get("if-match"), '"v1"');
+      assert.equal(
+        new Headers(init?.headers).get("idempotency-key"),
+        "retry-key",
+      );
+      assert.equal(await new Response(init?.body).text(), body);
+      return Response.json({ id: "v2" });
+    },
+  );
+  assert.equal(response.status, 200);
 });

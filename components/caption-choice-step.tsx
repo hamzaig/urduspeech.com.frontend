@@ -17,7 +17,8 @@ import {
 } from "lucide-react";
 import { api, ApiError, mutation, explain } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
-import type { Defaults, JobStatusV1 } from "@/lib/contracts";
+import type { AudioTrackStatus, Defaults, JobStatusV1 } from "@/lib/contracts";
+import { Mp4Preflight, type Mp4PreflightProps } from "@/components/mp4-preflight";
 import { variants, type Preset } from "@/components/output-options";
 import {
   CaptionStage,
@@ -40,6 +41,7 @@ import {
   type MediaCheckPhase,
 } from "@/components/media-readiness";
 import { ErrorNotice } from "@/components/common";
+import { MINUTE_CANCELLATION } from "@/lib/plans";
 
 /** Sample captions shown on the customer's own video before generation. */
 const SAMPLE = {
@@ -161,12 +163,12 @@ export function CaptionChoiceStep({
   projectId,
   presets,
   initial,
-  maxRenderHeight,
+  plan,
 }: {
   projectId: string;
   presets: Preset[];
   initial: Defaults;
-  maxRenderHeight?: 720 | 1080 | 2160;
+  plan?: Mp4PreflightProps["plan"];
 }) {
   const router = useRouter();
   // Refreshing the page keeps the customer on the same step with the same
@@ -212,6 +214,13 @@ export function CaptionChoiceStep({
           ? "Checking upload…"
           : "Check your upload";
   const player = useRef<HTMLMediaElement | null>(null);
+  const [renderPreflight, setRenderPreflight] =
+    useState<AudioTrackStatus["renderPreflight"]>();
+  const [sourceFrame, setSourceFrame] = useState<{
+    width: number;
+    height: number;
+    durationMs: number;
+  } | null>(null);
   const { preview, state, reload } = useProjectPreview(projectId);
   const template =
     presets.find(({ id }) => id === options.captionPresetVersionId) ??
@@ -390,7 +399,7 @@ export function CaptionChoiceStep({
                 </span>
                 <span>
                   <strong>Automatically embed captions</strong>
-                  <small>Create the captioned MP4 as soon as captions are ready.</small>
+                  <small>For videos, create the captioned MP4 as soon as captions are ready.</small>
                 </span>
                 <input
                   type="checkbox"
@@ -430,10 +439,25 @@ export function CaptionChoiceStep({
                 />
                 Make these choices my defaults for future uploads
               </label>
+              <p className="field-help" id="generate-minute-policy">{MINUTE_CANCELLATION}</p>
             </>
           )}
+          {step >= 4 && options.autoEmbed && (
+            <Mp4Preflight
+              automatic
+              details={renderPreflight}
+              plan={plan}
+              sourceFrame={sourceFrame}
+              durationMs={sourceFrame?.durationMs}
+              audioOnly={preview?.audio}
+            />
+          )}
         </div>
-        <MediaReadiness projectId={projectId} onPhaseChange={setMediaPhase} />
+        <MediaReadiness
+          projectId={projectId}
+          onPhaseChange={setMediaPhase}
+          onRenderPreflightChange={setRenderPreflight}
+        />
         <footer className="wizard-foot">
           {step > 1 ? (
             <button
@@ -451,7 +475,7 @@ export function CaptionChoiceStep({
               Next: {rail[step + 1]!.label} <ArrowRight size={16} aria-hidden="true" />
             </button>
           ) : (
-            <button onClick={generate} disabled={busy || !mediaReady}>
+            <button onClick={generate} disabled={busy || !mediaReady} aria-describedby="generate-minute-policy">
               {busy || checking ? (
                 <LoaderCircle size={18} className="spin" aria-hidden="true" />
               ) : (
@@ -481,7 +505,8 @@ export function CaptionChoiceStep({
               template={template}
               lines={sampleLines(options)}
               time={cycle}
-              maxRenderHeight={maxRenderHeight}
+              maxRenderHeight={renderPreflight?.maxRenderHeight ?? plan?.maxRenderHeight}
+              outputFrame={renderPreflight?.geometry}
               fonts={fonts}
               placement={placement}
               onPlacementChange={setPlacement}
@@ -490,12 +515,15 @@ export function CaptionChoiceStep({
               coach
               onTimeUpdate={setTime}
               onError={reload}
-              onLoadedMetadata={(media) =>
-                setPortrait(
-                  media instanceof HTMLVideoElement &&
-                    media.videoHeight > media.videoWidth,
-                )
-              }
+              onLoadedMetadata={(media) => {
+                const video = media instanceof HTMLVideoElement ? media : null;
+                setPortrait(!!video && video.videoHeight > video.videoWidth);
+                setSourceFrame(video ? {
+                  width: video.videoWidth,
+                  height: video.videoHeight,
+                  durationMs: video.duration * 1000,
+                } : null);
+              }}
             />
             {!preview.audio && (
               <>
