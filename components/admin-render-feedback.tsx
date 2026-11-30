@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useReducer, useRef } from "react";
 import { ErrorNotice } from "@/components/common";
+import { Panel, PanelTime } from "./admin/sections/panel-shared";
 import { api } from "@/lib/api";
 import type { RenderFeedbackPage } from "@/lib/contracts";
 
@@ -60,27 +61,18 @@ export function reduceRenderFeedback(
   };
 }
 
-const submissionTime = new Intl.DateTimeFormat(undefined, {
-  year: "numeric",
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZoneName: "short",
-});
-
 function FeedbackEntry({ item }: { item: FeedbackItem }) {
   return (
-    <li>
+    <li className="ops-entry">
       <div className="render-feedback-summary">
         <h3 dir="auto" tabIndex={-1}>
           {item.projectTitle}
         </h3>
-        <span>
+        <span className="ops-badge ops-accent">
           Rating <strong>{item.rating} out of 5</strong>
         </span>
       </div>
-      <dl>
+      <dl className="ops-facts">
         <div className="render-feedback-comment">
           <dt>Comment</dt>
           <dd dir="auto">
@@ -94,9 +86,7 @@ function FeedbackEntry({ item }: { item: FeedbackItem }) {
         <div>
           <dt>Submitted</dt>
           <dd>
-            <time dateTime={item.submittedAt}>
-              {submissionTime.format(new Date(item.submittedAt))}
-            </time>
+            <PanelTime value={item.submittedAt} />
           </dd>
         </div>
         <div>
@@ -172,30 +162,31 @@ export function AdminRenderFeedback() {
   }
 
   return (
-    <section
+    <Panel
       id="render-feedback"
-      className="operations-section"
-      aria-labelledby="render-feedback-title"
-      tabIndex={-1}
-    >
-      <div className="operations-heading">
-        <div>
-          <h2 id="render-feedback-title">Render feedback</h2>
-          <p>Ratings and comments from creators about their final videos.</p>
-        </div>
+      title="Submitted reviews"
+      description="Ratings and comments from creators about their final videos."
+      actions={
         <button
           type="button"
-          className="secondary"
+          className="ops-secondary"
           onClick={() => dispatch({ type: "load", cursor: null })}
         >
           Refresh feedback
         </button>
-      </div>
-      {error ? <ErrorNotice message={error} /> : <p role="status">{status}</p>}
+      }
+    >
+      {error ? (
+        <ErrorNotice message={error} />
+      ) : (
+        <p className="ops-status" role="status">
+          {status}
+        </p>
+      )}
       {items.length > 0 && (
         <ul
           ref={list}
-          className="render-feedback-list"
+          className="ops-rows render-feedback-list"
           role="list"
           aria-busy={request !== null}
         >
@@ -208,7 +199,7 @@ export function AdminRenderFeedback() {
         <button
           ref={moreButton}
           type="button"
-          className="secondary"
+          className="ops-secondary"
           aria-disabled={request !== null}
           onClick={() => {
             if (!request) dispatch({ type: "load", cursor: nextCursor });
@@ -217,6 +208,6 @@ export function AdminRenderFeedback() {
           Load more feedback
         </button>
       )}
-    </section>
+    </Panel>
   );
 }

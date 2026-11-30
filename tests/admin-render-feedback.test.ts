@@ -37,7 +37,7 @@ function receive(
 test("the named feedback region announces its initial load and offers refresh", () => {
   const html = renderToStaticMarkup(createElement(AdminRenderFeedback));
   assert.match(html, /<section[^>]*aria-labelledby="render-feedback-title"/);
-  assert.match(html, /<h2 id="render-feedback-title">Render feedback<\/h2>/);
+  assert.match(html, /<h2 id="render-feedback-title">Submitted reviews<\/h2>/);
   assert.match(html, /role="status"[^>]*>Loading render feedback/);
   assert.match(html, /<button[^>]*>Refresh feedback<\/button>/);
   assert.doesNotMatch(html, /No render feedback|Load more feedback/);

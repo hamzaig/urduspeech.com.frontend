@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/seo";
 export const PRIVATE_DISALLOW = [
   "/api/",
   "/studio",
+  "/admin",
   "/auth/",
   "/deletion-status",
   "/reset-password",

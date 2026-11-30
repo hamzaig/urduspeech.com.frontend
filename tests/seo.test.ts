@@ -43,6 +43,7 @@ test("robots.txt configures search/AI groups, blocks bulk scrapers, disallows /a
   assert.deepEqual(wildcard.disallow, PRIVATE_DISALLOW);
   assert.ok(PRIVATE_DISALLOW.includes("/auth/"));
   assert.ok(PRIVATE_DISALLOW.includes("/studio"));
+  assert.ok(PRIVATE_DISALLOW.includes("/admin"));
   assert.equal(
     wildcard.other?.["Content-Signal"],
     "search=yes, ai-input=yes, ai-train=yes",

@@ -10,6 +10,7 @@ import { PLANS } from "@/lib/plans";
 import { PublicPage } from "@/components/public-site";
 import { ErrorNotice, Saved } from "@/components/common";
 import { GoogleButton, googleErrorMessage } from "@/components/google-button";
+import { signInDestination } from "@/lib/admin-navigation";
 import preview from "@/assets/caption-demo.webp";
 import { captionCues } from "@/lib/caption-demo";
 import { AUTH_MODES, type AuthMode } from "@/lib/auth-modes";
@@ -111,9 +112,12 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       await api("/v1/auth/" + mode, mutation("POST", body));
       if (mode === "sign-in") {
         trackEvent("login_completed", { method: "password" });
-        router.push(
-          query.get("next") === "/studio/admin" ? "/studio/admin" : "/studio",
-        );
+        const destination = signInDestination(query.get("next"));
+        if (destination.startsWith("/admin")) {
+          window.location.replace(destination);
+          return;
+        }
+        router.push(destination);
         router.refresh();
       } else {
         if (mode === "register") {
@@ -162,11 +166,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           {(mode === "sign-in" || mode === "register") && !message && (
             <GoogleButton
               source={mode}
-              returnPath={
-                query.get("next") === "/studio/admin"
-                  ? "/studio/admin"
-                  : "/studio"
-              }
+              returnPath={signInDestination(query.get("next"))}
               onError={setError}
             />
           )}

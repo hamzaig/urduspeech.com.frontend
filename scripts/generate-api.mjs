@@ -70,6 +70,7 @@ const mappings = {
   BillingSummary: response("/v1/billing/summary"),
   ManualRequest: response("/v1/billing/manual/requests/{transactionId}"),
   AdminSession: response("/v1/admin/session"),
+  AdminOverview: response("/v1/admin/overview"),
   AdminSettings: response("/v1/admin/settings"),
   ComputeAccounts: response("/v1/admin/compute/accounts"),
   ComputeAccountInput:
@@ -100,6 +101,7 @@ await writeFile(
 );
 // Explicit operator paths only. Webhooks, health and future admin APIs stay out.
 const admin = new Set([
+  "/v1/admin/overview",
   "/v1/admin/render-feedback",
   "/v1/admin/contact-messages",
   "/v1/admin/contact-messages/{messageId}",

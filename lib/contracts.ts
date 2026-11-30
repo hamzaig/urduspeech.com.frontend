@@ -402,6 +402,24 @@ export type ManualRequest = {
   submittedAt: null | string;
 };
 export type AdminSession = { admin: boolean; fresh: boolean };
+export type AdminOverview = {
+  asOf: string;
+  days: 7 | 30;
+  metrics: {
+    newUsers: number;
+    projectsCreated: number;
+    completedExports: number;
+  };
+  queue: { unreadMessages: number; pendingPayments: number };
+  daily: { date: string; projectsCreated: number; completedExports: number }[];
+  recentUsers: {
+    id: string;
+    name: null | string;
+    email: string;
+    createdAt: string;
+  }[];
+  feedback: { count: number; averageRating: number | null };
+};
 export type AdminSettings = {
   settings: {
     key: string;
