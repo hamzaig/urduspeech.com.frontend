@@ -9,6 +9,7 @@ function panel(
   state: string,
   completedStages: string[],
   freeQueueBusy = false,
+  errorCode: string | null = null,
 ) {
   const job: JobStatusV1 = {
     schemaVersion: "1",
@@ -21,7 +22,7 @@ function panel(
     completedStages,
     freeQueueBusy,
     retryAfterSeconds: 2,
-    errorCode: null,
+    errorCode,
     retry: { attempt: 0, nextAttemptAt: null },
     capabilities: {
       canonicalText: false,
@@ -74,4 +75,47 @@ test("retry preserves completed stages and a stopped job offers a retry", () => 
   const failed = panel("failed", ["media"]);
   assert.match(failed, /Try again/);
   assert.doesNotMatch(failed, /<progress/);
+});
+
+test("speech detection failure explains what to listen for and offers a new upload", () => {
+  const html = panel("validation_failed", [], false, "NO_SPEECH");
+  assert.match(html, /couldn’t detect speech in this recording/i);
+  assert.match(html, /voice is clear/i);
+  assert.match(html, /href="\/studio\/new"/);
+  assert.match(html, /ref1/);
+  assert.doesNotMatch(html, /NO_SPEECH|validation.failed|Try again/i);
+});
+
+test("a missing audio track is distinct from a quiet voice", () => {
+  const html = panel("validation_failed", [], false, "NO_AUDIO");
+  assert.match(html, /no audio track/i);
+  assert.match(html, /export.*audio/i);
+  assert.match(html, /href="\/studio\/new"/);
+  assert.doesNotMatch(html, /detect speech/i);
+});
+
+test("service failures offer a retry without blaming the recording or showing internal details", () => {
+  const html = panel("failed", ["media"], false, "PROVIDER_SCRIPT_MISMATCH");
+  assert.match(html, /selected script/i);
+  assert.match(html, /Try again/);
+  assert.doesNotMatch(html, /provider/i);
+  const unknown = panel("failed", [], false, "PRIVATE_DIAGNOSTIC_DETAIL");
+  assert.match(unknown, /ref1/);
+  assert.doesNotMatch(unknown, /private.diagnostic/i);
+});
+
+test("an unconfirmed result points to support and does not invite duplicate work", () => {
+  const html = panel("failed", ["media"], false, "PROVIDER_OUTCOME_UNKNOWN");
+  assert.match(html, /href="\/contact"/);
+  assert.match(html, /ref1/);
+  assert.doesNotMatch(html, /Try again/);
+});
+
+test("an automatic retry and a deliberate cancellation do not render an old failure", () => {
+  const waiting = panel("provider_retrying", [], false, "PROVIDER_UNAVAILABLE");
+  assert.match(waiting, /resume automatically/i);
+  assert.doesNotMatch(waiting, /Try again|couldn’t finish/i);
+  const cancelled = panel("cancelled", [], false, "NO_SPEECH");
+  assert.match(cancelled, /generation cancelled/i);
+  assert.doesNotMatch(cancelled, /detect speech|no.speech/i);
 });

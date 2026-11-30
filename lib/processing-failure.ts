@@ -1,0 +1,159 @@
+import type { JobStatusV1 } from "./contracts";
+
+type Recovery = "upload" | "retry" | "billing" | "support";
+export type ProcessingFailure = {
+  title: string;
+  detail: string;
+  recovery: Recovery;
+};
+
+export const recoveryLinks = {
+  upload: { href: "/studio/new", label: "Upload another recording" },
+  billing: { href: "/studio/billing", label: "View plan and minutes" },
+  support: { href: "/contact", label: "Contact support" },
+} as const;
+
+export function processingFailure(
+  code?: string | null,
+): ProcessingFailure | null {
+  switch (code) {
+    case "NO_SPEECH":
+      return {
+        title: "We couldn’t detect speech in this recording",
+        detail:
+          "Play the original file and check that the voice is clear. If it’s too quiet or covered by music, upload a clearer recording.",
+        recovery: "upload",
+      };
+    case "NO_AUDIO":
+      return {
+        title: "This recording has no audio track",
+        detail:
+          "Export your video with audio turned on, or upload the original audio file.",
+        recovery: "upload",
+      };
+    case "UNSUPPORTED_MEDIA":
+      return {
+        title: "We can’t read this recording format",
+        detail:
+          "Export the video as an MP4 with H.264 video and AAC audio, or upload an MP3 audio file.",
+        recovery: "upload",
+      };
+    case "ENCRYPTED_MEDIA":
+      return {
+        title: "This recording is protected",
+        detail: "Upload an unprotected copy that you have permission to use.",
+        recovery: "upload",
+      };
+    case "INVALID_DURATION":
+    case "MEDIA_DURATION_INVALID":
+    case "INVALID_MEDIA":
+    case "INVALID_STREAM":
+      return {
+        title: "We couldn’t read this recording",
+        detail:
+          "Check that the original plays from start to finish. Export a fresh copy with audio and upload it.",
+        recovery: "upload",
+      };
+    case "MALWARE_DETECTED":
+      return {
+        title: "This file didn’t pass the safety check",
+        detail:
+          "Scan the original file with your security software and upload a clean copy.",
+        recovery: "upload",
+      };
+    case "SOURCE_DURATION_LIMIT":
+      return {
+        title: "This recording is longer than your plan allows",
+        detail:
+          "Trim the recording or split it into shorter clips, then upload a clip.",
+        recovery: "upload",
+      };
+    case "UPLOAD_SIZE_LIMIT":
+    case "MEDIA_SCAN_SIZE_LIMIT":
+      return {
+        title: "This file is too large to process",
+        detail:
+          "Trim the recording or export a smaller copy and upload it again.",
+        recovery: "upload",
+      };
+    case "MEDIA_EXPIRED":
+      return {
+        title: "The original recording has expired",
+        detail:
+          "To process this recording again, upload the original file in a new project.",
+        recovery: "upload",
+      };
+    case "ALLOWANCE_EXHAUSTED":
+    case "PLAN_EXPIRED":
+      return {
+        title: "Your plan has no minutes available for this recording",
+        detail:
+          "Check your remaining minutes and renewal date in Plan & minutes.",
+        recovery: "billing",
+      };
+    case "CONCURRENCY_LIMIT":
+      return {
+        title: "Your other recordings are still processing",
+        detail: "Wait for one to finish, then try this recording again.",
+        recovery: "retry",
+      };
+    case "PROVIDER_SCRIPT_MISMATCH":
+      return {
+        title: "We couldn’t write the captions in the selected script",
+        detail: "Try generating captions again using the same recording.",
+        recovery: "retry",
+      };
+    case "AUDIO_TRACK_REQUIRED":
+    case "INVALID_AUDIO_TRACK":
+      return {
+        title: "Choose the audio track that contains speech",
+        detail:
+          "Select a track in the upload check, then start caption generation.",
+        recovery: "retry",
+      };
+    case "PROVIDER_OUTCOME_UNKNOWN":
+    case "COMPUTE_OPERATION_UNKNOWN":
+      return {
+        title: "We couldn’t confirm whether processing finished",
+        detail:
+          "Share the support reference with us so we can check this attempt before you start another.",
+        recovery: "support",
+      };
+    case "VAD_UNAVAILABLE":
+    case "SCANNER_UNAVAILABLE":
+    case "MEDIA_PREPARATION_FAILED":
+    case "MEDIA_TIMEOUT":
+    case "MEDIA_BUSY":
+      return {
+        title: "We couldn’t finish checking the recording",
+        detail: "Please try again in a moment using the same file.",
+        recovery: "retry",
+      };
+    case "PROVIDER_UNAVAILABLE":
+    case "PROVIDER_RATE_LIMIT":
+    case "TRANSCRIPTION_UNAVAILABLE":
+    case "TEXT_PROVIDER_UNAVAILABLE":
+      return {
+        title: "Caption processing is temporarily unavailable",
+        detail: "Wait a moment, then try again from this project.",
+        recovery: "retry",
+      };
+    default:
+      return null;
+  }
+}
+
+export function jobFailure(
+  job?: Pick<JobStatusV1, "state" | "errorCode"> | null,
+): ProcessingFailure | null {
+  if (job?.state !== "validation_failed" && job?.state !== "failed")
+    return null;
+  return (
+    processingFailure(job.errorCode) ?? {
+      title: "We couldn’t finish generating captions",
+      detail:
+        "Try again from this project. If it happens again, share the support reference with us.",
+      recovery: "retry",
+    }
+  );
+}

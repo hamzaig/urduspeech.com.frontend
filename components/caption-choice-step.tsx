@@ -35,7 +35,10 @@ import {
   DEFAULT_FONTS,
   type CaptionFontChoice,
 } from "@/lib/caption-fonts";
-import { MediaReadiness } from "@/components/media-readiness";
+import {
+  MediaReadiness,
+  type MediaCheckPhase,
+} from "@/components/media-readiness";
 import { ErrorNotice } from "@/components/common";
 
 /** Sample captions shown on the customer's own video before generation. */
@@ -191,13 +194,23 @@ export function CaptionChoiceStep({
   useEffect(() => {
     writeDraft(projectId, { step, options, fonts, placement });
   }, [projectId, step, options, fonts, placement]);
-  const [mediaReady, setMediaReady] = useState(false),
+  const [mediaPhase, setMediaPhase] = useState<MediaCheckPhase>("verifying"),
     [saveDefault, setSaveDefault] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [time, setTime] = useState(0),
     [portrait, setPortrait] = useState(false);
   const processKey = useRef(crypto.randomUUID());
+  const mediaReady = mediaPhase === "ready";
+  const checking = mediaPhase === "verifying" || mediaPhase === "reading";
+  const checkLabel =
+    mediaPhase === "choose"
+      ? "Select an audio track"
+      : mediaPhase === "rejected"
+        ? "Upload needs attention"
+        : checking
+          ? "Checking upload…"
+          : "Check your upload";
   const player = useRef<HTMLMediaElement | null>(null);
   const { preview, state, reload } = useProjectPreview(projectId);
   const template =
@@ -269,7 +282,7 @@ export function CaptionChoiceStep({
       detail: `AI fix ${options.correctionEnabled ? "on" : "off"} · MP4 ${options.autoEmbed ? "on" : "off"}`,
       icon: SlidersHorizontal,
     },
-    { label: "Generate", detail: mediaReady ? "Ready to start" : "Checking upload…", icon: Sparkles },
+    { label: "Generate", detail: mediaReady ? "Ready to start" : checkLabel, icon: Sparkles },
   ];
   const StepIcon = rail[step]!.icon;
   // Loop the sample's karaoke highlight over a two-second cycle.
@@ -420,7 +433,7 @@ export function CaptionChoiceStep({
             </>
           )}
         </div>
-        <MediaReadiness projectId={projectId} onReady={setMediaReady} />
+        <MediaReadiness projectId={projectId} onPhaseChange={setMediaPhase} />
         <footer className="wizard-foot">
           {step > 1 ? (
             <button
@@ -439,7 +452,7 @@ export function CaptionChoiceStep({
             </button>
           ) : (
             <button onClick={generate} disabled={busy || !mediaReady}>
-              {busy || !mediaReady ? (
+              {busy || checking ? (
                 <LoaderCircle size={18} className="spin" aria-hidden="true" />
               ) : (
                 <Sparkles size={18} aria-hidden="true" />
@@ -448,7 +461,9 @@ export function CaptionChoiceStep({
                 ? "Starting…"
                 : mediaReady
                   ? "Generate captions"
-                  : "Waiting for upload check…"}
+                  : checking
+                    ? "Waiting for upload check…"
+                    : checkLabel}
             </button>
           )}
         </footer>

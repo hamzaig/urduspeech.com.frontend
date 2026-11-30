@@ -49,7 +49,11 @@ import { ProjectExports } from "@/components/project-exports";
 import { FinalVideoReview } from "@/components/final-video-review";
 import { ProjectStyle } from "@/components/project-style";
 import "./workspace.css";
-import { MediaReadiness } from "@/components/media-readiness";
+import {
+  MediaReadiness,
+  type MediaCheckPhase,
+} from "@/components/media-readiness";
+import { jobFailure, recoveryLinks } from "@/lib/processing-failure";
 import {
   CaptionStage,
   StageTransport,
@@ -119,7 +123,8 @@ function CaptionProject({ id }: { id: string }) {
   const [priorPlacementRender, setPriorPlacementRender] = useState<
     string | undefined
   >();
-  const [mediaReady, setMediaReady] = useState(false);
+  const [mediaPhase, setMediaPhase] = useState<MediaCheckPhase>("verifying");
+  const mediaReady = mediaPhase === "ready";
   const [maxRenderHeight, setMaxRenderHeight] =
     useState<Usage["plan"]["maxRenderHeight"]>(720);
   const [uploadId, setUploadId] = useState<string | null>(null);
@@ -824,7 +829,13 @@ function CaptionProject({ id }: { id: string }) {
     </button>
   );
   const hasDraft = !!(track || transcript);
+  const failure = jobFailure(job);
+  const recoveryLink =
+    failure && failure.recovery !== "retry"
+      ? recoveryLinks[failure.recovery]
+      : null;
   const processingStatus =
+    failure?.title ??
     job?.state.replaceAll("_", " ") ??
     (track
       ? "Captions ready"
@@ -844,21 +855,25 @@ function CaptionProject({ id }: { id: string }) {
           <ChevronDown size={17} aria-hidden="true" />
         </summary>
         <div className="processing-grid">
-          <MediaReadiness projectId={id} onReady={setMediaReady} />
+          <MediaReadiness projectId={id} onPhaseChange={setMediaPhase} />
           <section className="job-status" aria-label="Transcription">
             <p>
               {job
                 ? `Completed stages: ${job.completedStages.join(", ") || "Waiting to start"}`
                 : "Media is checked before processing. Start transcription once your upload has finished validation."}
             </p>
-            {job?.errorCode && (
-              <p>
-                Processing stopped: {job.errorCode}. Support reference:{" "}
-                {job.supportId}.
-              </p>
+            {job && failure && reviewing && (
+              <>
+                <p>{failure.detail}</p>
+                <p>Support reference: {job.supportId}</p>
+                {recoveryLink && (
+                  <Link href={recoveryLink.href}>{recoveryLink.label}</Link>
+                )}
+              </>
             )}
             <div className="actions">
               {track &&
+                !recoveryLink &&
                 !generating &&
                 mediaReady &&
                 !uploadId &&
@@ -976,8 +991,8 @@ function CaptionProject({ id }: { id: string }) {
                 onComplete={load}
               />
             )}
-            {!job && !hasDraft && <WizardSteps current={5} />}
-            {(focusGeneration || job || (mediaReady && !uploadId)) && (
+            {!uploadId && !job && !hasDraft && <WizardSteps current={5} />}
+            {!uploadId && (focusGeneration || job || mediaReady) && (
               <GenerationPanel
                 job={job}
                 cancelAction={cancelAction}
@@ -988,7 +1003,7 @@ function CaptionProject({ id }: { id: string }) {
             )}
             {!focusGeneration && (
               <>
-                {projectDetails}
+                {!uploadId && projectDetails}
                 {deleteProject}
               </>
             )}
@@ -1084,6 +1099,25 @@ function CaptionProject({ id }: { id: string }) {
         </div>
       </header>
       {notices}
+      {failure && job && (
+        <aside className="desk-prompt" role="status">
+          <strong>Latest caption attempt: {failure.title}.</strong>{" "}
+          {failure.detail}{" "}
+          {recoveryLink ? (
+            <Link href={recoveryLink.href}>{recoveryLink.label}</Link>
+          ) : (
+            <button
+              type="button"
+              className="text-button"
+              disabled={busy || dirty || !mediaReady}
+              onClick={startProcessing}
+            >
+              Try again
+            </button>
+          )}{" "}
+          <small>Support reference: {job.supportId}</small>
+        </aside>
+      )}
       {appearanceStatus === "error" && (
         <div className="desk-prompt" role="alert">
           {appearanceError}{" "}

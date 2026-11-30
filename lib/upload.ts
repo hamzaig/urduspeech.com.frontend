@@ -1,4 +1,4 @@
-import { api, mutation } from "./api";
+import { api, ApiError, mutation } from "./api";
 import type { CreatedProject, UploadSession } from "./contracts";
 export type UploadProgress = { completed: number; total: number };
 export type PartReceipt = {
@@ -10,6 +10,85 @@ export type PartReceipt = {
 export interface ReceiptStore {
   read(uploadId: string, part: number): PartReceipt | null;
   save(uploadId: string, receipt: PartReceipt): void;
+}
+
+class UploadPartFailure extends Error {
+  constructor(readonly status?: number) {
+    super("UPLOAD_PART_FAILED");
+  }
+}
+
+export function uploadGuidance(
+  error: unknown,
+  phase: "create" | "transfer" | "status" = "transfer",
+  paused = false,
+): string {
+  const unconfirmedProject =
+    "We could not confirm whether your project was created. Look for it in My projects. If it is missing, try again here with the same file.";
+  if (paused) return phase === "create" ? unconfirmedProject : "Upload paused.";
+  if (error instanceof UploadPartFailure) {
+    if (!error.status)
+      return "The browser got no response from file storage. Try again in a moment.";
+    if (error.status === 408 || error.status === 429 || error.status >= 500)
+      return "File storage is temporarily unavailable. Try again in a moment.";
+    return "File storage did not accept part of the upload. Try again from the saved project.";
+  }
+  if (error instanceof ApiError) {
+    if (error.status === 401)
+      return "Sign in again, then open My projects to continue.";
+    switch (error.code) {
+      case "UNSUPPORTED_MEDIA":
+        return "This media format is not supported. Check the supported formats.";
+      case "UPLOAD_SIZE_LIMIT":
+      case "MEDIA_SCAN_SIZE_LIMIT":
+        return "This file is larger than the upload limit.";
+      case "UPLOAD_RATE_LIMIT":
+        return "The upload limit has been reached. Finish an open upload in My projects or try again later.";
+      case "PLAN_EXPIRED":
+        return "Your plan has expired. Check your plan in Billing.";
+      case "INVALID_UPLOAD":
+        return "The upload details were not accepted. Check the file and project name.";
+      case "UPLOAD_INITIATION_UNKNOWN":
+        return unconfirmedProject;
+      case "UPLOAD_COMPLETION_UNKNOWN":
+        return "We could not confirm whether the upload finished. Reopen the saved project to check its status.";
+      case "UPLOAD_PARTS_INCOMPLETE":
+      case "UPLOAD_SIZE_MISMATCH":
+      case "UPLOAD_OBJECT_MISMATCH":
+        return "We could not verify all the uploaded parts. Continue from the saved project with the original file.";
+      case "UPLOAD_NOT_FOUND":
+      case "UPLOAD_NOT_ACTIVE":
+        return "This upload is no longer available here. Reopen the project to check its status.";
+    }
+    if (error.status === 429)
+      return "Too many requests. Wait a moment, then try again.";
+    if (error.status === 403)
+      return "The upload request was refused. Check which account you are signed in to.";
+  } else if (error instanceof Error) {
+    switch (error.message) {
+      case "UPLOAD_FILE_SIZE_MISMATCH":
+        return "This file has a different size. Choose the same original file.";
+      case "UPLOAD_ETAG_MISSING":
+        return "We could not confirm that storage received this part of the file.";
+      case "UPLOAD_METADATA_INVALID":
+      case "UPLOAD_DESTINATION_INVALID":
+        return "We could not verify the upload details. Reopen the project to check its status.";
+      case "UPLOAD_NOT_RESUMABLE":
+        return "This upload is no longer open. Reopen the project to check its status.";
+    }
+  }
+  if (phase === "create") return unconfirmedProject;
+  if (phase === "status")
+    return "We could not check the upload status. Try again.";
+  return "We could not confirm that the upload finished. Check its status in the saved project.";
+}
+
+export function uploadReceiptSummary(
+  upload: Pick<UploadSession, "state" | "partCount" | "parts">,
+): string {
+  if (upload.state === "completing")
+    return "The final step has started. Continue to check whether it finished.";
+  return `At the last check, storage had confirmed ${upload.parts.length} of ${upload.partCount} ${upload.partCount === 1 ? "part" : "parts"}.`;
 }
 export const browserReceipts: ReceiptStore = {
   read(uploadId, part) {
@@ -47,8 +126,8 @@ export async function uploadParts(
   send: typeof fetch = fetch,
   resume?: { parts: UploadSession["parts"]; receipts: ReceiptStore },
 ) {
+  if (upload.byteSize !== file.size) throw Error("UPLOAD_FILE_SIZE_MISMATCH");
   if (
-    upload.byteSize !== file.size ||
     !Number.isSafeInteger(upload.partSize) ||
     upload.partSize <= 0 ||
     upload.partSize > 64 * 1024 * 1024 ||
@@ -101,14 +180,20 @@ export async function uploadParts(
       !/^([a-z0-9.-]+\.)?s3[.-][a-z0-9-]+\.amazonaws\.com$/.test(url.hostname)
     )
       throw Error("UPLOAD_DESTINATION_INVALID");
-    const response = await send(url, {
-      method: "PUT",
-      body: blob,
-      credentials: "omit",
-      signal,
-      referrerPolicy: "no-referrer",
-    });
-    if (!response.ok) throw Error("UPLOAD_PART_FAILED");
+    let response: Response;
+    try {
+      response = await send(url, {
+        method: "PUT",
+        body: blob,
+        credentials: "omit",
+        signal,
+        referrerPolicy: "no-referrer",
+      });
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      throw new UploadPartFailure();
+    }
+    if (!response.ok) throw new UploadPartFailure(response.status);
     const etag = response.headers.get("etag");
     if (!etag) throw Error("UPLOAD_ETAG_MISSING");
     parts.push({ partNumber: number, etag });
@@ -137,7 +222,7 @@ export async function finishUpload(
   const current = await api<UploadSession>(`/v1/uploads/${upload.id}`, {
     signal,
   });
-  if (current.byteSize !== file.size) throw Error("UPLOAD_METADATA_INVALID");
+  if (current.byteSize !== file.size) throw Error("UPLOAD_FILE_SIZE_MISMATCH");
   if (["checksum_pending", "uploaded"].includes(current.state)) {
     progress({ completed: file.size, total: file.size });
     return current;

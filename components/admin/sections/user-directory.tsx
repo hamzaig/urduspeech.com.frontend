@@ -12,6 +12,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { isAdminUserId } from "@/lib/admin-navigation";
 import { api, ApiError, minutes, money, mutation } from "@/lib/api";
+import { jobFailure } from "@/lib/processing-failure";
 import type { AdminUser, AdminUserDetail, AdminUsers } from "@/lib/contracts";
 import { Saved } from "@/components/common";
 import {
@@ -559,9 +560,12 @@ function UserDetails({
               </dd>
             </div>
             <div>
-              <dt>Last sign-in</dt>
+              <dt>Last recorded sign-in</dt>
               <dd>
-                <PanelTime value={user.lastLoginAt} empty="Never" />
+                <PanelTime
+                  value={user.lastLoginAt}
+                  empty="No session on record"
+                />
               </dd>
             </div>
             <div>
@@ -585,9 +589,11 @@ function UserDetails({
               </dd>
             </div>
             <div>
-              <dt>Projects / uploads</dt>
+              <dt>Projects / upload attempts</dt>
               <dd>
                 {detail.counts.projects} / {detail.counts.uploads}
+                {!!detail.counts.incompleteUploads &&
+                  ` (${detail.counts.incompleteUploads} unfinished)`}
                 {detail.counts.failedUploads > 0 &&
                   ` (${detail.counts.failedUploads} failed)`}
               </dd>
@@ -596,7 +602,7 @@ function UserDetails({
               <dt>Jobs by state</dt>
               <dd>
                 {Object.entries(detail.jobs)
-                  .map(([state, n]) => `${state}: ${n}`)
+                  .map(([state, n]) => `${state.replaceAll("_", " ")}: ${n}`)
                   .join(", ") || "None"}
               </dd>
             </div>
@@ -608,14 +614,25 @@ function UserDetails({
                 <ul>
                   {detail.recentJobs.map((job) => (
                     <li key={job.id}>
-                      <PanelTime value={job.createdAt} /> · {job.state}
+                      <PanelTime value={job.createdAt} /> ·{" "}
+                      {job.state.replaceAll("_", " ")}
                       {job.durationSeconds !== null &&
                         ` · ${minutes(job.durationSeconds)} min`}
+                      {job.errorCode && (
+                        <div>
+                          {
+                            jobFailure({
+                              state: job.state,
+                              errorCode: job.errorCode,
+                            })?.title
+                          }
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p>No jobs yet.</p>
+                <p>Caption generation has not started.</p>
               )}
             </div>
             <div>
