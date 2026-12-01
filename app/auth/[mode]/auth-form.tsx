@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Check, Eye, EyeOff, ShieldCheck } from "lucide-react";
-import { api, mutation, explain } from "@/lib/api";
+import { api, ApiError, mutation, explain } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
 import { PLANS } from "@/lib/plans";
 import { PublicPage } from "@/components/public-site";
@@ -73,6 +73,14 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
       : null;
 
   const needsLongPassword = mode === "register" || mode === "reset-password";
+  const needsEmail = [
+    "sign-in",
+    "register",
+    "forgot-password",
+    "resend-verification",
+  ].includes(mode);
+  const missingVerificationToken =
+    mode === "verify-email" && !query.get("token");
   const passwordLength = passwordValue.length;
   const passwordReady = passwordLength >= 12;
 
@@ -92,8 +100,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     setMessage("");
     const data = new FormData(e.currentTarget);
     const body: Record<string, string> = {};
-    if (["sign-in", "register", "forgot-password"].includes(mode))
-      body.email = String(data.get("email"));
+    if (needsEmail) body.email = String(data.get("email"));
     if (["sign-in", "register"].includes(mode))
       body.password = String(data.get("password"));
     if (mode === "register") body.name = String(data.get("name"));
@@ -123,22 +130,40 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         router.refresh();
       } else {
         if (mode === "register") {
-          // Only fire confirmed conversion AFTER the register API succeeds.
+          // This records a completed registration form. Verification happens separately.
           trackEvent("signup_completed", {
             selected_plan: selectedPlan?.id ?? "free",
             source: query.get("source") ?? "direct",
           });
         }
-        setMessage(
-          mode === "register"
-            ? "Verification link sent. Open your inbox (or check Spam/Promotions if it takes more than 2 minutes) to activate your 10 free minutes."
-            : mode === "forgot-password"
-              ? "If an account exists for that email, a reset link will arrive shortly."
-              : "Saved. You can now sign in.",
-        );
+        setMessage(AUTH_MODES[mode].success);
       }
     } catch (err) {
-      setError(explain(err));
+      if (err instanceof ApiError && err.code === "EMAIL_VERIFICATION_REQUIRED")
+        setError(
+          "Verify your email before signing in. Check your inbox or request a new verification link.",
+        );
+      else if (
+        err instanceof ApiError &&
+        err.code === "VERIFICATION_LINK_EXPIRED"
+      )
+        setError(
+          "This verification link has expired. Request a new link to continue.",
+        );
+      else if (
+        err instanceof ApiError &&
+        err.code === "VERIFICATION_LINK_INVALID"
+      )
+        setError(
+          "This verification link is invalid. Open the full link from your email or request a new one.",
+        );
+      else if (
+        mode === "sign-in" &&
+        err instanceof ApiError &&
+        err.status === 401
+      )
+        setError("Check your email address and password, then try again.");
+      else setError(explain(err));
     } finally {
       setBusy(false);
     }
@@ -165,6 +190,9 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             </p>
           )}
           {error && <ErrorNotice message={error} />}
+          {missingVerificationToken && (
+            <ErrorNotice message="This verification link is incomplete. Open the full link from your email or request a new one." />
+          )}
           {(mode === "sign-in" || mode === "register") && !message && (
             <GoogleButton
               source={mode}
@@ -182,12 +210,12 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                   autoComplete="name"
                   required
                   minLength={1}
-                  maxLength={120}
+                  maxLength={100}
                   onFocus={markSignupStarted}
                 />
               </label>
             )}
-            {["sign-in", "register", "forgot-password"].includes(mode) && (
+            {needsEmail && (
               <div className="field">
                 <label htmlFor="auth-email">Email address</label>
                 <input
@@ -275,7 +303,9 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             )}
             <button
               className="button"
-              disabled={!interactive || busy || !!message}
+              disabled={
+                !interactive || busy || !!message || missingVerificationToken
+              }
             >
               {busy ? "Please wait…" : config.button}
               <ArrowRight size={17} aria-hidden="true" />
@@ -312,10 +342,21 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             <Link
               href={mode === "sign-in" ? "/auth/register" : "/auth/sign-in"}
             >
-              {mode === "sign-in" ? "Create an account" : "Sign in instead"}
+              {mode === "sign-in"
+                ? "Create an account"
+                : mode === "verify-email" && message
+                  ? "Sign in"
+                  : "Sign in instead"}
             </Link>
             {mode === "sign-in" && (
               <Link href="/auth/forgot-password">Forgot password?</Link>
+            )}
+            {(mode === "sign-in" ||
+              (mode === "register" && message) ||
+              (mode === "verify-email" && !message)) && (
+              <Link href="/auth/resend-verification">
+                Request a new verification link
+              </Link>
             )}
           </div>
         </section>

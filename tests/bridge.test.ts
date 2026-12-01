@@ -70,6 +70,8 @@ test("only known public product paths are bridged", () => {
     assert.equal(allowedRoute(p, "GET"), false, p);
   assert.equal(allowedRoute("/v1/projects", "GET"), true);
   assert.equal(allowedRoute("/v1/projects", "PUT"), false);
+  assert.equal(allowedRoute("/v1/auth/resend-verification", "POST"), true);
+  assert.equal(allowedRoute("/v1/auth/resend-verification", "GET"), false);
   assert.equal(allowedRoute("/v1/admin/settings", "GET"), true);
   assert.equal(allowedRoute("/v1/admin/overview", "GET"), true);
   assert.equal(allowedRoute("/v1/admin/overview", "POST"), false);
