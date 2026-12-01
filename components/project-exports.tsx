@@ -23,6 +23,7 @@ type Props = {
   durationMs: number;
   canPrepareFiles: boolean;
   render: Render | null;
+  renderExpired?: boolean;
   current: boolean;
   busy: boolean;
   dirty: boolean;
@@ -44,6 +45,7 @@ export function ProjectExports({
   durationMs,
   canPrepareFiles,
   render,
+  renderExpired,
   current,
   busy,
   dirty,
@@ -143,6 +145,9 @@ export function ProjectExports({
           </>
         ) : (
           <>
+            {!render && renderExpired && (
+              <p className="export-help">Your saved MP4 has expired.</p>
+            )}
             {videoBlock && <p className="export-help">{videoBlock}</p>}
             {!current && render?.state === "completed" && (
               <p className="export-help">

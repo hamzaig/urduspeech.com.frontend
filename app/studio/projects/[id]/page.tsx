@@ -38,6 +38,7 @@ import {
 } from "@/lib/caption-edits";
 import { startDownload } from "@/lib/download";
 import { sameRenderAppearance } from "@/lib/render-appearance";
+import { latestAvailableRender, loadAvailableRender } from "@/lib/project-render-history";
 import type {
   Project,
   Track,
@@ -108,6 +109,7 @@ function CaptionProject({ id }: { id: string }) {
     [transcript, setTranscript] = useState<Transcript | null>(null),
     [job, setJob] = useState<JobStatusV1 | null>(null),
     [render, setRender] = useState<Render | null>(null),
+    [renderExpired, setRenderExpired] = useState(false),
     [presets, setPresets] = useState<Preset[]>([]),
     [preset, setPreset] = useState(""),
     [files, setFiles] = useState<ExportFile[]>([]),
@@ -228,9 +230,7 @@ function CaptionProject({ id }: { id: string }) {
       activity.jobs[0]
         ? api<JobStatusV1>("/v1/jobs/" + activity.jobs[0].id)
         : Promise.resolve(null),
-      activity.renders[0]
-        ? api<Render>("/v1/renders/" + activity.renders[0].id)
-        : Promise.resolve(null),
+      latestAvailableRender(activity.renders),
       Promise.all(
         activity.exports.map((file) =>
           api<ExportFile>("/v1/exports/" + file.id),
@@ -251,7 +251,8 @@ function CaptionProject({ id }: { id: string }) {
     }
     setProject(p);
     setJob(recoveredJob);
-    setRender(recoveredRender);
+    setRender(recoveredRender.render);
+    setRenderExpired(recoveredRender.expired);
     setFiles(recoveredFiles);
     setPreset(
       (old) =>
@@ -339,9 +340,12 @@ function CaptionProject({ id }: { id: string }) {
   useEffect(() => {
     if (!render || terminal.includes(render.state)) return;
     const timer = setTimeout(() => {
-      api<Render>("/v1/renders/" + render.id)
+      loadAvailableRender(render.id)
         .then((r) => {
-          if (alive.current) setRender(r);
+          if (alive.current) {
+            setRender((current) => current?.id === render.id ? r : current);
+            if (!r) setRenderExpired(true);
+          }
         })
         .catch((e) => {
           if (alive.current) {
@@ -360,6 +364,7 @@ function CaptionProject({ id }: { id: string }) {
     !track.parentTrackId &&
     track.content.variant === (project.settings.outputVariant ?? "urdu") &&
     renderPreflight !== null &&
+    previewState !== "expired" &&
     !remoteMedia?.audio &&
     (render?.trackId !== track.id || render.presetVersionId !== preset);
   useEffect(() => {
@@ -386,8 +391,9 @@ function CaptionProject({ id }: { id: string }) {
         );
         for (const item of activity.renders) {
           if (seen.has(item.id)) continue;
-          const found = await api<Render>("/v1/renders/" + item.id, options);
+          const found = await loadAvailableRender(item.id, options);
           seen.add(item.id);
+          if (!found) continue;
           if (found.trackId === trackId && found.presetVersionId === preset) {
             if (!controller.signal.aborted)
               setRender((old) => (old?.id === render?.id ? found : old));
@@ -963,10 +969,10 @@ function CaptionProject({ id }: { id: string }) {
       ? "Saving your style and placement…"
       : appearanceStatus === "error"
         ? "Close Export and retry saving your style before creating the video."
-        : renderPreflight === null || playableMedia?.audio
-          ? "This project contains audio only. You can download the subtitle files below."
-          : previewState === "expired"
-            ? "The source video has expired. Available downloads are listed here."
+        : previewState === "expired"
+          ? "The source recording has expired. Available subtitle files are listed below."
+          : renderPreflight === null || playableMedia?.audio
+            ? "This project contains audio only. You can download the subtitle files below."
             : previewState === "pending"
               ? "Your upload is still being checked."
               : previewState === "loading"
@@ -1786,6 +1792,7 @@ function CaptionProject({ id }: { id: string }) {
           durationMs={track?.content.mediaDurationMs ?? 0}
           canPrepareFiles={!!track || !!transcriptVariant}
           render={render}
+          renderExpired={renderExpired}
           current={!!currentRender}
           busy={busy}
           dirty={dirty}
