@@ -196,6 +196,8 @@ export type AudioTrackStatus = {
     } | null;
   } | null;
   errorCode?:
+    | "INVALID_MEDIA"
+    | "INVALID_STREAM"
     | "ENCRYPTED_MEDIA"
     | "INVALID_DURATION"
     | "SOURCE_DURATION_LIMIT"
@@ -605,6 +607,20 @@ export type AdminUserDetail = {
     incompleteUploads: number;
   };
   jobs: Record<string, number>;
+  recentUploadRejections: {
+    uploadId: string;
+    rejectedAt: string;
+    errorCode:
+      | "INVALID_MEDIA"
+      | "INVALID_STREAM"
+      | "ENCRYPTED_MEDIA"
+      | "INVALID_DURATION"
+      | "SOURCE_DURATION_LIMIT"
+      | "MEDIA_SCAN_SIZE_LIMIT"
+      | "UPLOAD_SIZE_LIMIT"
+      | "NO_AUDIO"
+      | "UNSUPPORTED_MEDIA";
+  }[];
   recentJobs: {
     id: string;
     state: string;

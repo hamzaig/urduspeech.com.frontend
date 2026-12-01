@@ -12,7 +12,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { isAdminUserId } from "@/lib/admin-navigation";
 import { api, ApiError, minutes, money, mutation } from "@/lib/api";
-import { jobFailure } from "@/lib/processing-failure";
+import { jobFailure, processingFailure } from "@/lib/processing-failure";
 import type { AdminUser, AdminUserDetail, AdminUsers } from "@/lib/contracts";
 import { Saved } from "@/components/common";
 import {
@@ -686,6 +686,27 @@ function UserDetails({
           </dl>
           <div className="ops-history">
             <div>
+              {!!detail.recentUploadRejections?.length && (
+                <>
+                  <h3>Recent rejected uploads</h3>
+                  <ul>
+                    {detail.recentUploadRejections.map((upload) => {
+                      const reason = processingFailure(upload.errorCode);
+                      return (
+                        <li key={upload.uploadId}>
+                          <PanelTime value={upload.rejectedAt} /> ·{" "}
+                          {reason?.title ??
+                            "The recording failed its upload check"}
+                          {reason && <div>{reason.detail}</div>}
+                          <small>
+                            Upload <code>{upload.uploadId}</code>
+                          </small>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              )}
               <h3>Recent jobs</h3>
               {detail.recentJobs.length ? (
                 <ul>
