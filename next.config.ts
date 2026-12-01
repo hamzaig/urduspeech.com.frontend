@@ -1,4 +1,10 @@
 import type { NextConfig } from "next";
+import { posthogLogsEndpoint } from "./lib/posthog-config";
+
+const logsEndpoint = posthogLogsEndpoint(
+  process.env.NEXT_PUBLIC_POSTHOG_KEY,
+  process.env.NEXT_PUBLIC_POSTHOG_HOST,
+);
 
 // Only this endpoint on the configured backend serves the completed MP4.
 const upstream = process.env.BACKEND_ORIGIN;
@@ -27,7 +33,13 @@ const CONTENT_SECURITY_POLICY = [
   "font-src 'self' data:",
   // Studio previews stream the uploaded source from S3 via signed URLs.
   "media-src 'self' blob: https://*.amazonaws.com https://*.s3.amazonaws.com",
-  `connect-src 'self' https://*.amazonaws.com https://*.s3.amazonaws.com ${finalVideoStream}`.trim(),
+  [
+    "connect-src 'self' https://*.amazonaws.com https://*.s3.amazonaws.com",
+    finalVideoStream,
+    logsEndpoint,
+  ]
+    .filter(Boolean)
+    .join(" "),
   "upgrade-insecure-requests",
 ].join("; ");
 

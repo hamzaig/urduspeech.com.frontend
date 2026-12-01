@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import { logFrontend } from "@/lib/frontend-logs";
 import {
   finishUpload,
   uploadGuidance,
@@ -31,7 +32,14 @@ export function ResumeUpload({
         if (live) setUpload(value);
       })
       .catch((e) => {
-        if (live) setError(uploadGuidance(e, "status"));
+        if (live) {
+          logFrontend(
+            "upload.failed",
+            { entry: "resume", stage: "status", uploadId },
+            e,
+          );
+          setError(uploadGuidance(e, "status"));
+        }
       });
     return () => {
       live = false;
@@ -51,6 +59,8 @@ export function ResumeUpload({
         upload,
         (p) => setPercent(Math.floor((p.completed / p.total) * 100)),
         owned.signal,
+        undefined,
+        "resume",
       );
       setDone(true);
       await onComplete();
@@ -68,7 +78,11 @@ export function ResumeUpload({
     );
   if (!upload)
     return error ? (
-      <ErrorNotice message={error} retry={() => setAttempt((n) => n + 1)} />
+      <ErrorNotice
+        message={error}
+        uploadReference={uploadId}
+        retry={() => setAttempt((n) => n + 1)}
+      />
     ) : (
       <p role="status">Checking your upload…</p>
     );
@@ -82,7 +96,7 @@ export function ResumeUpload({
         {(upload.byteSize / 1024 ** 2).toFixed(1)} MiB), then select “Continue
         upload”. This tab reuses parts it can verify and sends the rest.
       </p>
-      {error && <ErrorNotice message={error} />}
+      {error && <ErrorNotice message={error} uploadReference={uploadId} />}
       <label className="field">
         Original audio or video
         <input
@@ -113,7 +127,7 @@ export function ResumeUpload({
         {busy && (
           <button
             className="secondary"
-            onClick={() => controller.current?.abort()}
+            onClick={() => controller.current?.abort("user-paused")}
           >
             Pause upload
           </button>

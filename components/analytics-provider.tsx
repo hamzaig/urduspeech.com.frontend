@@ -3,12 +3,14 @@
 import { useEffect } from "react";
 import Script from "next/script";
 import { captureAttribution } from "@/lib/analytics";
+import { listenForFrontendErrors } from "@/lib/frontend-logs";
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
 
 export function AnalyticsProvider() {
   useEffect(() => {
     captureAttribution();
+    return listenForFrontendErrors();
   }, []);
 
   if (!GA_MEASUREMENT_ID) {

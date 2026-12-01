@@ -5,16 +5,23 @@ export function ErrorNotice({
   message,
   retry,
   signIn = false,
+  uploadReference,
 }: {
   message: string;
   retry?: () => void;
   signIn?: boolean;
+  uploadReference?: string;
 }) {
   return (
     <div className="error-notice" role="alert">
       <AlertCircle size={19} />
       <div>
         <p>{message}</p>
+        {uploadReference && (
+          <small>
+            Upload reference <code>{uploadReference}</code>
+          </small>
+        )}
         {signIn && <Link href="/auth/sign-in">Sign in</Link>}
         {retry && (
           <button className="text-button" onClick={retry}>

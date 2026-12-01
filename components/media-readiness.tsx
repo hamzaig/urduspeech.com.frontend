@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { logFrontend } from "@/lib/frontend-logs";
 import Link from "next/link";
 import { Check, LoaderCircle } from "lucide-react";
 import { api, ApiError, mutation, explain } from "@/lib/api";
@@ -59,8 +60,10 @@ export function MediaReadiness({
     setStatus(null);
     setError("");
     const again = () => {
-      if (Date.now() - started.current > GIVE_UP_MS) setPhase("stalled");
-      else timer = setTimeout(check, POLL_MS);
+      if (Date.now() - started.current > GIVE_UP_MS) {
+        logFrontend("media_check.stalled", { projectId });
+        setPhase("stalled");
+      } else timer = setTimeout(check, POLL_MS);
     };
     async function check() {
       try {
@@ -71,6 +74,11 @@ export function MediaReadiness({
         setStatus(result);
         setError("");
         if (result.errorCode) {
+          logFrontend(
+            "media_check.failed",
+            { projectId },
+            new Error(result.errorCode),
+          );
           setPhase("rejected");
         } else if (result.audioTracks.length === 0) {
           setPhase("reading");
@@ -87,6 +95,7 @@ export function MediaReadiness({
           again();
         } else {
           setPhase("error");
+          logFrontend("media_check.failed", { projectId }, e);
           setError(explain(e));
         }
       }

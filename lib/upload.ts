@@ -1,5 +1,10 @@
 import { api, ApiError, mutation } from "./api";
 import type { CreatedProject, UploadSession } from "./contracts";
+import {
+  logFrontend,
+  type UploadStage,
+  type LogContext,
+} from "./frontend-logs";
 export type UploadProgress = { completed: number; total: number };
 export type PartReceipt = {
   partNumber: number;
@@ -15,6 +20,21 @@ export interface ReceiptStore {
 class UploadPartFailure extends Error {
   constructor(readonly status?: number) {
     super("UPLOAD_PART_FAILED");
+  }
+}
+
+export function reportUploadStop(
+  context: LogContext,
+  signal: AbortSignal | undefined,
+  error: unknown,
+) {
+  if (signal?.aborted) {
+    logFrontend(
+      signal.reason === "user-paused" ? "upload.paused" : "upload.interrupted",
+      context,
+    );
+  } else {
+    logFrontend("upload.failed", context, error);
   }
 }
 
@@ -125,6 +145,7 @@ export async function uploadParts(
   signal?: AbortSignal,
   send: typeof fetch = fetch,
   resume?: { parts: UploadSession["parts"]; receipts: ReceiptStore },
+  onStep?: (stage: UploadStage, part: number) => void,
 ) {
   if (upload.byteSize !== file.size) throw Error("UPLOAD_FILE_SIZE_MISMATCH");
   if (
@@ -137,6 +158,7 @@ export async function uploadParts(
   const parts: { partNumber: number; etag: string }[] = [];
   let completed = 0;
   for (let number = 1; number <= upload.partCount; number++) {
+    onStep?.("read_part", number);
     signal?.throwIfAborted();
     const blob = file.slice(
       (number - 1) * upload.partSize,
@@ -168,6 +190,7 @@ export async function uploadParts(
       progress({ completed, total: file.size });
       continue;
     }
+    onStep?.("sign", number);
     const signed = await api<{ url: string }>(
       `/v1/uploads/${upload.id}/parts/${number}/sign`,
       { ...mutation("POST", {}), signal },
@@ -181,6 +204,7 @@ export async function uploadParts(
     )
       throw Error("UPLOAD_DESTINATION_INVALID");
     let response: Response;
+    onStep?.("storage", number);
     try {
       response = await send(url, {
         method: "PUT",
@@ -194,6 +218,7 @@ export async function uploadParts(
       throw new UploadPartFailure();
     }
     if (!response.ok) throw new UploadPartFailure(response.status);
+    onStep?.("receipt", number);
     const etag = response.headers.get("etag");
     if (!etag) throw Error("UPLOAD_ETAG_MISSING");
     parts.push({ partNumber: number, etag });
@@ -218,35 +243,69 @@ export async function finishUpload(
   progress: (p: UploadProgress) => void,
   signal?: AbortSignal,
   receipts: ReceiptStore = browserReceipts,
+  entry: "new" | "resume" = "new",
 ) {
-  const current = await api<UploadSession>(`/v1/uploads/${upload.id}`, {
-    signal,
-  });
-  if (current.byteSize !== file.size) throw Error("UPLOAD_FILE_SIZE_MISMATCH");
-  if (["checksum_pending", "uploaded"].includes(current.state)) {
-    progress({ completed: file.size, total: file.size });
-    return current;
-  }
-  if (
-    current.finalization &&
-    ["uploading", "completing"].includes(current.state)
-  ) {
-    return api<CreatedProject["upload"]>(`/v1/uploads/${upload.id}/finalize`, {
-      ...mutation(
-        "POST",
-        { parts: current.finalization.parts },
-        current.finalization.operationKey,
-      ),
+  const context: LogContext = {
+    entry,
+    projectId: upload.projectId,
+    uploadId: upload.id,
+    stage: "status",
+    confirmed: 0,
+    total: upload.partCount,
+  };
+  const pageLeft = () => logFrontend("upload.page_left", context);
+  logFrontend("upload.started", context);
+  if (typeof window !== "undefined")
+    window.addEventListener("pagehide", pageLeft);
+  try {
+    const current = await api<UploadSession>(`/v1/uploads/${upload.id}`, {
       signal,
     });
+    if (current.byteSize !== file.size)
+      throw Error("UPLOAD_FILE_SIZE_MISMATCH");
+    let result: CreatedProject["upload"] = current;
+    if (["checksum_pending", "uploaded"].includes(current.state)) {
+      progress({ completed: file.size, total: file.size });
+    } else {
+      let manifest = current.finalization;
+      if (!(manifest && ["uploading", "completing"].includes(current.state))) {
+        if (current.state !== "uploading") throw Error("UPLOAD_NOT_RESUMABLE");
+        const parts = await uploadParts(
+          file,
+          current,
+          (p) => {
+            context.confirmed = Math.ceil(p.completed / current.partSize);
+            progress(p);
+          },
+          signal,
+          fetch,
+          { parts: current.parts, receipts },
+          (stage, part) => {
+            context.stage = stage;
+            context.part = part;
+          },
+        );
+        manifest = { operationKey: "finalize-" + upload.id, parts };
+      }
+      context.stage = "finalize";
+      delete context.part;
+      context.confirmed = manifest.parts.length;
+      result = await api<CreatedProject["upload"]>(
+        `/v1/uploads/${upload.id}/finalize`,
+        {
+          ...mutation("POST", { parts: manifest.parts }, manifest.operationKey),
+          signal,
+        },
+      );
+    }
+    context.confirmed = upload.partCount;
+    logFrontend("upload.completed", context);
+    return result;
+  } catch (error) {
+    reportUploadStop(context, signal, error);
+    throw error;
+  } finally {
+    if (typeof window !== "undefined")
+      window.removeEventListener("pagehide", pageLeft);
   }
-  if (current.state !== "uploading") throw Error("UPLOAD_NOT_RESUMABLE");
-  const parts = await uploadParts(file, current, progress, signal, fetch, {
-    parts: current.parts,
-    receipts,
-  });
-  return api<CreatedProject["upload"]>(`/v1/uploads/${upload.id}/finalize`, {
-    ...mutation("POST", { parts }, "finalize-" + upload.id),
-    signal,
-  });
 }

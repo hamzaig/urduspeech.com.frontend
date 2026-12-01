@@ -1,8 +1,19 @@
 "use client";
 
 import { PublicPage } from "@/components/public-site";
+import { useEffect } from "react";
+import { logFrontend } from "@/lib/frontend-logs";
 
-export default function ErrorPage({ reset }: { reset: () => void }) {
+export default function ErrorPage({
+  error,
+  reset,
+}: {
+  error: Error;
+  reset: () => void;
+}) {
+  useEffect(() => {
+    logFrontend("frontend.render_failed", {}, error);
+  }, [error]);
   return (
     <PublicPage mainClassName="account-page">
       <div className="public-container account-compact">

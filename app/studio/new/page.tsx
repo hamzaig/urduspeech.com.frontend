@@ -22,7 +22,7 @@ import type {
   UploadPolicy,
   Usage,
 } from "@/lib/contracts";
-import { finishUpload, uploadGuidance } from "@/lib/upload";
+import { finishUpload, reportUploadStop, uploadGuidance } from "@/lib/upload";
 import {
   outputLabel,
   initialDefaults,
@@ -175,6 +175,13 @@ function NewProjectWizard() {
       // chooses captions on a preview of this upload.
       router.replace("/studio/new?project=" + project.project.id);
     } catch (e) {
+      if (!project) {
+        reportUploadStop(
+          { stage: "create", entry: "new" },
+          controller.signal,
+          e,
+        );
+      }
       setError(
         uploadGuidance(
           e,
@@ -259,7 +266,10 @@ function NewProjectWizard() {
           <div className="upload-form wizard-card wizard-main">
             {error && (
               <div>
-                <ErrorNotice message={error} />
+                <ErrorNotice
+                  message={error}
+                  uploadReference={created?.upload.id}
+                />
                 {checkProjects && <Link href="/studio">My projects</Link>}
                 {oversizeUpgradeHint && (
                   <p className="field-help">
@@ -379,7 +389,7 @@ function NewProjectWizard() {
                 {busy && (
                   <button
                     className="secondary"
-                    onClick={() => control.current?.abort()}
+                    onClick={() => control.current?.abort("user-paused")}
                   >
                     <X size={16} />
                     Stop upload

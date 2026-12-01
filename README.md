@@ -8,6 +8,12 @@ Node 22 or newer. `npm ci`, then `npm run dev`. Copy `.env.example` to `.env.loc
 
 `npm run typecheck`, `npm test`, `npm run build` verify the app. Tests cover the fixed-origin session bridge, CSRF origin checks, cookie handling, metadata limits, byte-verified multipart recovery, private deletion receipts and direct-download grants.
 
+## Frontend diagnostics
+
+Set `NEXT_PUBLIC_POSTHOG_KEY` to the UrduSpeech public project token and `NEXT_PUBLIC_POSTHOG_HOST` to its regional ingest origin (`https://us.i.posthog.com` or `https://eu.i.posthog.com`). Rebuild the frontend after changing these values.
+
+In PostHog **Logs**, filter by `service.name = urduspeech-frontend`, then by `project_id` or `upload_id`. An `upload.failed` record contains the stage, confirmed part count and available HTTP status. At the storage stage, `storage_no_response` means the browser received no HTTP response. `upload.page_left` records a page exit during a transfer. A browser that closes abruptly may leave only its start record. Check S3 part receipts for the last confirmed transfer.
+
 ## Application
 
 - `/studio`: real project list and usage; honest loading/error/empty states.

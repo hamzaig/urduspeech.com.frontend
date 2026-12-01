@@ -40,8 +40,8 @@ export const publicDocuments: Record<PublicDocumentKey, PublicDocument> = {
       "How UrduSpeech handles your account, uploaded recordings, AI processing providers, media expiry, and deletion receipts.",
     metaDescription:
       "Read how uploaded Urdu recordings, transcripts, cookies, sub-processors (AWS S3, Deepgram, OpenAI, Modal), retention windows, and deletion work.",
-    updated: "18 November 2026",
-    updatedIso: "2026-11-18T00:00:00+05:00",
+    updated: "1 December 2026",
+    updatedIso: "2026-12-01T00:00:00+05:00",
     ogImage: "about",
     sections: [
       {
@@ -81,6 +81,12 @@ export const publicDocuments: Record<PublicDocumentKey, PublicDocument> = {
               audio or text needed for transcription and language features. Zoho
               handles account emails. These services can process data outside
               Pakistan.
+            </p>
+            <p>
+              When browser diagnostics are enabled, PostHog receives technical
+              details such as the project and upload references, the step
+              reached, the number of parts received and an error code when
+              available.
             </p>
             <p>
               When card checkout is available, Stripe processes card details;
