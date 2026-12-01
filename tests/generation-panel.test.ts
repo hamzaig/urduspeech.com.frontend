@@ -81,11 +81,17 @@ test("the minute policy appears beside a retry action before starting the job", 
 });
 
 test("later Free-queue stages resume and a delivered transcript cannot be billed again", () => {
-  assert.match(panel("canonical_transcribing", ["media", "timing"], true), /resume automatically/i);
+  assert.match(
+    panel("canonical_transcribing", ["media", "timing"], true),
+    /resume automatically/i,
+  );
   const delivered = panel("cancelled", ["media", "timing", "canonical"]);
   assert.doesNotMatch(delivered, /Try again|start again/i);
   assert.match(delivered, /transcript.*available/i);
-  assert.match(explain(new ApiError(409, "SOURCE_ALREADY_TRANSCRIBED")), /already.*transcribed/i);
+  assert.match(
+    explain(new ApiError(409, "SOURCE_ALREADY_TRANSCRIBED")),
+    /already.*transcribed/i,
+  );
 });
 
 test("retry preserves completed stages and a stopped job offers a retry", () => {
@@ -138,4 +144,30 @@ test("an automatic retry and a deliberate cancellation do not render an old fail
   const cancelled = panel("cancelled", [], false, "NO_SPEECH");
   assert.match(cancelled, /generation cancelled/i);
   assert.doesNotMatch(cancelled, /detect speech|no.speech/i);
+});
+
+test("an unverified correction or translation keeps the original transcript and gives the real recovery action", () => {
+  for (const [code, wording] of [
+    ["TEXT_RESPONSE_INVALID", /automatic correction/i],
+    ["VARIANT_INVALID", /selected caption format/i],
+  ] as const) {
+    const html = panel(
+      "partial_ready",
+      ["media", "timing", "canonical"],
+      false,
+      code,
+    );
+    assert.match(html, wording);
+    assert.match(html, /original transcript/i);
+    assert.match(html, /href="\/contact"/);
+    assert.match(html, /ref1/);
+    assert.doesNotMatch(
+      html,
+      /timings need review|Try again|Generate captions/,
+    );
+  }
+  assert.match(
+    panel("partial_ready", ["canonical", "variants"]),
+    /timings need review/i,
+  );
 });

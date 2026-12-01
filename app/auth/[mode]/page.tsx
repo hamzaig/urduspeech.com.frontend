@@ -39,7 +39,7 @@ export default async function AuthPage({ params }: AuthParams) {
   const resolved = resolveMode(mode);
   return (
     <Suspense fallback={null}>
-      <AuthForm mode={resolved} />
+      <AuthForm key={resolved} mode={resolved} />
     </Suspense>
   );
 }

@@ -23,6 +23,23 @@ class UploadPartFailure extends Error {
   }
 }
 
+export const imageUploadMessage =
+  "This file is an image. Choose a video with speech, or upload an audio recording.";
+
+export async function isImageUpload(file: Blob): Promise<boolean> {
+  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const signature = String.fromCharCode(...header);
+  return (
+    [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every(
+      (b, i) => header[i] === b,
+    ) ||
+    (header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff) ||
+    signature.startsWith("GIF87a") ||
+    signature.startsWith("GIF89a") ||
+    (signature.startsWith("RIFF") && signature.slice(8, 12) === "WEBP")
+  );
+}
+
 export function reportUploadStop(
   context: LogContext,
   signal: AbortSignal | undefined,
@@ -86,6 +103,8 @@ export function uploadGuidance(
       return "The upload request was refused. Check which account you are signed in to.";
   } else if (error instanceof Error) {
     switch (error.message) {
+      case "MEDIA_IS_IMAGE":
+        return imageUploadMessage;
       case "UPLOAD_FILE_SIZE_MISMATCH":
         return "This file has a different size. Choose the same original file.";
       case "UPLOAD_ETAG_MISSING":
@@ -138,6 +157,86 @@ export const browserReceipts: ReceiptStore = {
     }
   },
 };
+// Each retry signs and overwrites just this part number in the same multipart upload.
+async function putPartWithRetry(
+  uploadId: string,
+  number: number,
+  blob: Blob,
+  send: typeof fetch,
+  signal?: AbortSignal,
+  onStep?: (stage: UploadStage, part: number) => void,
+): Promise<string> {
+  for (let attempt = 0; ; attempt++) {
+    signal?.throwIfAborted();
+    try {
+      onStep?.("sign", number);
+      const signed = await api<{ url: string }>(
+        `/v1/uploads/${uploadId}/parts/${number}/sign`,
+        { ...mutation("POST", {}), signal },
+      );
+      let url: URL;
+      try {
+        url = new URL(signed.url);
+      } catch {
+        throw Error("UPLOAD_DESTINATION_INVALID");
+      }
+      if (
+        url.protocol !== "https:" ||
+        url.username ||
+        url.password ||
+        !/^([a-z0-9.-]+\.)?s3[.-][a-z0-9-]+\.amazonaws\.com$/.test(url.hostname)
+      )
+        throw Error("UPLOAD_DESTINATION_INVALID");
+      let response: Response;
+      onStep?.("storage", number);
+      try {
+        response = await send(url, {
+          method: "PUT",
+          body: blob,
+          credentials: "omit",
+          signal,
+          referrerPolicy: "no-referrer",
+        });
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        throw new UploadPartFailure();
+      }
+      if (!response.ok) throw new UploadPartFailure(response.status);
+      onStep?.("receipt", number);
+      const etag = response.headers.get("etag");
+      if (!etag) throw Error("UPLOAD_ETAG_MISSING");
+      return etag;
+    } catch (error) {
+      signal?.throwIfAborted();
+      const status =
+        error instanceof UploadPartFailure || error instanceof ApiError
+          ? error.status
+          : undefined;
+      const transient =
+        status === undefined
+          ? error instanceof UploadPartFailure || error instanceof TypeError
+          : status === 408 || status === 429 || (status >= 500 && status < 600);
+      if (!transient || attempt >= 2) throw error;
+      await retryDelay(400 * 2 ** attempt, signal);
+    }
+  }
+}
+
+function retryDelay(ms: number, signal?: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    signal?.throwIfAborted();
+    function abort() {
+      clearTimeout(timer);
+      reject(signal?.reason);
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", abort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", abort, { once: true });
+  });
+}
+
 export async function uploadParts(
   file: Blob,
   upload: CreatedProject["upload"],
@@ -155,6 +254,7 @@ export async function uploadParts(
     upload.partCount !== Math.ceil(file.size / upload.partSize)
   )
     throw Error("UPLOAD_METADATA_INVALID");
+  if (await isImageUpload(file)) throw Error("MEDIA_IS_IMAGE");
   const parts: { partNumber: number; etag: string }[] = [];
   let completed = 0;
   for (let number = 1; number <= upload.partCount; number++) {
@@ -190,37 +290,14 @@ export async function uploadParts(
       progress({ completed, total: file.size });
       continue;
     }
-    onStep?.("sign", number);
-    const signed = await api<{ url: string }>(
-      `/v1/uploads/${upload.id}/parts/${number}/sign`,
-      { ...mutation("POST", {}), signal },
+    const etag = await putPartWithRetry(
+      upload.id,
+      number,
+      blob,
+      send,
+      signal,
+      onStep,
     );
-    const url = new URL(signed.url);
-    if (
-      url.protocol !== "https:" ||
-      url.username ||
-      url.password ||
-      !/^([a-z0-9.-]+\.)?s3[.-][a-z0-9-]+\.amazonaws\.com$/.test(url.hostname)
-    )
-      throw Error("UPLOAD_DESTINATION_INVALID");
-    let response: Response;
-    onStep?.("storage", number);
-    try {
-      response = await send(url, {
-        method: "PUT",
-        body: blob,
-        credentials: "omit",
-        signal,
-        referrerPolicy: "no-referrer",
-      });
-    } catch (error) {
-      if (signal?.aborted) throw error;
-      throw new UploadPartFailure();
-    }
-    if (!response.ok) throw new UploadPartFailure(response.status);
-    onStep?.("receipt", number);
-    const etag = response.headers.get("etag");
-    if (!etag) throw Error("UPLOAD_ETAG_MISSING");
     parts.push({ partNumber: number, etag });
     if (resume && sha256)
       resume.receipts.save(upload.id, {

@@ -147,7 +147,19 @@ for (const mobile of [false, true]) {
             audioTracks: [{ index: 0, codec: "pcm", channels: 1 }],
           });
         if (path.endsWith("/activity"))
-          return json({ uploads: [], jobs: [], renders: [], exports: [] });
+          return json({
+            uploads: [],
+            jobs: [],
+            renders: mobile
+              ? [{ id: "expired-video", state: "completed" }]
+              : [],
+            exports: [],
+          });
+        if (path === "renders/expired-video")
+          return route.fulfill({
+            status: 410,
+            json: { code: "MEDIA_EXPIRED" },
+          });
         if (path === "transcripts/source")
           return json({ id: "source", text: "آج موسم پھر آج" });
         if (path.endsWith("/transcripts")) return json({ versions: [] });
@@ -331,6 +343,17 @@ for (const mobile of [false, true]) {
         .getByText("Replaced 2 occurrences.", { exact: true })
         .waitFor();
       await act(page.getByRole("button", { name: "Export", exact: true }));
+      if (mobile) {
+        await page
+          .getByText("Your saved MP4 has expired.", { exact: true })
+          .waitFor();
+        assert.equal(
+          await page
+            .getByRole("button", { name: "Download MP4", exact: true })
+            .count(),
+          0,
+        );
+      }
       assert.ok(
         await page
           .getByRole("button", { name: "Prepare subtitle files" })

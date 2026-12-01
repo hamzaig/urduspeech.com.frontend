@@ -24,6 +24,13 @@ export function processingFailure(
           "Play the original file and check that the voice is clear. If it’s too quiet or covered by music, upload a clearer recording.",
         recovery: "upload",
       };
+    case "MEDIA_IS_IMAGE":
+      return {
+        title: "This file is an image",
+        detail:
+          "Choose a video with speech, or upload the original audio recording.",
+        recovery: "upload",
+      };
     case "NO_AUDIO":
       return {
         title: "This recording has no audio track",
@@ -97,6 +104,20 @@ export function processingFailure(
         detail: "Wait for one to finish, then try this recording again.",
         recovery: "retry",
       };
+    case "TEXT_RESPONSE_INVALID":
+      return {
+        title: "We couldn’t verify the automatic correction",
+        detail:
+          "Your original transcript is available. If you need help finishing these captions, share the support reference for this project.",
+        recovery: "support",
+      };
+    case "VARIANT_INVALID":
+      return {
+        title: "We couldn’t finish the selected caption format",
+        detail:
+          "Your original transcript is available. If you need help finishing this version, share the support reference for this project.",
+        recovery: "support",
+      };
     case "PROVIDER_SCRIPT_MISMATCH":
       return {
         title: "We couldn’t write the captions in the selected script",
@@ -146,6 +167,12 @@ export function processingFailure(
 export function jobFailure(
   job?: Pick<JobStatusV1, "state" | "errorCode"> | null,
 ): ProcessingFailure | null {
+  if (
+    job?.state === "partial_ready" &&
+    (job.errorCode === "TEXT_RESPONSE_INVALID" ||
+      job.errorCode === "VARIANT_INVALID")
+  )
+    return processingFailure(job.errorCode);
   if (job?.state !== "validation_failed" && job?.state !== "failed")
     return null;
   return (

@@ -62,12 +62,14 @@ test("the wizard stops on a rejected recording and the operator can explain it b
       },
     };
     let checks = 0;
+    let creates = 0;
     await page.route("**/*", async (route) => {
       const url = new URL(route.request().url());
       if (url.origin !== origin) return route.abort();
       const prefix = "/api/backend/v1/";
       if (!url.pathname.startsWith(prefix)) return route.continue();
       const path = url.pathname.slice(prefix.length);
+      if (path === "projects" && route.request().method() === "POST") creates++;
       if (path === "projects/fixture/audio-tracks") {
         checks++;
         return route.fulfill({
@@ -83,6 +85,35 @@ test("the wizard stops on a rejected recording and the operator can explain it b
       if (path in fixtures) return route.fulfill({ json: fixtures[path] });
       return route.fulfill({ status: 404, json: { code: "NOT_FOUND" } });
     });
+
+    await page.goto(origin + "/studio/new");
+    const picker = page.locator('input[type="file"]');
+    await picker.setInputFiles({
+      name: "photo.mov",
+      mimeType: "video/quicktime",
+      buffer: Buffer.from("89504e470d0a1a0a0000000d", "hex"),
+    });
+    await page.getByText(/this file is an image/i).waitFor();
+    assert.equal(
+      await page
+        .getByRole("button", { name: "Upload and continue" })
+        .isDisabled(),
+      true,
+    );
+    assert.equal(creates, 0);
+    await picker.setInputFiles({
+      name: "recording.mov",
+      mimeType: "application/octet-stream",
+      buffer: Buffer.from("000000146674797071742020", "hex"),
+    });
+    await page.getByRole("checkbox").check();
+    await page.waitForFunction(() =>
+      Array.from(document.querySelectorAll("button")).some(
+        (button) =>
+          button.textContent.includes("Upload and continue") &&
+          !button.disabled,
+      ),
+    );
 
     await page.clock.install();
     await page.goto(origin + "/studio/new?project=fixture");

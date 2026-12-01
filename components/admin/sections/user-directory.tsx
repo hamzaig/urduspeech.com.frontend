@@ -27,7 +27,7 @@ import {
 
 const searchLimit = 200;
 const filters = {
-  all: "All users",
+  all: "All users and registrations",
   paid: "Paid plans",
   free: "Free plan",
   unverified: "Email not verified",
@@ -37,9 +37,16 @@ type Filter = keyof typeof filters;
 type DirectoryPage = AdminUsers & { filter: Filter };
 
 function appendUsers(old: DirectoryPage, next: DirectoryPage) {
+  const users = mergeRows(old.users, next.users, (user) => user.id);
+  const provisionedEmails = new Set(users.map((user) => user.email));
   return {
     ...next,
-    users: mergeRows(old.users, next.users, (user) => user.id),
+    users,
+    pendingRegistrations: mergeRows(
+      old.pendingRegistrations,
+      next.pendingRegistrations,
+      (registration) => registration.email,
+    ).filter((registration) => !provisionedEmails.has(registration.email)),
   };
 }
 
@@ -209,14 +216,13 @@ function DirectoryPanel({
   const snapshots = useRef(new Map<string, AdminUser | null>());
   const read = useCallback(
     async (
-      before: string | null,
+      cursor: string | null,
       signal: AbortSignal,
     ): Promise<DirectoryPage> => {
-      const params = new URLSearchParams();
-      if (before === null) snapshots.current.clear();
+      const params = new URLSearchParams(cursor ?? "");
+      if (cursor === null) snapshots.current.clear();
       if (query) params.set("q", query);
       if (filter !== "all") params.set("filter", filter);
-      if (before !== null) params.set("before", before);
       const result = await api<AdminUsers>(
         "/v1/admin/users" + (params.size ? "?" + params : ""),
         { signal },
@@ -224,6 +230,7 @@ function DirectoryPanel({
       return {
         ...result,
         filter,
+        pendingRegistrations: result.pendingRegistrations ?? [],
         users: reconcileDirectoryUsers(result.users, snapshots.current, filter),
       };
     },
@@ -274,7 +281,7 @@ function DirectoryPanel({
       return {
         ...current,
         totals: {
-          users: current.totals.users,
+          ...current.totals,
           paid:
             current.totals.paid +
             Number(updated.plan.code !== "free") -
@@ -294,11 +301,12 @@ function DirectoryPanel({
     });
   }
 
+  const shown = page ? page.users.length + page.pendingRegistrations.length : 0;
   return (
     <Panel
       id="users"
       title="Account lookup"
-      description="Look up account status, usage and payments. Transcripts and media stay private."
+      description="Look up registrations, account status, usage and payments. Transcripts and media stay private."
       actions={
         <button type="button" className="ops-secondary" onClick={refresh}>
           Refresh users
@@ -349,11 +357,17 @@ function DirectoryPanel({
         <button type="submit">Search</button>
       </form>
       {page && (
-        <dl className="ops-user-totals" aria-label="All accounts">
+        <dl className="ops-user-totals" aria-label="Accounts and registrations">
           <div>
-            <dt>Total users</dt>
+            <dt>Provisioned users</dt>
             <dd>{page.totals.users.toLocaleString()}</dd>
           </div>
+          {page.totals.pendingRegistrations !== undefined && (
+            <div>
+              <dt>Awaiting email verification</dt>
+              <dd>{page.totals.pendingRegistrations.toLocaleString()}</dd>
+            </div>
+          )}
           <div>
             <dt>On a paid plan</dt>
             <dd>{page.totals.paid.toLocaleString()}</dd>
@@ -380,11 +394,11 @@ function DirectoryPanel({
         {pending
           ? "Loading users…"
           : page &&
-            (page.users.length
-              ? `${page.users.length} ${page.users.length === 1 ? "user" : "users"} shown.`
-              : "No users match.")}
+            (shown
+              ? `${shown} ${shown === 1 ? "entry" : "entries"} shown.`
+              : "No matches.")}
       </p>
-      {page && page.users.length > 0 && (
+      {page && shown > 0 && (
         <div className="ops-rows">
           {page.users.map((user) => (
             <UserRow key={user.id} user={user}>
@@ -400,6 +414,20 @@ function DirectoryPanel({
               )}
             </UserRow>
           ))}
+          {page.pendingRegistrations.map((registration) => (
+            <article key={registration.email} className="ops-entry">
+              <span className="ops-identity">
+                <strong>{registration.email}</strong>
+                <small dir="auto">{registration.name || "No name"}</small>
+              </span>
+              <span className="ops-badge ops-warning">
+                Awaiting email verification
+              </span>
+              <small>
+                Registered <PanelTime value={registration.createdAt} />
+              </small>
+            </article>
+          ))}
         </div>
       )}
       {page?.nextBefore && (
@@ -407,9 +435,13 @@ function DirectoryPanel({
           type="button"
           className="ops-secondary"
           disabled={pending}
-          onClick={() => void load(page.nextBefore)}
+          onClick={() => {
+            const params = new URLSearchParams({ before: page.nextBefore! });
+            if (page.nextBeforeKey) params.set("beforeKey", page.nextBeforeKey);
+            void load(params.toString());
+          }}
         >
-          Load more users
+          Load more entries
         </button>
       )}
     </Panel>

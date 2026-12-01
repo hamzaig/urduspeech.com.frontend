@@ -314,12 +314,13 @@ test("llms.txt, llms-full.txt, and markdown mirrors return truthful agent-ready 
   assert.equal(renderMarkdownMirror(["nonexistent-route"]), null);
 });
 
-test("AUTH_MODES exposes all 5 valid auth modes in a server-safe module", () => {
+test("AUTH_MODES exposes the valid auth modes in a server-safe module", () => {
   assert.deepEqual(Object.keys(AUTH_MODES), [
     "sign-in",
     "register",
     "forgot-password",
     "reset-password",
     "verify-email",
+    "resend-verification",
   ]);
 });

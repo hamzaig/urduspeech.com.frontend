@@ -197,6 +197,7 @@ export type AudioTrackStatus = {
   } | null;
   errorCode?:
     | "INVALID_MEDIA"
+    | "MEDIA_IS_IMAGE"
     | "INVALID_STREAM"
     | "ENCRYPTED_MEDIA"
     | "INVALID_DURATION"
@@ -578,8 +579,15 @@ export type AdminUsers = {
     plan: { code: string; name: string; endsAt: null | string };
     blocked: boolean;
   }[];
+  pendingRegistrations: { email: string; name: string; createdAt: string }[];
   nextBefore: null | string;
-  totals: { users: number; paid: number; blocked: number };
+  nextBeforeKey: null | string;
+  totals: {
+    users: number;
+    pendingRegistrations: number;
+    paid: number;
+    blocked: number;
+  };
 };
 export type AdminUserDetail = {
   user: {
@@ -612,6 +620,7 @@ export type AdminUserDetail = {
     rejectedAt: string;
     errorCode:
       | "INVALID_MEDIA"
+      | "MEDIA_IS_IMAGE"
       | "INVALID_STREAM"
       | "ENCRYPTED_MEDIA"
       | "INVALID_DURATION"

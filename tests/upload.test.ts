@@ -209,3 +209,99 @@ test("untrusted signed destinations and missing etags fail closed", async () => 
     globalThis.fetch = original;
   }
 });
+
+test("temporary storage failure renews the signature for only the interrupted part", async () => {
+  const original = globalThis.fetch;
+  const signed: string[] = [];
+  const sent: string[] = [];
+  const progress: number[] = [];
+  globalThis.fetch = async (path) => {
+    signed.push(String(path));
+    return Response.json({
+      url: "https://owned.s3.us-east-2.amazonaws.com/key",
+    });
+  };
+  try {
+    const parts = await uploadParts(
+      new Blob(["1234567"]),
+      upload,
+      (p) => progress.push(p.completed),
+      undefined,
+      async (_, options) => {
+        sent.push(await (options!.body as Blob).text());
+        if (sent.length === 2) return new Response(null, { status: 503 });
+        return new Response(null, { headers: { etag: '"ok"' } });
+      },
+    );
+    assert.deepEqual(sent, ["1234", "567", "567"]);
+    assert.deepEqual(
+      signed.map((s) => s.split("/").at(-2)),
+      ["1", "2", "2"],
+    );
+    assert.deepEqual(progress, [4, 7]);
+    assert.deepEqual(
+      parts.map((p) => p.partNumber),
+      [1, 2],
+    );
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("aborting a storage retry stops before another signature or PUT", async () => {
+  const original = globalThis.fetch;
+  const c = new AbortController();
+  let puts = 0,
+    signs = 0;
+  globalThis.fetch = async () => {
+    signs++;
+    return Response.json({
+      url: "https://owned.s3.us-east-2.amazonaws.com/key",
+    });
+  };
+  try {
+    const transfer = uploadParts(
+      new Blob(["1234567"]),
+      upload,
+      () => assert.fail("no complete parts"),
+      c.signal,
+      async () => {
+        puts++;
+        setTimeout(() => c.abort(), 20);
+        throw new TypeError("fetch failed");
+      },
+    );
+    await assert.rejects(transfer, { name: "AbortError" });
+    assert.equal(puts, 1);
+    assert.equal(signs, 1);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test("image file selection uses header bytes, including files with misleading extensions and MIME types", async () => {
+  const { isImageUpload } = await import("../lib/upload");
+  const png = Buffer.from("89504e470d0a1a0a0000000d", "hex");
+  assert.equal(
+    await isImageUpload(
+      new File([png], "recording.mp4", { type: "video/mp4" }),
+    ),
+    true,
+  );
+  assert.equal(
+    await isImageUpload(
+      new File(["\u0000\u0000\u0000\u0014ftypqt  "], "photo.png", {
+        type: "image/png",
+      }),
+    ),
+    false,
+  );
+  assert.equal(
+    await isImageUpload(new Blob([Buffer.from("fffbe00000", "hex")])),
+    false,
+  );
+  assert.equal(
+    await isImageUpload(new Blob([Buffer.from("ffd8ffe0", "hex")])),
+    true,
+  );
+});

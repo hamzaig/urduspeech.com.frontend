@@ -22,7 +22,13 @@ import type {
   UploadPolicy,
   Usage,
 } from "@/lib/contracts";
-import { finishUpload, reportUploadStop, uploadGuidance } from "@/lib/upload";
+import {
+  finishUpload,
+  imageUploadMessage,
+  isImageUpload,
+  reportUploadStop,
+  uploadGuidance,
+} from "@/lib/upload";
 import {
   outputLabel,
   initialDefaults,
@@ -52,6 +58,7 @@ function NewProjectWizard() {
   const input = useRef<HTMLInputElement>(null);
   const control = useRef<AbortController | null>(null);
   const createKey = useRef("");
+  const selection = useRef(0);
   const [file, setFile] = useState<File | null>(null),
     [title, setTitle] = useState(""),
     [options, setOptions] = useState<Defaults>(initialDefaults),
@@ -98,7 +105,7 @@ function NewProjectWizard() {
   const needsSignIn =
     setupError instanceof ApiError && setupError.status === 401;
   const cap = policy?.plans.find((p) => p.slug === usage?.plan.slug);
-  function choose(f: File | undefined) {
+  async function choose(f: File | undefined) {
     if (!f) return;
     setError("");
     setCheckProjects(false);
@@ -109,6 +116,8 @@ function NewProjectWizard() {
       );
       return;
     }
+    const revision = ++selection.current;
+    setFile(null);
     if (cap && f.size > cap.maxUploadBytes) {
       const capLabel = formatUploadLimit(cap.maxUploadBytes);
       const canUpgradeSize =
@@ -123,6 +132,20 @@ function NewProjectWizard() {
     }
     if (f.size === 0) {
       setError("Choose a file that contains audio or video.");
+      return;
+    }
+    try {
+      const image = await isImageUpload(f);
+      if (revision !== selection.current) return;
+      if (image) {
+        setError(imageUploadMessage);
+        return;
+      }
+    } catch {
+      if (revision === selection.current)
+        setError(
+          "We couldn’t read this file. Select the original recording again.",
+        );
       return;
     }
     createKey.current = "";

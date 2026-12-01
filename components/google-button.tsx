@@ -9,7 +9,7 @@ export function googleErrorMessage(code: string | null) {
     case "access_denied":
       return "Google sign-in was cancelled. You can try again or use your email.";
     case "account_not_linked":
-      return "An account with this email already exists but its email is not verified yet. Verify it from your inbox (or reset the password), then continue with Google.";
+      return "Google couldn’t link this sign-in to your account. Sign in with email, or request a new verification link if your email is still unverified.";
     case "email_not_found":
       return "Google did not share an email address for this account. Choose another Google account.";
     default:
