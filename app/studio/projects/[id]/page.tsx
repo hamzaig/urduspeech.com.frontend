@@ -1399,6 +1399,18 @@ function CaptionProject({ id }: { id: string }) {
                 {dirty ? "Unsaved caption edits" : saved}
               </small>
             )}
+            {!track &&
+              job?.state === "partial_ready" &&
+              failure &&
+              recoveryLink && (
+                <div className="cue-feedback" role="status">
+                  <strong>{failure.title}</strong>
+                  <p>{failure.detail}</p>
+                  <Link href={recoveryLink.href}>{recoveryLink.label}</Link>
+                  {" · "}
+                  <span>Support reference: {job.supportId}</span>
+                </div>
+              )}
             {reviewHint && <p className="cue-feedback">{reviewHint}</p>}
             {track && (
               <>
