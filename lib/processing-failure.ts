@@ -24,6 +24,13 @@ export function processingFailure(
           "Play the original file and check that the voice is clear. If it’s too quiet or covered by music, upload a clearer recording.",
         recovery: "upload",
       };
+    case "MEDIA_IS_IMAGE":
+      return {
+        title: "This file is an image",
+        detail:
+          "Choose a video with speech, or upload the original audio recording.",
+        recovery: "upload",
+      };
     case "NO_AUDIO":
       return {
         title: "This recording has no audio track",
