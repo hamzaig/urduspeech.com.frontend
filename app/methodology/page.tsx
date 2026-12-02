@@ -50,10 +50,11 @@ const sections: readonly DocumentSection[] = [
       <>
         <p>
           Before any transcription minutes are committed, Studio runs an
-          automated media inspection on your uploaded MP3, FLAC, PCM WAV, AAC
-          M4A, MP4, or MOV file. Validation verifies the real container format,
-          audio stream presence, duration against your plan ceiling, and file
-          size against the scanner limit of {PLAN_BY_ID.creator.maxUploadLabel}.
+          automated media inspection on your uploaded audio (MP3, M4A, WAV,
+          FLAC, OGG/Opus, WebM, AIFF) or video (MP4, MOV, WebM, MKV, 3GP) file.
+          Validation verifies the real container format, audio stream presence,
+          duration against your plan ceiling, and file size against the scanner
+          limit of {PLAN_BY_ID.creator.maxUploadLabel}.
         </p>
         <p>
           If an uploaded video contains multiple audio streams (common on

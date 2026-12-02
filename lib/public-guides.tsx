@@ -373,8 +373,8 @@ export const publicGuides: readonly PublicGuide[] = [
             <ul>
               <li>
                 <strong>Video rejected during media check:</strong> Verify the
-                audio codec is AAC (not AC-3, Opus, or PCM inside MOV) and the
-                file size is within your plan’s effective upload limit.
+                file plays with sound on your device, is not DRM-protected, and
+                its size is within your plan’s effective upload limit.
               </li>
               <li>
                 <strong>Rendered MP4 is too large.</strong> Long or high-motion
@@ -1000,19 +1000,19 @@ export const publicGuides: readonly PublicGuide[] = [
     title: "How to convert Urdu voice notes to text",
     seoTitle: "Convert Urdu Voice Notes to Text | UrduSpeech Guide",
     description:
-      "Check a saved Urdu voice note for supported codecs, convert WhatsApp .opus files locally, review names and numbers, and export a UTF-8 transcript.",
+      "Upload a saved Urdu voice note, including WhatsApp .opus and .ogg files, review names and numbers, and export a UTF-8 transcript.",
     summary:
       "Prepare saved phone memos or WhatsApp voice messages in supported audio formats, upload them to Studio, review informal speech and names, and export UTF-8 text.",
     publishedIso: "2026-11-18T00:00:00+05:00",
-    updated: "2026-11-22",
-    updatedIso: "2026-11-22T00:00:00+05:00",
-    displayUpdated: "22 November 2026",
+    updated: "2026-12-03",
+    updatedIso: "2026-12-03T00:00:00+05:00",
+    displayUpdated: "3 December 2026",
     wordCount: 1120,
     primaryProductHref: "/urdu-transcription",
     primaryProductLabel: "Go to Urdu speech to text",
     ctaTitle: "Have a supported Urdu voice recording ready?",
     ctaCopy:
-      "Upload MP3, M4A, WAV, or FLAC audio in Studio. Your account includes a one-time 10-minute free allowance with no card required.",
+      "Upload MP3, M4A, WAV, FLAC, OGG, or Opus audio in Studio. Your account includes a one-time 10-minute free allowance with no card required.",
     sections: [
       {
         title: "Which phone and WhatsApp voice note formats work directly?",
@@ -1027,11 +1027,13 @@ export const publicGuides: readonly PublicGuide[] = [
             </p>
             <p>
               UrduSpeech Studio validates and transcribes local audio files in{" "}
-              <strong>MP3</strong> (<code>.mp3</code>), <strong>AAC M4A</strong>{" "}
-              (<code>.m4a</code>), <strong>PCM WAV</strong> (<code>.wav</code>),
-              and <strong>FLAC</strong> (<code>.flac</code>), as well as{" "}
-              <strong>MP4</strong> and <strong>MOV</strong> videos with AAC
-              audio. Here is how common phone recording apps map to Studio:
+              <strong>MP3</strong>, <strong>M4A/AAC</strong>,{" "}
+              <strong>WAV</strong>, <strong>FLAC</strong>, <strong>OGG</strong>,{" "}
+              <strong>Opus</strong>, <strong>WebM</strong> and{" "}
+              <strong>AIFF</strong>, as well as <strong>MP4</strong>,{" "}
+              <strong>MOV</strong>, <strong>WebM</strong> and{" "}
+              <strong>MKV</strong> videos. Here is how common phone recording
+              apps map to Studio:
             </p>
             <div
               className="pricing-scroll"
@@ -1072,8 +1074,8 @@ export const publicGuides: readonly PublicGuide[] = [
                     <td>
                       <code>.opus</code> or <code>.ogg</code>
                     </td>
-                    <td>No (convert first)</td>
-                    <td>Convert locally to AAC M4A, MP3, or PCM WAV first</td>
+                    <td>Yes</td>
+                    <td>Save the voice note to your device and upload it</td>
                   </tr>
                   <tr>
                     <th scope="row">Zoom / handheld field recorders</th>
@@ -1099,42 +1101,29 @@ export const publicGuides: readonly PublicGuide[] = [
         ),
       },
       {
-        title:
-          "Converting WhatsApp .opus or .ogg voice messages safely on your device",
+        title: "Uploading WhatsApp .opus or .ogg voice messages",
         body: (
           <>
             <p>
               UrduSpeech does not link to your WhatsApp account, does not read
-              private chat threads, does not record live from your microphone,
-              and does not include a built-in format transcoding tool. If you
-              export a WhatsApp voice message and see a <code>.opus</code> or{" "}
-              <code>.ogg</code> extension, convert it locally on your own
-              computer or phone before uploading—keeping private recordings off
-              random ad-supported converter websites:
+              private chat threads and does not record live from your
+              microphone. Save the voice message to your device first, then
+              upload the <code>.opus</code> or <code>.ogg</code> file to Studio
+              as it is. No conversion is needed:
             </p>
             <ul>
               <li>
-                <strong>
-                  On Windows, macOS, or Linux with VLC Media Player:
-                </strong>{" "}
-                Open <em>Media → Convert / Save</em>, add the <code>.opus</code>{" "}
-                file, choose the <strong>Audio – MP3</strong> or{" "}
-                <strong>Audio – AAC (M4A)</strong> profile, and save locally.
+                <strong>Android:</strong> long-press the voice message, tap{" "}
+                <em>Share</em>, and save it to Files or Drive. Choose that file
+                in Studio.
               </li>
               <li>
-                <strong>On macOS or Linux with FFmpeg (command line):</strong>{" "}
-                Run{" "}
-                <code>
-                  ffmpeg -i voice-note.opus -c:a aac -b:a 128k voice-note.m4a
-                </code>{" "}
-                (or <code>-ar 16000 -ac 1 voice-note.wav</code> for compact mono
-                PCM WAV).
+                <strong>iPhone:</strong> long-press the voice message, tap{" "}
+                <em>Forward → Share</em>, and choose <em>Save to Files</em>.
               </li>
               <li>
-                <strong>On iPhone or Android:</strong> Use a trusted offline
-                audio utility or Shortcuts/Audacity export to re-save as{" "}
-                <code>.m4a</code> or <code>.mp3</code>, play the output for two
-                seconds to confirm audio is intact, then upload.
+                <strong>WhatsApp Desktop or Web:</strong> open the message menu
+                and choose <em>Download</em>.
               </li>
             </ul>
             <p>
@@ -1157,8 +1146,8 @@ export const publicGuides: readonly PublicGuide[] = [
               </li>
               <li>
                 Select your saved <code>.m4a</code>, <code>.mp3</code>,{" "}
-                <code>.wav</code>, or <code>.flac</code> file and give the
-                project a descriptive title (for example,{" "}
+                <code>.wav</code>, <code>.opus</code>, or <code>.ogg</code> file
+                and give the project a descriptive title (for example,{" "}
                 <em>Client brief – Karachi shoot</em>).
               </li>
               <li>

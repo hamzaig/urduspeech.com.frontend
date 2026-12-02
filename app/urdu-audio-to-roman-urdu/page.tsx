@@ -76,9 +76,9 @@ const romanUrduQuestions = [
     answer: (
       <p>
         No. Roman Urdu in UrduSpeech is a recording-output option for uploaded
-        audio (<strong>MP3, FLAC, PCM WAV, AAC M4A</strong>) and video (
-        <strong>MP4, MOV</strong>) files in Studio. It is not a standalone
-        pasted-text converter or Roman Urdu typing keyboard.
+        audio (<strong>MP3, M4A, WAV, FLAC, OGG/Opus</strong>) and video (
+        <strong>MP4, MOV, WebM, MKV</strong>) files in Studio. It is not a
+        standalone pasted-text converter or Roman Urdu typing keyboard.
       </p>
     ),
   },

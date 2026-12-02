@@ -163,9 +163,9 @@ export default function SrtToVttConverterPage() {
             Start from spoken Urdu audio or video instead?
           </h2>
           <p>
-            Upload MP3, M4A, WAV, FLAC, MP4, or MOV in UrduSpeech Studio to
-            generate editable Nastaliq, Roman Urdu, or English subtitles with 10
-            free minutes.
+            Upload MP3, M4A, WAV, FLAC, OGG/Opus, MP4, MOV, WebM, or MKV in
+            UrduSpeech Studio to generate editable Nastaliq, Roman Urdu, or
+            English subtitles with 10 free minutes.
           </p>
         </div>
         <StartFree />

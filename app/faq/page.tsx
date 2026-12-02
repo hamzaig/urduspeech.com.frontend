@@ -41,12 +41,10 @@ const uploadFaq: readonly QuestionItem[] = [
       "Can I upload WhatsApp .opus or .ogg voice messages directly to Studio?",
     answer: (
       <p>
-        Not directly. WhatsApp exports voice messages as <code>.opus</code> or{" "}
-        <code>.ogg</code>, while Studio validates and transcribes{" "}
-        <strong>MP3, FLAC, PCM WAV, AAC M4A</strong> audio and{" "}
-        <strong>MP4 or MOV</strong> video with an AAC speech track. Convert a
-        saved WhatsApp voice note on your phone or computer to <code>.m4a</code>
-        , <code>.mp3</code>, or <code>.wav</code> first, then upload it. See our{" "}
+        Yes. Save the WhatsApp voice note to your phone or computer and upload
+        the <code>.opus</code> or <code>.ogg</code> file as it is. Studio also
+        accepts <strong>MP3, M4A/AAC, WAV, FLAC, WebM and AIFF</strong> audio
+        and <strong>MP4, MOV, M4V, WebM, MKV and 3GP</strong> video. See our{" "}
         <Link href="/urdu-voice-notes-to-text">
           Urdu voice notes to text workflow
         </Link>{" "}

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import { UPLOAD_ACCEPT } from "@/lib/upload-formats";
 import { logFrontend } from "@/lib/frontend-logs";
 import {
   finishUpload,
@@ -101,7 +102,7 @@ export function ResumeUpload({
         Original audio or video
         <input
           type="file"
-          accept="audio/*,video/*,.mkv,.m4a"
+          accept={UPLOAD_ACCEPT}
           disabled={busy}
           aria-invalid={
             file && file.size !== upload.byteSize ? true : undefined

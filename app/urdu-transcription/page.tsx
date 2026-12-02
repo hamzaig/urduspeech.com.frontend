@@ -177,10 +177,11 @@ export default function UrduTranscription() {
             <Mic size={24} aria-hidden="true" />
             <h3>1. Upload supported audio or video</h3>
             <p>
-              Choose a local <strong>MP3</strong>, <strong>FLAC</strong>,{" "}
-              <strong>PCM WAV</strong>, or <strong>AAC M4A</strong> audio file,
-              or an <strong>MP4</strong> or <strong>MOV</strong> video with
-              H.264/HEVC video and an audible AAC speech track. Check{" "}
+              Choose a local <strong>MP3</strong>, <strong>M4A</strong>,{" "}
+              <strong>WAV</strong>, <strong>FLAC</strong>, <strong>OGG</strong>{" "}
+              or <strong>Opus</strong> audio file, or an <strong>MP4</strong>,{" "}
+              <strong>MOV</strong>, <strong>WebM</strong> or{" "}
+              <strong>MKV</strong> video with an audible speech track. Check{" "}
               <Link href="/supported-formats">
                 supported formats and plan upload limits
               </Link>{" "}

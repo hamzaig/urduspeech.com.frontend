@@ -190,10 +190,11 @@ export default function VideoCaptions() {
             <FileVideo size={24} aria-hidden="true" />
             <h3>1. Upload your source video or audio</h3>
             <p>
-              Add a local <strong>MP4</strong> or <strong>MOV</strong> file with
-              H.264 or HEVC video and AAC speech audio (or upload an MP3, FLAC,
-              WAV, or M4A audio file if you only need SRT/VTT subtitle files).
-              For multi-track videos, pick the spoken-Urdu track during Studio’s
+              Add a local <strong>MP4</strong>, <strong>MOV</strong>,{" "}
+              <strong>WebM</strong>, or <strong>MKV</strong> video with an
+              audible speech track (or upload an MP3, M4A, WAV, FLAC, or
+              OGG/Opus audio file if you only need SRT/VTT subtitle files). For
+              multi-track videos, pick the spoken-Urdu track during Studio’s
               media check.
             </p>
           </li>

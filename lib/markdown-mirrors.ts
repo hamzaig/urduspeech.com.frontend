@@ -53,7 +53,7 @@ Complete digest for AI agents: [${SITE_URL}/llms-full.txt](${SITE_URL}/llms-full
 ## Core Product
 
 - [UrduSpeech Homepage](${SITE_URL}): Overview, interactive caption preview, workflow, and PKR pricing ([Markdown](${SITE_URL}/index.md))
-- [Urdu Speech to Text & Audio Transcription](${SITE_URL}/urdu-transcription): Upload MP3, FLAC, PCM WAV, AAC M4A, MP4, or MOV for editable Nastaliq, Roman Urdu, or English transcripts ([Markdown](${SITE_URL}/urdu-transcription.md))
+- [Urdu Speech to Text & Audio Transcription](${SITE_URL}/urdu-transcription): Upload MP3, M4A, WAV, FLAC, OGG/Opus, MP4, MOV, WebM, or MKV for editable Nastaliq, Roman Urdu, or English transcripts ([Markdown](${SITE_URL}/urdu-transcription.md))
 - [Urdu Subtitle Generator & Video Captions](${SITE_URL}/video-captions): Timed UTF-8 SRT/VTT subtitles and Clean, Social highlight (#FFD54F), or Boxed burned-in Nastaliq MP4 exports ([Markdown](${SITE_URL}/video-captions.md))
 - [Urdu Audio to Roman Urdu Text](${SITE_URL}/urdu-audio-to-roman-urdu): Transliterate spoken Urdu into editable left-to-right Roman Urdu (ur-Latn) ([Markdown](${SITE_URL}/urdu-audio-to-roman-urdu.md))
 - [Urdu Audio to English Text & Subtitles](${SITE_URL}/urdu-audio-to-english-text): Translate spoken Urdu audio/video into English or stacked Urdu + English captions ([Markdown](${SITE_URL}/urdu-audio-to-english-text.md))
@@ -139,9 +139,9 @@ export function buildLlmsFullTxt(): string {
 
 ## Supported Inputs & Operational Limits
 
-- **Audio formats:** MP3 (.mp3), FLAC (.flac), PCM WAV (.wav), AAC M4A (.m4a).
-- **Video formats:** MP4 (.mp4) and MOV (.mov) with H.264 or HEVC video and an audible AAC speech track.
-- **Unsupported directly:** Encrypted files, videos without audio, and WhatsApp .opus/.ogg files (convert locally to .m4a, .mp3, or .wav before uploading).
+- **Audio formats:** MP3 (.mp3), M4A/AAC (.m4a, .aac), WAV (.wav), FLAC (.flac), OGG and Opus (.ogg, .opus, including WhatsApp voice notes), WebM audio (.webm), MKA (.mka), AIFF (.aiff, .aif) and 3GP (.3gp).
+- **Video formats:** MP4 (.mp4), MOV (.mov), M4V (.m4v), WebM (.webm), MKV (.mkv) and 3GP (.3gp) with an audible speech track.
+- **Unsupported:** Encrypted (DRM) files, videos without audio, and AVI.
 - **Multi-track video:** Studio Media check lets users choose which audio track to transcribe.
 - **HDR video:** Properly tagged BT.2020 HLG or PQ HDR video is automatically tone-mapped to SDR BT.709 for captioned MP4 rendering.
 - **Upload limits:** ${STUDIO_UPLOAD_NOTE}
@@ -213,7 +213,7 @@ export function renderMarkdownMirror(
   }
 
   if (key === "supported-formats") {
-    return `# Supported Audio, Video Formats & Upload Limits\n\nCanonical URL: ${SITE_URL}/supported-formats\n\n- **Audio:** MP3, FLAC, PCM WAV, AAC M4A.\n- **Video:** MP4, MOV (H.264 or HEVC video + audible AAC speech track).\n- **WhatsApp voice notes (.opus/.ogg):** Convert locally to .m4a, .mp3, or .wav before uploading.\n- **HDR video:** Properly tagged BT.2020 HLG/PQ video is tone-mapped to SDR BT.709 for captioned MP4 output.\n\n## Plan limits\n\n${markdownPlanTable()}\n\n${STUDIO_UPLOAD_NOTE} MP4 outputs are capped at ${MP4_SIZE_LIMITS}, with no upscaling. TXT/SRT/VTT downloads stay independent.\n`;
+    return `# Supported Audio, Video Formats & Upload Limits\n\nCanonical URL: ${SITE_URL}/supported-formats\n\n- **Audio:** MP3, M4A/AAC/ALAC, WAV, FLAC, OGG (Vorbis/Opus), Opus, WebM audio, MKA, AIFF and 3GP audio.\n- **Video:** MP4, MOV, M4V and 3GP (H.264, HEVC or MPEG-4 video), WebM (VP8/VP9) and MKV, each with an audible speech track.\n- **WhatsApp voice notes (.opus/.ogg):** Upload directly, no conversion needed.\n- **Not supported:** DRM-protected files, videos without audio, AVI.\n- **HDR video:** Properly tagged BT.2020 HLG/PQ video is tone-mapped to SDR BT.709 for captioned MP4 output.\n\n## Plan limits\n\n${markdownPlanTable()}\n\n${STUDIO_UPLOAD_NOTE} MP4 outputs are capped at ${MP4_SIZE_LIMITS}, with no upscaling. TXT/SRT/VTT downloads stay independent.\n`;
   }
 
   if (

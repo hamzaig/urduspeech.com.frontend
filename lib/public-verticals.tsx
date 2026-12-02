@@ -309,9 +309,10 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         title: "1. Upload your spoken Urdu recording",
         body: (
           <p>
-            Start with any supported MP4, MOV, MP3, M4A, WAV, or FLAC recording
-            with clear Urdu speech. Both audio-only subtitle workflows and full
-            video renders share the exact same minute allowance.
+            Start with any supported MP4, MOV, WebM, MKV, MP3, M4A, WAV, FLAC,
+            or OGG/Opus recording with clear Urdu speech. Both audio-only
+            subtitle workflows and full video renders share the exact same
+            minute allowance.
           </p>
         ),
       },
@@ -496,17 +497,15 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
       "Verify the saved file extension first, then generate editable text in four quick steps.",
     steps: [
       {
-        title: "1. Check your file format (M4A, MP3, WAV, FLAC)",
+        title: "1. Save the voice note (M4A, MP3, WAV, OGG, Opus)",
         body: (
           <p>
-            iPhone Voice Memos (<code>.m4a</code>) and Android voice recorders (
-            <code>.mp3</code> / <code>.m4a</code> / <code>.wav</code>) upload
-            directly. WhatsApp exports (<code>.opus</code> / <code>.ogg</code>)
-            must be converted locally to M4A, MP3, or WAV first—see our{" "}
-            <Link href="/guides/voice-notes-to-text">
-              step-by-step WhatsApp conversion instructions
-            </Link>
-            .
+            iPhone Voice Memos (<code>.m4a</code>), Android voice recorders (
+            <code>.mp3</code> / <code>.m4a</code> / <code>.wav</code>) and
+            WhatsApp voice notes (<code>.opus</code> / <code>.ogg</code>) all
+            upload directly, with no conversion. See our{" "}
+            <Link href="/guides/voice-notes-to-text">voice notes guide</Link>{" "}
+            for how to save a WhatsApp voice note to your phone.
           </p>
         ),
       },
@@ -602,8 +601,8 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
           <p>
             Keeping Studio file-based protects your chat privacy and requires no
             messaging-account permissions. Export only the specific voice note
-            you need, convert <code>.opus</code> to <code>.m4a</code> or{" "}
-            <code>.mp3</code> locally, and upload that single file.
+            you need and upload that single <code>.opus</code> or{" "}
+            <code>.ogg</code> file as it is.
           </p>
         ),
       },
@@ -671,7 +670,7 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
     ogImage: "captions",
     appName: "UrduSpeech — Urdu SRT & WebVTT Subtitle Generator",
     featureList: [
-      "Automatic Urdu speech-to-timed-subtitle generation from MP3, M4A, WAV, FLAC, MP4, and MOV",
+      "Automatic Urdu speech-to-timed-subtitle generation from MP3, M4A, WAV, FLAC, OGG/Opus, MP4, MOV, WebM, and MKV",
       "Server-validated non-overlapping millisecond timestamps",
       "UTF-8 SRT (comma milliseconds) and W3C WebVTT (WEBVTT header + escaped entities)",
       "Supports Urdu script, Roman Urdu, English translation, and stacked bilingual tracks",

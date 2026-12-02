@@ -42,7 +42,7 @@ export function processingFailure(
       return {
         title: "We can’t read this recording format",
         detail:
-          "Export the video as an MP4 with H.264 video and AAC audio, or upload an MP3 audio file.",
+          "Export the video as an MP4 (H.264 video, AAC audio), or upload the audio as MP3, M4A, WAV, or Opus.",
         recovery: "upload",
       };
     case "ENCRYPTED_MEDIA":
