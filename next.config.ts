@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
-import { posthogLogsEndpoint } from "./lib/posthog-config";
+import { posthogCaptureOrigin } from "./lib/posthog-config";
 
-const logsEndpoint = posthogLogsEndpoint(
+// Product analytics and frontend logs both post to this PostHog Cloud origin.
+const posthogOrigin = posthogCaptureOrigin(
   process.env.NEXT_PUBLIC_POSTHOG_KEY,
   process.env.NEXT_PUBLIC_POSTHOG_HOST,
 );
@@ -36,7 +37,7 @@ const CONTENT_SECURITY_POLICY = [
   [
     "connect-src 'self' https://*.amazonaws.com https://*.s3.amazonaws.com",
     finalVideoStream,
-    logsEndpoint,
+    posthogOrigin,
   ]
     .filter(Boolean)
     .join(" "),
