@@ -88,9 +88,10 @@ export default function CaptionPlanCalculatorPage() {
             <Clock size={24} aria-hidden="true" />
             <h3>One shared allowance for audio and video</h3>
             <p>
-              Audio files (MP3, M4A, WAV, FLAC) and videos (MP4, MOV) draw from
-              the same duration-based minute balance. Re-exporting UTF-8 TXT,
-              SRT, or WebVTT from a finished project uses zero extra minutes.
+              Audio files (MP3, M4A, WAV, FLAC, OGG/Opus) and videos (MP4, MOV,
+              WebM, MKV) draw from the same duration-based minute balance.
+              Re-exporting UTF-8 TXT, SRT, or WebVTT from a finished project
+              uses zero extra minutes.
             </p>
           </li>
           <li>

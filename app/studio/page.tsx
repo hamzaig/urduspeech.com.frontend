@@ -201,8 +201,9 @@ export default function Studio() {
                     ? `${minutes(usage.remaining)} minutes`
                     : "10 free minutes"}
                 </strong>
-                . Upload any MP3, M4A, WAV, FLAC, MP4, or MOV clip to try
-                Nastaliq, Roman Urdu, English, or bilingual captions.
+                . Upload any MP3, M4A, WAV, FLAC, OGG/Opus, MP4, MOV, WebM, or
+                MKV clip to try Nastaliq, Roman Urdu, English, or bilingual
+                captions.
               </p>
             </div>
             <ol className="studio-checklist" role="list">

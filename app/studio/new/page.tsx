@@ -2,6 +2,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { UPLOAD_ACCEPT } from "@/lib/upload-formats";
 import {
   Upload,
   FileVideo,
@@ -347,7 +348,7 @@ function NewProjectWizard() {
                 type="file"
                 aria-label="Choose audio or video"
                 tabIndex={-1}
-                accept=".wav,.flac,.mp3,.m4a,.mp4,.mov,audio/wav,audio/flac,audio/mpeg,audio/mp4,video/mp4,video/quicktime"
+                accept={UPLOAD_ACCEPT}
                 onChange={(e) => {
                   choose(e.currentTarget.files?.[0]);
                   e.currentTarget.value = "";

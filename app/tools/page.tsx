@@ -172,8 +172,8 @@ export default function ToolsHubPage() {
           </h2>
           <p>
             Start with 10 free minutes in UrduSpeech Studio (no card required).
-            Upload MP3, M4A, WAV, FLAC, MP4, or MOV and export editable UTF-8
-            TXT, SRT, VTT, or burned-in Nastaliq MP4.
+            Upload MP3, M4A, WAV, FLAC, OGG/Opus, MP4, MOV, WebM, or MKV and
+            export editable UTF-8 TXT, SRT, VTT, or burned-in Nastaliq MP4.
           </p>
         </div>
         <StartFree label="Try 10 free min" />

@@ -201,9 +201,9 @@ export const publicDocuments: Record<PublicDocumentKey, PublicDocument> = {
             </p>
             <p>
               {MINUTE_RESERVATION} {MINUTE_CANCELLATION} Deleting a project
-              follows the same cancellation rule. A
-              later export failure does not reverse the minutes used for a
-              completed transcript. Contact us if your usage looks incorrect.
+              follows the same cancellation rule. A later export failure does
+              not reverse the minutes used for a completed transcript. Contact
+              us if your usage looks incorrect.
             </p>
             <p>
               When available, card subscriptions renew automatically until
@@ -434,7 +434,7 @@ export const publicDocuments: Record<PublicDocumentKey, PublicDocument> = {
     breadcrumbLabel: "Supported formats",
     description: `File containers, codecs, HDR tone-mapping, per-plan uploads, and MP4 output limits of ${MP4_SIZE_LIMITS}.`,
     metaDescription:
-      "Check supported audio (MP3, FLAC, WAV, M4A) and video (MP4, MOV H.264/HEVC AAC) codecs, iPhone HDR conversion, plan size caps, and MP4 limits.",
+      "Check supported audio (MP3, M4A, WAV, FLAC, OGG/Opus, WebM, AIFF) and video (MP4, MOV, WebM, MKV, 3GP) formats, iPhone HDR conversion, plan size caps, and MP4 limits.",
     updated: "22 November 2026",
     updatedIso: "2026-11-22T00:00:00+05:00",
     ogImage: "transcription",
@@ -452,26 +452,28 @@ export const publicDocuments: Record<PublicDocumentKey, PublicDocument> = {
             </p>
             <ul>
               <li>
-                <strong>Audio files:</strong> MP3 (<code>.mp3</code>), FLAC (
-                <code>.flac</code>), uncompressed PCM WAV (<code>.wav</code>),
-                and AAC inside M4A (<code>.m4a</code>).
-              </li>
-              <li>
-                <strong>Video files:</strong> MP4 (<code>.mp4</code>) or
-                QuickTime MOV (<code>.mov</code>) containing H.264 (AVC) or HEVC
-                (H.265) video plus an audible AAC speech audio track.
-              </li>
-              <li>
-                <strong>Not supported directly:</strong> DRM-encrypted media,
-                silent videos without an audio stream, and messaging exports
-                encoded as <code>.opus</code> or <code>.ogg</code> (such as raw
-                WhatsApp voice messages—convert those locally to{" "}
-                <code>.m4a</code>, <code>.mp3</code>, or <code>.wav</code> first
-                using our{" "}
+                <strong>Audio files:</strong> MP3 (<code>.mp3</code>), AAC or
+                ALAC in M4A (<code>.m4a</code>, <code>.aac</code>), WAV (
+                <code>.wav</code>), FLAC (<code>.flac</code>), Ogg Vorbis or
+                Opus (<code>.ogg</code>, <code>.opus</code>, <code>.oga</code>,
+                including{" "}
                 <Link href="/guides/voice-notes-to-text">
-                  voice notes preparation guide
+                  WhatsApp voice notes
                 </Link>
-                ).
+                ), WebM audio (<code>.webm</code>), Matroska audio (
+                <code>.mka</code>), AIFF (<code>.aiff</code>, <code>.aif</code>)
+                and 3GP audio (<code>.3gp</code>).
+              </li>
+              <li>
+                <strong>Video files:</strong> MP4 (<code>.mp4</code>), QuickTime
+                MOV (<code>.mov</code>), M4V (<code>.m4v</code>) and 3GP with
+                H.264, HEVC or MPEG-4 video; WebM (<code>.webm</code>) with VP8
+                or VP9 video; and MKV (<code>.mkv</code>). Each needs an audible
+                speech track.
+              </li>
+              <li>
+                <strong>Not supported:</strong> DRM-encrypted media, silent
+                videos without an audio stream, and AVI files.
               </li>
             </ul>
             <p>

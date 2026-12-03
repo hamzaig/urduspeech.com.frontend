@@ -568,7 +568,7 @@ export const publicComparisons: readonly ComparisonSpec[] = [
     verdictSummary:
       "Use Google Docs Voice Typing when you are speaking live into a microphone to draft a free Urdu document; use UrduSpeech when you have an existing audio or video file (voice note, interview, podcast, or Reel) and need timestamps, Roman Urdu, English translation, or video captions.",
     chooseUrduSpeech: [
-      "You already have a recorded audio or video file (MP3, M4A, WAV, FLAC, MP4, MOV) and cannot re-speak it live.",
+      "You already have a recorded audio or video file (MP3, M4A, WAV, FLAC, OGG/Opus, MP4, MOV, WebM, MKV) and cannot re-speak it live.",
       "You need timed UTF-8 SRT or WebVTT subtitles for YouTube, Premiere Pro, or web players.",
       "You want Roman Urdu transliteration, English translation, or stacked Urdu + English captions from the same file.",
       "You want burned-in Noto Nastaliq Urdu captions rendered directly onto your MP4 video.",

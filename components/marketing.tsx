@@ -62,9 +62,9 @@ export const commonQuestions: readonly QuestionItem[] = [
     question: "What kinds of recordings can I upload?",
     answer: (
       <p>
-        You can upload supported audio such as MP3, FLAC, PCM WAV or AAC M4A,
-        and supported MP4 or MOV video with H.264/HEVC video and AAC speech
-        audio. See the{" "}
+        You can upload audio such as MP3, M4A/AAC, WAV, FLAC, OGG, Opus
+        (including WhatsApp voice notes), WebM or AIFF, and video such as MP4,
+        MOV, M4V, WebM, MKV or 3GP with an audible speech track. See the{" "}
         <Link href="/supported-formats">format and duration limits</Link> before
         uploading.
       </p>

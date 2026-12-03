@@ -296,9 +296,10 @@ export default function UrduAudioToEnglishText() {
             <h3>1. Upload spoken Urdu audio or video</h3>
             <p>
               Select a local <strong>MP3</strong>, <strong>FLAC</strong>,{" "}
-              <strong>PCM WAV</strong>, or <strong>AAC M4A</strong> audio file,
-              or an <strong>MP4</strong> or <strong>MOV</strong> video with
-              H.264/HEVC video and AAC speech audio (see{" "}
+              <strong>WAV</strong>, <strong>M4A</strong>, <strong>OGG</strong>,
+              or <strong>Opus</strong> audio file, or an <strong>MP4</strong>,{" "}
+              <strong>MOV</strong>, <strong>WebM</strong>, or{" "}
+              <strong>MKV</strong> video with an audible speech track (see{" "}
               <Link href="/supported-formats">
                 supported formats and plan limits
               </Link>

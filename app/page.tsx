@@ -71,7 +71,7 @@ const workflow = [
   {
     title: "Upload a recording",
     description:
-      "Add MP3, M4A, WAV, FLAC, MP4, or MOV with spoken Urdu. Audio and video share one minute allowance.",
+      "Add MP3, M4A, WAV, FLAC, OGG/Opus, MP4, MOV, WebM, or MKV with spoken Urdu. Audio and video share one minute allowance.",
   },
   {
     title: "Review the draft",
@@ -409,9 +409,9 @@ export default function Home() {
               <p>
                 <strong>UrduSpeech</strong> (<code>urduspeech.com</code>),
                 operated by <strong>MoonSys Ltd</strong>, is a browser-based AI
-                studio for spoken Urdu audio and video. Upload MP3, FLAC, PCM
-                WAV, AAC M4A, MP4, or MOV files, review every word and
-                timestamp, and export UTF-8 TXT, SRT, VTT, or burned-in MP4.
+                studio for spoken Urdu audio and video. Upload MP3, M4A, WAV,
+                FLAC, OGG/Opus, MP4, MOV, WebM, or MKV files, review every word
+                and timestamp, and export UTF-8 TXT, SRT, VTT, or burned-in MP4.
               </p>
               <p>
                 Processing is fully automated with zero model training on
@@ -430,7 +430,9 @@ export default function Home() {
               </div>
               <div>
                 <dt>Input formats</dt>
-                <dd>MP3, FLAC, PCM WAV, AAC M4A, MP4, MOV</dd>
+                <dd>
+                  MP3, M4A, WAV, FLAC, OGG/Opus, WebM, AIFF, MP4, MOV, MKV, 3GP
+                </dd>
               </div>
               <div>
                 <dt>Outputs</dt>
