@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bridge, allowedRoute, MAX_BODY, SESSION_COOKIE } from "../lib/bridge";
+import {
+  bridge,
+  allowedRoute,
+  MAX_BODY,
+  SESSION_COOKIE,
+  IMPERSONATION_COOKIE,
+} from "../lib/bridge";
 const env = {
   BACKEND_ORIGIN: "https://api.example.test",
   APP_ORIGIN: "https://urduspeech.com",
@@ -368,4 +374,36 @@ test("the OAuth state cookie travels only on the two Google sign-in routes", asy
   );
   assert.equal(sent.session, session);
   assert.equal(ordinary.headers.get("set-cookie"), null);
+});
+test("admin Login-as-user routes pass and the impersonation grant travels both ways", async () => {
+  assert.equal(
+    allowedRoute(
+      "/v1/admin/users/0f6b1c2e-1a2b-4c3d-8e9f-0123456789ab/impersonate",
+      "POST",
+    ),
+    true,
+  );
+  assert.equal(allowedRoute("/v1/admin/impersonation", "DELETE"), true);
+  const h = new Headers();
+  h.append(
+    "set-cookie",
+    `${IMPERSONATION_COOKIE}=grant.sig; Max-Age=3600; Path=/; HttpOnly; Secure; SameSite=Lax`,
+  );
+  const r = await bridge(
+    request("/v1/session", {
+      headers: {
+        cookie: `${SESSION_COOKIE}=opaque; ${IMPERSONATION_COOKIE}=grant.sig; other=x`,
+      },
+    }),
+    ["v1", "session"],
+    env,
+    async (_url, init) => {
+      assert.equal(
+        new Headers(init?.headers).get("cookie"),
+        `${SESSION_COOKIE}=opaque; ${IMPERSONATION_COOKIE}=grant.sig`,
+      );
+      return new Response("{}", { headers: h });
+    },
+  );
+  assert.equal(r.headers.getSetCookie().length, 1);
 });

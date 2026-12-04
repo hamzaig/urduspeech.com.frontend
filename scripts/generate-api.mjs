@@ -110,6 +110,8 @@ const admin = new Set([
   "/v1/admin/users/{userId}",
   "/v1/admin/users/{userId}/block",
   "/v1/admin/users/{userId}/plan",
+  "/v1/admin/users/{userId}/impersonate",
+  "/v1/admin/impersonation",
   "/v1/admin/session",
   "/v1/admin/settings",
   "/v1/admin/settings/{key}",
@@ -126,6 +128,7 @@ const routes = Object.entries(document.paths)
       path.startsWith("/v1/") &&
       !path.startsWith("/v1/webhooks/") &&
       path !== "/v1/downloads/stream" &&
+      path !== "/v1/health" &&
       (!path.startsWith("/v1/admin/") || admin.has(path)),
   )
   .flatMap(([path, methods]) =>
