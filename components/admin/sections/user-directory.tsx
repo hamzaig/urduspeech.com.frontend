@@ -609,6 +609,23 @@ function UserDetails({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const intent = useRef<{ identity: string; key: string } | null>(null);
+  async function loginAs() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api(`/v1/admin/users/${user.id}/impersonate`, mutation("POST", {}));
+      // A full load so every part of the studio starts from the user's session.
+      window.location.assign("/studio");
+    } catch (e) {
+      setError(
+        e instanceof ApiError && e.code === "IMPERSONATION_SELF"
+          ? "This is your own account."
+          : panelFailure(e),
+      );
+      setBusy(false);
+    }
+  }
   async function act(action: "plan" | "block") {
     const block = !user.blocked;
     const confirmText =
@@ -797,6 +814,15 @@ function UserDetails({
                 onClick={() => void act("block")}
               >
                 {user.blocked ? "Unblock user" : "Block user"}
+              </button>
+              <button
+                type="button"
+                className="ops-secondary"
+                disabled={busy}
+                onClick={() => void loginAs()}
+                title="Open the studio as this user for up to one hour"
+              >
+                Login as user
               </button>
             </div>
           </div>
