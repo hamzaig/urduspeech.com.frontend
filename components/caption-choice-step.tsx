@@ -18,7 +18,10 @@ import {
 import { api, ApiError, mutation, explain } from "@/lib/api";
 import { trackEvent } from "@/lib/analytics";
 import type { AudioTrackStatus, Defaults, JobStatusV1 } from "@/lib/contracts";
-import { Mp4Preflight, type Mp4PreflightProps } from "@/components/mp4-preflight";
+import {
+  Mp4Preflight,
+  type Mp4PreflightProps,
+} from "@/components/mp4-preflight";
 import { variants, type Preset } from "@/components/output-options";
 import {
   CaptionStage,
@@ -83,7 +86,10 @@ export function useProjectPreview(projectId: string) {
         if (e instanceof ApiError && e.status === 409) {
           setState("waiting");
           timer = setTimeout(load, 3000);
-        } else setState(e instanceof ApiError && e.status === 410 ? "expired" : "error");
+        } else
+          setState(
+            e instanceof ApiError && e.status === 410 ? "expired" : "error",
+          );
       }
     };
     void load();
@@ -146,11 +152,26 @@ function clearDraft(projectId: string) {
   }
 }
 const STEP_TITLES: Record<Step, { title: string; help: string }> = {
-  1: { title: "Which captions?", help: "Choose the language and script for your captions." },
-  2: { title: "Choose a font", help: "Pick how the letters look. The preview uses your choice." },
-  3: { title: "Choose a style", help: "Pick a caption style. On the preview you can drag the caption to move it and drag its corner to resize it." },
-  4: { title: "Caption options", help: "Both are on by default. You can switch them off." },
-  5: { title: "Ready to generate", help: "Check your choices, then generate your captions." },
+  1: {
+    title: "Which captions?",
+    help: "Choose the language and script for your captions.",
+  },
+  2: {
+    title: "Choose a font",
+    help: "Pick how the letters look. The preview uses your choice.",
+  },
+  3: {
+    title: "Choose a style",
+    help: "Pick a caption style. On the preview you can drag the caption to move it and drag its corner to resize it.",
+  },
+  4: {
+    title: "Caption options",
+    help: "Both are on by default. You can switch them off.",
+  },
+  5: {
+    title: "Ready to generate",
+    help: "Check your choices, then generate your captions.",
+  },
 };
 
 /**
@@ -275,15 +296,23 @@ export function CaptionChoiceStep({
   const fontLabel = (script: "urdu" | "latin") =>
     CAPTION_FONTS.find((f) => f.id === (fonts[script] ?? DEFAULT_FONTS[script]))
       ?.label ?? "";
-  const usesUrdu = options.outputVariant === "urdu" || options.outputVariant === "bilingual";
+  const usesUrdu =
+    options.outputVariant === "urdu" || options.outputVariant === "bilingual";
   const usesLatin = options.outputVariant !== "urdu";
-  const fontSummary = [usesUrdu && fontLabel("urdu"), usesLatin && fontLabel("latin")]
+  const fontSummary = [
+    usesUrdu && fontLabel("urdu"),
+    usesLatin && fontLabel("latin"),
+  ]
     .filter(Boolean)
     .join(" + ");
   const styleLabel = template?.label ?? template?.name ?? "Default";
   const rail: RailStep[] = [
     { label: "Upload", detail: "Done", icon: UploadCloud },
-    { label: "Captions", detail: outputLabel(options.outputVariant), icon: Languages },
+    {
+      label: "Captions",
+      detail: outputLabel(options.outputVariant),
+      icon: Languages,
+    },
     { label: "Font", detail: fontSummary, icon: Type },
     { label: "Style", detail: styleLabel, icon: Palette },
     {
@@ -291,20 +320,35 @@ export function CaptionChoiceStep({
       detail: `AI fix ${options.correctionEnabled ? "on" : "off"} · MP4 ${options.autoEmbed ? "on" : "off"}`,
       icon: SlidersHorizontal,
     },
-    { label: "Generate", detail: mediaReady ? "Ready to start" : checkLabel, icon: Sparkles },
+    {
+      label: "Generate",
+      detail: mediaReady ? "Ready to start" : checkLabel,
+      icon: Sparkles,
+    },
   ];
   const StepIcon = rail[step]!.icon;
   // Loop the sample's karaoke highlight over a two-second cycle.
   const cycle = (time % 2000) / 2000;
   return (
     <div className="wizard-shell" data-show-preview={showPreview}>
-      <button type="button" className="wizard-view-switch secondary" aria-expanded={showPreview} aria-controls="wizard-live-preview" onClick={() => setShowPreview(!showPreview)}>{showPreview ? "Back to choices" : "View sample on video"}</button>
+      <button
+        type="button"
+        className="wizard-view-switch secondary"
+        aria-expanded={showPreview}
+        aria-controls="wizard-live-preview"
+        onClick={() => setShowPreview(!showPreview)}
+      >
+        {showPreview ? "Back to choices" : "View sample on video"}
+      </button>
       <WizardRail
         steps={rail}
         current={step}
         onSelect={(index) => index > 0 && setStep(index as Step)}
       />
-      <section className="wizard-card wizard-main" aria-labelledby="wizard-options-title">
+      <section
+        className="wizard-card wizard-main"
+        aria-labelledby="wizard-options-title"
+      >
         <header className="wizard-head">
           <span className="wizard-head-icon" aria-hidden="true">
             <StepIcon size={20} />
@@ -318,7 +362,11 @@ export function CaptionChoiceStep({
           {error && <ErrorNotice message={error} />}
           {step === 1 && (
             <>
-              <div className="variant-choices" role="radiogroup" aria-label="Captions">
+              <div
+                className="variant-choices"
+                role="radiogroup"
+                aria-label="Captions"
+              >
                 {variants.map((v) => (
                   <label className="variant-choice" key={v.id}>
                     <input
@@ -340,17 +388,29 @@ export function CaptionChoiceStep({
               </div>
               {options.outputVariant === "bilingual" && (
                 <div className="wizard-subchoice">
-                  <span className="wizard-subchoice-label">First caption line</span>
-                  <div className="segmented" role="radiogroup" aria-label="First caption line">
+                  <span className="wizard-subchoice-label">
+                    First caption line
+                  </span>
+                  <div
+                    className="segmented"
+                    role="radiogroup"
+                    aria-label="First caption line"
+                  >
                     {(["urdu-first", "english-first"] as const).map((order) => (
                       <label key={order} className="segmented-option">
                         <input
                           type="radio"
                           name="wizard-order"
-                          checked={(options.bilingualOrder ?? "urdu-first") === order}
+                          checked={
+                            (options.bilingualOrder ?? "urdu-first") === order
+                          }
                           onChange={() => set("bilingualOrder", order)}
                         />
-                        <span>{order === "urdu-first" ? "Urdu first" : "English first"}</span>
+                        <span>
+                          {order === "urdu-first"
+                            ? "Urdu first"
+                            : "English first"}
+                        </span>
                       </label>
                     ))}
                   </div>
@@ -384,7 +444,10 @@ export function CaptionChoiceStep({
                 </span>
                 <span>
                   <strong>AI text correction</strong>
-                  <small>Suggest and safely apply text corrections. You can review changes later.</small>
+                  <small>
+                    Suggest and safely apply text corrections. You can review
+                    changes later.
+                  </small>
                 </span>
                 <input
                   type="checkbox"
@@ -399,7 +462,10 @@ export function CaptionChoiceStep({
                 </span>
                 <span>
                   <strong>Automatically embed captions</strong>
-                  <small>For videos, create the captioned MP4 as soon as captions are ready.</small>
+                  <small>
+                    For videos, create the captioned MP4 as soon as captions are
+                    ready.
+                  </small>
                 </span>
                 <input
                   type="checkbox"
@@ -439,7 +505,9 @@ export function CaptionChoiceStep({
                 />
                 Make these choices my defaults for future uploads
               </label>
-              <p className="field-help" id="generate-minute-policy">{MINUTE_CANCELLATION}</p>
+              <p className="field-help" id="generate-minute-policy">
+                {MINUTE_CANCELLATION}
+              </p>
             </>
           )}
           {step >= 4 && options.autoEmbed && (
@@ -472,10 +540,15 @@ export function CaptionChoiceStep({
           )}
           {step < 5 ? (
             <button onClick={() => setStep((s) => (s + 1) as Step)}>
-              Next: {rail[step + 1]!.label} <ArrowRight size={16} aria-hidden="true" />
+              Next: {rail[step + 1]!.label}{" "}
+              <ArrowRight size={16} aria-hidden="true" />
             </button>
           ) : (
-            <button onClick={generate} disabled={busy || !mediaReady} aria-describedby="generate-minute-policy">
+            <button
+              onClick={generate}
+              disabled={busy || !mediaReady}
+              aria-describedby="generate-minute-policy"
+            >
               {busy || checking ? (
                 <LoaderCircle size={18} className="spin" aria-hidden="true" />
               ) : (
@@ -492,7 +565,11 @@ export function CaptionChoiceStep({
           )}
         </footer>
       </section>
-      <aside id="wizard-live-preview" className="wizard-card wizard-preview" aria-labelledby="wizard-preview-title">
+      <aside
+        id="wizard-live-preview"
+        className="wizard-card wizard-preview"
+        aria-labelledby="wizard-preview-title"
+      >
         <header className="wizard-preview-head">
           <h2 id="wizard-preview-title">Live preview</h2>
           <span className="wizard-pill">Sample text</span>
@@ -504,8 +581,11 @@ export function CaptionChoiceStep({
               audio={preview.audio}
               template={template}
               lines={sampleLines(options)}
+              bilingual={options.outputVariant === "bilingual"}
               time={cycle}
-              maxRenderHeight={renderPreflight?.maxRenderHeight ?? plan?.maxRenderHeight}
+              maxRenderHeight={
+                renderPreflight?.maxRenderHeight ?? plan?.maxRenderHeight
+              }
               outputFrame={renderPreflight?.geometry}
               fonts={fonts}
               placement={placement}
@@ -518,11 +598,15 @@ export function CaptionChoiceStep({
               onLoadedMetadata={(media) => {
                 const video = media instanceof HTMLVideoElement ? media : null;
                 setPortrait(!!video && video.videoHeight > video.videoWidth);
-                setSourceFrame(video ? {
-                  width: video.videoWidth,
-                  height: video.videoHeight,
-                  durationMs: video.duration * 1000,
-                } : null);
+                setSourceFrame(
+                  video
+                    ? {
+                        width: video.videoWidth,
+                        height: video.videoHeight,
+                        durationMs: video.duration * 1000,
+                      }
+                    : null,
+                );
               }}
             />
             {!preview.audio && (

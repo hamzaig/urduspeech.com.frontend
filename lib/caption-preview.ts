@@ -358,6 +358,18 @@ export function karaokeWordEnds(
   });
 }
 
+/** A bilingual cue shows the same speech in two languages: one Urdu line and
+ * one Latin line. The MP4 then highlights each line's own words across the
+ * whole cue (packages/rendering/src/ass.ts in the backend). */
+export function pairedKaraoke(lines: PreviewLine[], bilingual: boolean) {
+  return (
+    bilingual &&
+    lines.length === 2 &&
+    /\p{Script=Arabic}/u.test(lines[0]!.text) !==
+      /\p{Script=Arabic}/u.test(lines[1]!.text)
+  );
+}
+
 export function spokenWord(ends: number[], startMs: number, timeMs: number) {
   return timeMs < assTimeMs(startMs)
     ? -1

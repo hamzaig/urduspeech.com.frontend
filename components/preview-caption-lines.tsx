@@ -9,6 +9,7 @@ import {
   hasUrduRun,
   karaokeWordEnds,
   latinRun,
+  pairedKaraoke,
   type layoutCaptionPreview,
   spokenWord,
   type CaptionPreviewInput,
@@ -21,6 +22,8 @@ type Props = Pick<CaptionPreviewInput, "frame" | "template"> &
     startMs: number;
     endMs: number;
     timeMs: number;
+    /** Urdu + English track: both lines highlight together, as in the MP4. */
+    bilingual?: boolean;
   };
 
 const boxColor = (hex: string, alpha: number) =>
@@ -65,15 +68,23 @@ export function PreviewCaptionLines({
   startMs,
   endMs,
   timeMs,
+  bilingual = false,
   className,
   children,
   ...events
 }: Props) {
   const style = template.style;
   const karaoke = style?.animation === "karaoke" && !!style.highlightColor;
+  const paired = karaoke && pairedKaraoke(layout.lines, bilingual);
+  // One list of word ends for the cue, or one list per line when paired.
   const ends = useMemo(
-    () => (karaoke ? karaokeWordEnds(layout.lines, startMs, endMs) : []),
-    [layout, karaoke, startMs, endMs],
+    () =>
+      !karaoke
+        ? []
+        : paired
+          ? layout.lines.map((line) => karaokeWordEnds([line], startMs, endMs))
+          : [karaokeWordEnds(layout.lines, startMs, endMs)],
+    [layout, karaoke, paired, startMs, endMs],
   );
   const shadows = useMemo(
     () =>
@@ -87,7 +98,13 @@ export function PreviewCaptionLines({
   );
   if (timeMs < assTimeMs(startMs) || timeMs >= assTimeMs(endMs)) return null;
 
-  const active = spokenWord(ends, startMs, timeMs);
+  // Highlighted word of a row, as an index into that row's words.
+  const highlight = (row: number, firstWord: number) =>
+    paired
+      ? ends.every((line) => line.length)
+        ? spokenWord(ends[row] ?? [], startMs, timeMs)
+        : -1
+      : spokenWord(ends[0] ?? [], startMs, timeMs) - firstWord;
   const cq = (px: number) => (px * 100) / frame.width + "cqw";
   const elapsed = timeMs - assTimeMs(startMs);
   const opacity =
@@ -153,7 +170,8 @@ export function PreviewCaptionLines({
         />
       )}
       {layout.lines.map((line, row) => {
-        const word = line.words[active - line.firstWord];
+        const spoken = highlight(row, line.firstWord);
+        const word = line.words[spoken];
         const latinScale =
           word && (!line.urdu || latinRun.test(word)) ? highlightScale : 1;
         const urduScale = word && hasUrduRun.test(word) ? highlightScale : 1;
@@ -196,7 +214,7 @@ export function PreviewCaptionLines({
               return (
                 <Fragment key={index}>
                   {index > 0 && " "}
-                  {active === line.firstWord + index ? (
+                  {spoken === index ? (
                     <span data-spoken="true">{runs}</span>
                   ) : (
                     runs
