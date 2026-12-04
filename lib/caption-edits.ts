@@ -258,15 +258,7 @@ export function captionProblem(
       field: "text",
       message: "Use up to two lines of 42 characters each.",
     };
-  if (
-    lengthInGraphemes(text.trim().replace(/\s+/gu, " ")) * 1000 >
-    30 * (endMs - startMs)
-  )
-    return {
-      field: "timing",
-      message:
-        "Allow more reading time or shorten the text (30 characters per second).",
-    };
+  // Reading rate is advisory, as on the server: fast speech is published as spoken.
 }
 
 export function firstDraftProblem(
