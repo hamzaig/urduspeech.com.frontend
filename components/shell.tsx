@@ -93,7 +93,20 @@ function StudioShell({
       live = false;
     };
   }, []);
+  const viewingAs = session?.impersonation;
+  async function exitUserView() {
+    setSigningOut(true);
+    setError("");
+    try {
+      await api("/v1/admin/impersonation", mutation("DELETE", {}));
+      window.location.assign("/admin/users");
+    } catch (e) {
+      setError(explain(e));
+      setSigningOut(false);
+    }
+  }
   async function signOut() {
+    if (viewingAs) return exitUserView();
     setSigningOut(true);
     setError("");
     try {
@@ -178,7 +191,11 @@ function StudioShell({
                 onClick={signOut}
               >
                 <LogOut size={16} aria-hidden="true" />
-                {signingOut ? "Signing out…" : "Sign out"}
+                {viewingAs
+                  ? "Exit user view"
+                  : signingOut
+                    ? "Signing out…"
+                    : "Sign out"}
               </button>
             ) : !checkingSession ? (
               <Link href="/auth/sign-in" className="text-button">
@@ -189,6 +206,20 @@ function StudioShell({
         </div>
       </header>
       <div className="app-main">
+        {viewingAs && (
+          <div role="status" className="service-notice">
+            You are viewing the studio as <strong>{viewingAs.email}</strong>.
+            Changes you make here happen in their account.{" "}
+            <button
+              type="button"
+              className="text-button"
+              disabled={signingOut}
+              onClick={() => void exitUserView()}
+            >
+              Exit user view
+            </button>
+          </div>
+        )}
         {error && (
           <div role="status" className="service-notice">
             {error}
