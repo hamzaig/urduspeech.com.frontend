@@ -71,6 +71,10 @@ export function explain(error: unknown) {
       return "Sign in to access your projects. If your email is not verified, check your inbox first.";
     if (error.status === 412)
       return "This transcript changed in another session. Reload it before saving your edits.";
+    if (error.code === "EMAIL_DOMAIN_NOT_ALLOWED")
+      return "Temporary email addresses can't be used. Sign up with your regular email or continue with Google.";
+    if (error.code === "IMPERSONATION_RESTRICTED")
+      return "Payments, billing and deletions are turned off while you view the app as this user. Exit the user view to continue.";
     if (error.code === "UPLOAD_RATE_LIMIT")
       return "You have several uploads in progress or reached today's upload limit. Finish or cancel an upload, then try again.";
     if (error.code === "SOURCE_ALREADY_TRANSCRIBED")
