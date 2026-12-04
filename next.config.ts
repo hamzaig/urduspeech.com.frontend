@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import { posthogCaptureOrigin } from "./lib/posthog-config";
-import { sentryIngestOrigin } from "./lib/sentry";
+import { sentryDsn, sentryIngestOrigin } from "./lib/sentry";
 
 // Product analytics and frontend logs both post to this PostHog Cloud origin.
 const posthogOrigin = posthogCaptureOrigin(
@@ -39,8 +39,8 @@ const CONTENT_SECURITY_POLICY = [
     "connect-src 'self' https://*.amazonaws.com https://*.s3.amazonaws.com",
     finalVideoStream,
     posthogOrigin,
-    // Browser crash reports (lib/sentry.ts); absent until the DSN is configured.
-    sentryIngestOrigin(process.env.NEXT_PUBLIC_SENTRY_DSN?.trim()),
+    // Browser crash reports (lib/sentry.ts).
+    sentryIngestOrigin(sentryDsn()),
   ]
     .filter(Boolean)
     .join(" "),

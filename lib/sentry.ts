@@ -18,6 +18,17 @@ const builtInErrors = new Set([
   "AggregateError",
   "ChunkLoadError",
 ]);
+// Public by design: browser DSNs ship in every page. NEXT_PUBLIC_SENTRY_DSN overrides it;
+// development builds report nothing unless that variable is set.
+const productionDsn =
+  "https://fcdba72b7a0af1f5ca911da29d79a1f9@o4512545169932288.ingest.us.sentry.io/4512545202044928";
+
+/** The DSN this build reports to, if any. */
+export function sentryDsn() {
+  const configured = process.env.NEXT_PUBLIC_SENTRY_DSN?.trim();
+  if (configured) return configured;
+  return process.env.NODE_ENV === "production" ? productionDsn : undefined;
+}
 const safeCode = /^[A-Z][A-Z0-9_]{2,63}$/;
 const uuid = /[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/gi;
 
@@ -83,7 +94,7 @@ let sdk: Promise<Sdk | null> | undefined;
 /** Starts Sentry once per page. Safe to call repeatedly. */
 export function startSentry() {
   if (typeof window === "undefined") return;
-  const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN?.trim();
+  const dsn = sentryDsn();
   if (!sentryIngestOrigin(dsn) || !allowed()) return;
   sdk ??= import("@sentry/browser")
     .then((Sentry) => {
