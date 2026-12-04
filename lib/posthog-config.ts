@@ -14,3 +14,9 @@ export function posthogLogsEndpoint(token?: string, host?: string) {
   const origin = posthogCaptureOrigin(token, host);
   if (origin) return origin + "/i/v1/logs";
 }
+
+/** posthog-js reads its public project configuration (a JSON file) from this host. */
+export function posthogAssetsOrigin(token?: string, host?: string) {
+  const origin = posthogCaptureOrigin(token, host);
+  if (origin) return origin.replace(".i.posthog.com", "-assets.i.posthog.com");
+}

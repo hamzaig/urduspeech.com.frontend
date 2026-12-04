@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
-import { posthogCaptureOrigin } from "./lib/posthog-config";
+import {
+  posthogAssetsOrigin,
+  posthogCaptureOrigin,
+} from "./lib/posthog-config";
 import { sentryDsn, sentryIngestOrigin } from "./lib/sentry";
 
 // Product analytics and frontend logs both post to this PostHog Cloud origin.
@@ -39,6 +42,12 @@ const CONTENT_SECURITY_POLICY = [
     "connect-src 'self' https://*.amazonaws.com https://*.s3.amazonaws.com",
     finalVideoStream,
     posthogOrigin,
+    // The analytics library fetches its project configuration here; without it
+    // every page logs a blocked request. Scripts stay limited to 'self'.
+    posthogAssetsOrigin(
+      process.env.NEXT_PUBLIC_POSTHOG_KEY,
+      process.env.NEXT_PUBLIC_POSTHOG_HOST,
+    ),
     // Browser crash reports (lib/sentry.ts).
     sentryIngestOrigin(sentryDsn()),
   ]
