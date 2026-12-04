@@ -6,6 +6,7 @@ import {
   sanitizeCapture,
 } from "../lib/product-analytics";
 import {
+  posthogAssetsOrigin,
   posthogCaptureOrigin,
   posthogLogsEndpoint,
 } from "../lib/posthog-config";
@@ -97,4 +98,21 @@ test("event URL properties are sanitized before sending", () => {
     $prev_pageview_url: "https://urduspeech.com/?utm_campaign=launch",
     page_path: "/auth/sign-in",
   });
+});
+
+test("the configuration host follows the allowed collector and nothing else", () => {
+  const token = "phc_" + "a".repeat(24);
+  assert.equal(
+    posthogAssetsOrigin(token, "https://us.i.posthog.com"),
+    "https://us-assets.i.posthog.com",
+  );
+  assert.equal(
+    posthogAssetsOrigin(token, "https://eu.i.posthog.com/"),
+    "https://eu-assets.i.posthog.com",
+  );
+  assert.equal(posthogAssetsOrigin(token, "https://example.com"), undefined);
+  assert.equal(
+    posthogAssetsOrigin("phx_private", "https://us.i.posthog.com"),
+    undefined,
+  );
 });
