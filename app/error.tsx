@@ -3,6 +3,7 @@
 import { PublicPage } from "@/components/public-site";
 import { useEffect } from "react";
 import { logFrontend } from "@/lib/frontend-logs";
+import { reportError } from "@/lib/sentry";
 
 export default function ErrorPage({
   error,
@@ -13,6 +14,7 @@ export default function ErrorPage({
 }) {
   useEffect(() => {
     logFrontend("frontend.render_failed", {}, error);
+    reportError(error);
   }, [error]);
   return (
     <PublicPage mainClassName="account-page">

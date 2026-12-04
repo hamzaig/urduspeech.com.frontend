@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { posthogCaptureOrigin } from "./lib/posthog-config";
+import { sentryDsn, sentryIngestOrigin } from "./lib/sentry";
 
 // Product analytics and frontend logs both post to this PostHog Cloud origin.
 const posthogOrigin = posthogCaptureOrigin(
@@ -38,6 +39,8 @@ const CONTENT_SECURITY_POLICY = [
     "connect-src 'self' https://*.amazonaws.com https://*.s3.amazonaws.com",
     finalVideoStream,
     posthogOrigin,
+    // Browser crash reports (lib/sentry.ts).
+    sentryIngestOrigin(sentryDsn()),
   ]
     .filter(Boolean)
     .join(" "),
