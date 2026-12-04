@@ -6,6 +6,9 @@ export const SESSION_COOKIE = "__Host-urduspeech_session";
 // Google sign-in binds the browser that started the flow to its callback with this
 // cookie; it only ever travels on the two Google endpoints below.
 export const OAUTH_STATE_COOKIE = "__Host-urduspeech_oauth_state";
+// Admin "Login as user" grant. Signed and bound to the owner's session by the
+// backend; it travels with the session cookie so every product route sees it.
+export const IMPERSONATION_COOKIE = "__Host-urduspeech_impersonation";
 const OAUTH_PATHS = new Set([
   "/v1/auth/social/google",
   "/v1/auth/callback/google",
@@ -64,8 +67,8 @@ export async function bridge(
     accept: request.headers.get("accept") ?? "application/json",
   });
   const forwardedCookies = OAUTH_PATHS.has(path)
-    ? [SESSION_COOKIE, OAUTH_STATE_COOKIE]
-    : [SESSION_COOKIE];
+    ? [SESSION_COOKIE, OAUTH_STATE_COOKIE, IMPERSONATION_COOKIE]
+    : [SESSION_COOKIE, IMPERSONATION_COOKIE];
   const cookie = request.headers
     .get("cookie")
     ?.split(";")

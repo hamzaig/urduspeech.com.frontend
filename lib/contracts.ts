@@ -44,7 +44,6 @@ export type Session = {
   accountId: string;
   sessionId: string;
   fresh: boolean;
-  /** Present while the owner is signed in as this user from the admin panel. */
   impersonation?: { operatorUserId: string; email: string; expiresAt: string };
 };
 export type Usage = {

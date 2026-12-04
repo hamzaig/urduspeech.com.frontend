@@ -104,6 +104,14 @@
     "method": "POST"
   },
   {
+    "path": "/v1/admin/users/{userId}/impersonate",
+    "method": "POST"
+  },
+  {
+    "path": "/v1/admin/impersonation",
+    "method": "DELETE"
+  },
+  {
     "path": "/v1/billing/manual/requests",
     "method": "POST"
   },
