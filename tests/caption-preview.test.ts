@@ -67,8 +67,8 @@ test("portrait Line box uses the MP4's breaks, outline, font em and bottom ancho
   assert.deepEqual(
     l.lines.map(({ text, anchorY }) => [text, anchorY]),
     [
-      ["A short video with clear", 1005],
-      ["words", 1080],
+      ["A short video", 1005],
+      ["with clear words", 1080],
     ],
   );
   assert.equal(l.safeX, 51);
@@ -84,8 +84,8 @@ test("Word pop uppercases ASCII before wrapping and clamps a high landscape plac
   assert.deepEqual(
     portraitPop.lines.map(({ text, anchorY }) => [text, anchorY]),
     [
-      ["A SHORT VIDEO WITH", 995],
-      ["CLEAR WORDS", 1080],
+      ["A SHORT VIDEO", 995],
+      ["WITH CLEAR WORDS", 1080],
     ],
   );
   const placed = layoutCaptionPreview({

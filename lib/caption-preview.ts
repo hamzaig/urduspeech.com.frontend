@@ -85,7 +85,9 @@ function wrap(text: string, rules: ReturnType<typeof dimensions>) {
   let fits = true;
   for (const paragraph of paragraphs) {
     let line = "";
-    for (const word of paragraph.split(/ +/u)) {
+    const words = paragraph.split(/ +/u),
+      before = rows.length;
+    for (const word of words) {
       if (word.length * fontSize * 0.95 >= maxWidth && width(word) > maxWidth)
         fits = false;
       const next = line ? line + " " + word : word;
@@ -95,6 +97,28 @@ function wrap(text: string, rules: ReturnType<typeof dimensions>) {
       } else line = next;
     }
     rows.push(line);
+    // As captionLines does: two lines of similar width, not a full line and
+    // one leftover word.
+    if (rows.length - before === 2) {
+      let best = 1,
+        bestWidth = Infinity;
+      for (let cut = 1; cut < words.length; cut++) {
+        const widest = Math.max(
+          width(words.slice(0, cut).join(" ")),
+          width(words.slice(cut).join(" ")),
+        );
+        if (widest <= maxWidth && widest < bestWidth) {
+          bestWidth = widest;
+          best = cut;
+        }
+      }
+      rows.splice(
+        before,
+        2,
+        words.slice(0, best).join(" "),
+        words.slice(best).join(" "),
+      );
+    }
   }
   // During editing an unexportable cue can still be shown in full.
   return {
