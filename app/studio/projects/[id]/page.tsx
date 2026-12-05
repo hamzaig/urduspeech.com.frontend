@@ -21,7 +21,13 @@ import {
   Download,
   RefreshCw,
 } from "lucide-react";
-import { api, mutation, explain, ApiError } from "@/lib/api";
+import {
+  api,
+  mutation,
+  explain,
+  ApiError,
+  recentSignInMessage,
+} from "@/lib/api";
 import {
   firstDraftProblem,
   captionReviewHint,
@@ -38,7 +44,10 @@ import {
 } from "@/lib/caption-edits";
 import { startDownload } from "@/lib/download";
 import { sameRenderAppearance } from "@/lib/render-appearance";
-import { latestAvailableRender, loadAvailableRender } from "@/lib/project-render-history";
+import {
+  latestAvailableRender,
+  loadAvailableRender,
+} from "@/lib/project-render-history";
 import type {
   Project,
   Track,
@@ -59,7 +68,10 @@ import {
   templateLabel,
   templateFrame,
 } from "@/components/caption-template";
-import { ProjectCaptionLines, ProjectCaptionTools } from "@/components/project-caption-lines";
+import {
+  ProjectCaptionLines,
+  ProjectCaptionTools,
+} from "@/components/project-caption-lines";
 import { ProjectExports } from "@/components/project-exports";
 import { Mp4Preflight } from "@/components/mp4-preflight";
 import { FinalVideoReview } from "@/components/final-video-review";
@@ -343,7 +355,7 @@ function CaptionProject({ id }: { id: string }) {
       loadAvailableRender(render.id)
         .then((r) => {
           if (alive.current) {
-            setRender((current) => current?.id === render.id ? r : current);
+            setRender((current) => (current?.id === render.id ? r : current));
             if (!r) setRenderExpired(true);
           }
         })
@@ -963,7 +975,9 @@ function CaptionProject({ id }: { id: string }) {
     ? templateLabel(renderedPreset)
     : (render?.presetVersionId.split(":")[0].replaceAll("-", " ") ??
       "Saved style");
-  const reviewHint = track ? captionReviewHint(track.content.timingReady, track.content.qa.defects) : null;
+  const reviewHint = track
+    ? captionReviewHint(track.content.timingReady, track.content.qa.defects)
+    : null;
   const videoBlock =
     appearanceStatus === "saving"
       ? "Saving your style and placement…"
@@ -990,9 +1004,8 @@ function CaptionProject({ id }: { id: string }) {
     durationMs: track?.content.mediaDurationMs ?? mediaDimensions?.durationMs,
     audioOnly: remoteMedia?.audio,
   };
-  const automaticMp4 = project?.settings.autoEmbed === true && previewState !== "expired" && (
-    <Mp4Preflight {...preflight} automatic />
-  );
+  const automaticMp4 = project?.settings.autoEmbed === true &&
+    previewState !== "expired" && <Mp4Preflight {...preflight} automatic />;
   const cancelAction = generating && job.capabilities.canCancel && (
     <button
       className="secondary"
@@ -1028,8 +1041,13 @@ function CaptionProject({ id }: { id: string }) {
       ? recoveryLinks[failure.recovery]
       : null;
   const canRegenerate =
-    !!track && !job?.capabilities.canonicalText && !recoveryLink && !generating && mediaReady &&
-    !uploadId && (!job || settledJobs.includes(job.state));
+    !!track &&
+    !job?.capabilities.canonicalText &&
+    !recoveryLink &&
+    !generating &&
+    mediaReady &&
+    !uploadId &&
+    (!job || settledJobs.includes(job.state));
   const processingStatus =
     failure?.title ??
     job?.state.replaceAll("_", " ") ??
@@ -1139,6 +1157,15 @@ function CaptionProject({ id }: { id: string }) {
       >
         Delete project
       </button>
+      {error === recentSignInMessage && (
+        <p>
+          <Link
+            href={`/auth/sign-in?next=${encodeURIComponent("/studio/projects/" + id)}`}
+          >
+            Sign in again
+          </Link>
+        </p>
+      )}
     </details>
   );
   const notices = (
@@ -1299,8 +1326,7 @@ function CaptionProject({ id }: { id: string }) {
       {failure && job && (
         <aside className="desk-prompt" role="status">
           <strong>Latest caption attempt: {failure.title}.</strong>{" "}
-          {failure.detail}{" "}
-          {!recoveryLink && automaticMp4}
+          {failure.detail} {!recoveryLink && automaticMp4}
           {recoveryLink ? (
             <Link href={recoveryLink.href}>{recoveryLink.label}</Link>
           ) : (
@@ -1604,7 +1630,8 @@ function CaptionProject({ id }: { id: string }) {
                   cue={stageCue}
                   playheadMs={time}
                   maxRenderHeight={
-                    renderPreflight?.maxRenderHeight ?? renderPlan?.maxRenderHeight
+                    renderPreflight?.maxRenderHeight ??
+                    renderPlan?.maxRenderHeight
                   }
                   outputFrame={
                     currentRender &&

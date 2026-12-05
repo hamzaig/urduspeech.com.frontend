@@ -65,8 +65,12 @@ export function mutation(
     headers: key ? { "Idempotency-Key": key } : {},
   };
 }
+/** Shown when an action needs a sign-in from the last few minutes. */
+export const recentSignInMessage =
+  "For your safety, this needs a fresh sign-in. Sign in again, then repeat this within 5 minutes.";
 export function explain(error: unknown) {
   if (error instanceof ApiError) {
+    if (error.code === "RECENT_AUTH_REQUIRED") return recentSignInMessage;
     if (error.status === 401)
       return "Sign in to access your projects. If your email is not verified, check your inbox first.";
     if (error.status === 412)
