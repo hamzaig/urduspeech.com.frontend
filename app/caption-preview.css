@@ -56,6 +56,13 @@
   -webkit-text-stroke: var(--preview-urdu-bold) currentColor;
 }
 
+/* Italic slants Latin lines only (Urdu script has no italic form). The MP4
+   slants the same upright face, so the browser may synthesize it too. */
+.preview-caption[data-italic] .preview-caption-line:not([lang="ur"]) {
+  font-style: italic;
+  font-synthesis: style;
+}
+
 .preview-caption-line .preview-caption-latin {
   font-size: calc(var(--preview-latin-size) * var(--preview-word-scale, 1));
 }

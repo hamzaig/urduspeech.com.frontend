@@ -154,6 +154,7 @@ export function PreviewCaptionLines({
     <div
       {...events}
       className={"preview-caption" + (className ? " " + className : "")}
+      data-italic={style?.italic || undefined}
       style={captionStyle}
     >
       {layout.band && (

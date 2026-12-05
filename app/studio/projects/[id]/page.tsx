@@ -45,10 +45,17 @@ import {
 import { startDownload } from "@/lib/download";
 import { sameRenderAppearance } from "@/lib/render-appearance";
 import {
+  applyLook,
+  cleanLook,
+  sameLook,
+  type CaptionLook,
+} from "@/lib/caption-look";
+import {
   latestAvailableRender,
   loadAvailableRender,
 } from "@/lib/project-render-history";
 import type {
+  Defaults,
   Project,
   Track,
   TrackList,
@@ -139,6 +146,8 @@ function CaptionProject({ id }: { id: string }) {
     [time, setTime] = useState(0),
     [remove, setRemove] = useState(false),
     [placement, setPlacement] = useState<CaptionPlacement | null>(null),
+    [look, setLook] = useState<CaptionLook | null>(null),
+    [fonts, setFonts] = useState<CaptionFontChoice | null>(null),
     [appearanceStatus, setAppearanceStatus] = useState<
       "saved" | "saving" | "error"
     >("saved"),
@@ -219,6 +228,8 @@ function CaptionProject({ id }: { id: string }) {
       const saved = p.settings.captionPlacement as
         CaptionPlacement | null | undefined;
       setPlacement(saved ?? null);
+      setLook(cleanLook(p.settings.captionLook as CaptionLook | null));
+      setFonts((p.settings.captionFonts as CaptionFontChoice | null) ?? null);
     }
     setTracks(t.tracks);
     setPresets(styles.presets);
@@ -499,6 +510,8 @@ function CaptionProject({ id }: { id: string }) {
               settings: {
                 captionPlacement: placement,
                 captionPresetVersionId: preset,
+                captionLook: look,
+                captionFonts: fonts,
               },
             }),
           );
@@ -513,7 +526,7 @@ function CaptionProject({ id }: { id: string }) {
       });
     }, 350);
     return () => clearTimeout(timer);
-  }, [id, appearanceRevision, preset, placement]);
+  }, [id, appearanceRevision, preset, placement, look, fonts]);
 
   function queueAppearanceSave() {
     setAppearanceStatus("saving");
@@ -523,6 +536,16 @@ function CaptionProject({ id }: { id: string }) {
   function chooseStyle(next: string) {
     if (next === preset) return;
     setPreset(next);
+    queueAppearanceSave();
+  }
+  function changeLook(next: CaptionLook | null) {
+    if (sameLook(next, look)) return;
+    setLook(next);
+    queueAppearanceSave();
+  }
+  function changeFonts(next: CaptionFontChoice) {
+    if (next.urdu === fonts?.urdu && next.latin === fonts?.latin) return;
+    setFonts(next);
     queueAppearanceSave();
   }
   function changePlacement(next: CaptionPlacement | null) {
@@ -957,7 +980,9 @@ function CaptionProject({ id }: { id: string }) {
           render.appearance.captionPlacement,
           render.appearance.captionFonts,
           placement,
-          project?.settings.captionFonts as CaptionFontChoice | undefined,
+          fonts,
+          render.appearance.captionLook,
+          look,
         )
       : render.id !== priorPlacementRender);
   const currentRender =
@@ -969,7 +994,12 @@ function CaptionProject({ id }: { id: string }) {
         file.sourceVersionId === transcript?.id &&
         (!transcriptVariant || file.variant === transcriptVariant.kind),
   );
-  const previewPreset = presets.find(({ id }) => id === preset);
+  const selectedPreset = presets.find(({ id }) => id === preset);
+  // The template as the MP4 will draw it: the customer's look applied on top.
+  const previewPreset = useMemo(
+    () => selectedPreset && applyLook(selectedPreset, look),
+    [selectedPreset, look],
+  );
   const renderedPreset = presets.find((p) => p.id === render?.presetVersionId);
   const renderedStyle = renderedPreset
     ? templateLabel(renderedPreset)
@@ -1543,8 +1573,15 @@ function CaptionProject({ id }: { id: string }) {
             {activeTool === "style" && (
               <ProjectStyle
                 templates={presets}
-                selected={previewPreset}
+                selected={selectedPreset}
                 placement={placement}
+                look={look}
+                fonts={fonts ?? {}}
+                variant={
+                  (track?.content.variant ?? "urdu") as Defaults["outputVariant"]
+                }
+                onLook={changeLook}
+                onFonts={changeFonts}
                 portrait={portrait}
                 canPosition={!!track && !!playableMedia && !playableMedia.audio}
                 disabled={busy}
@@ -1645,10 +1682,7 @@ function CaptionProject({ id }: { id: string }) {
                       : renderPreflight?.geometry
                   }
                   placement={placement}
-                  fonts={
-                    project?.settings.captionFonts as
-                      CaptionFontChoice | null | undefined
-                  }
+                  fonts={fonts}
                   onPlacementChange={track ? changePlacement : undefined}
                   playerRef={(element: HTMLMediaElement | null) => {
                     player.current = element;

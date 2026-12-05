@@ -118,6 +118,7 @@ export type Defaults = {
   bilingualLayout?: "stacked";
   captionPlacement?: { y: number; scale: number } | null;
   captionFonts?: { urdu?: string; latin?: string } | null;
+  captionLook?: import("./caption-look").CaptionLook | null;
 };
 export type PlanCatalog = {
   schemaVersion: "1";
@@ -349,6 +350,8 @@ export type Render = {
   appearance?: {
     captionPlacement: null | { y: number; scale: number };
     captionFonts: { urdu: string; latin: string };
+    /** Absent from an API older than caption looks. */
+    captionLook?: import("./caption-look").CaptionLook | null;
     placementSource: "requested" | "fitted";
   };
   state: "pending" | "rendering" | "completed" | "failed" | "cancelled";

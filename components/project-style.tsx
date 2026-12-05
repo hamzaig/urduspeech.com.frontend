@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus, RotateCcw, Move, ChevronDown } from "lucide-react";
+import { Minus, Plus, RotateCcw, Move, ChevronDown, Type } from "lucide-react";
 import {
   defaultPlacement,
   PLACEMENT_LIMITS,
@@ -11,6 +11,14 @@ import {
   type CaptionTemplate,
 } from "@/components/caption-template";
 import { TemplateBrowser } from "@/components/template-browser";
+import { CaptionCustomize } from "@/components/caption-customize";
+import { FontPicker } from "@/components/font-picker";
+import {
+  resolveCaptionFonts,
+  type CaptionFontChoice,
+} from "@/lib/caption-fonts";
+import type { CaptionLook } from "@/lib/caption-look";
+import type { Defaults } from "@/lib/contracts";
 
 export function ProjectStyle({
   templates,
@@ -19,8 +27,13 @@ export function ProjectStyle({
   portrait,
   disabled,
   canPosition,
+  look,
+  fonts,
+  variant,
   onStyle,
   onPlace,
+  onLook,
+  onFonts,
 }: {
   templates: CaptionTemplate[];
   selected?: CaptionTemplate;
@@ -28,9 +41,16 @@ export function ProjectStyle({
   portrait: boolean;
   disabled: boolean;
   canPosition: boolean;
+  look: CaptionLook | null;
+  fonts: CaptionFontChoice;
+  /** The caption track being styled; decides which scripts are on screen. */
+  variant: Defaults["outputVariant"];
   onStyle: (id: string) => void;
   onPlace: (placement: CaptionPlacement | null) => void;
+  onLook: (look: CaptionLook | null) => void;
+  onFonts: (fonts: CaptionFontChoice) => void;
 }) {
+  const chosen = resolveCaptionFonts(fonts);
   const current = placement ?? defaultPlacement(selected, portrait);
   const { minScale, maxScale } = PLACEMENT_LIMITS;
   function resize(step: number) {
@@ -118,6 +138,35 @@ export function ProjectStyle({
           </fieldset>
         </details>
       )}
+      {selected && (
+        <CaptionCustomize
+          template={selected}
+          look={look}
+          disabled={disabled}
+          latin={variant !== "urdu"}
+          onChange={onLook}
+        />
+      )}
+      <details className="placement-disclosure font-disclosure">
+        <summary>
+          <Type size={16} aria-hidden="true" />
+          <strong>Font</strong>
+          <span>
+            {variant === "urdu"
+              ? chosen.urdu.label
+              : variant === "bilingual"
+                ? chosen.urdu.label + " · " + chosen.latin.label
+                : chosen.latin.label}
+          </span>
+          <ChevronDown size={15} />
+        </summary>
+        <FontPicker
+          variant={variant}
+          value={fonts}
+          onChange={onFonts}
+          disabled={disabled}
+        />
+      </details>
       <fieldset className="desk-templates" disabled={disabled}>
         <legend>Caption template</legend>
         {selected && (

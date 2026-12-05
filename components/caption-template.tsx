@@ -4,6 +4,8 @@ import { Fragment, type CSSProperties } from "react";
 export type CaptionTemplateStyle = {
   sizeScale: number;
   bold: boolean;
+  /** Latin lines only; set by a customer look, never by a template. */
+  italic?: boolean;
   latinUppercase: boolean;
   outlineColor: string;
   outlineScale: number;
