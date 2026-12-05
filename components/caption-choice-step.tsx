@@ -31,6 +31,7 @@ import {
   type CaptionPlacement,
 } from "@/components/caption-stage";
 import { TemplateBrowser } from "@/components/template-browser";
+import { applyLook } from "@/lib/caption-look";
 import { FontPicker } from "@/components/font-picker";
 import { WizardRail, type RailStep } from "@/components/wizard-steps";
 import { outputLabel } from "@/components/output-options";
@@ -579,7 +580,8 @@ export function CaptionChoiceStep({
             <CaptionStage
               src={preview.url}
               audio={preview.audio}
-              template={template}
+              // A saved default look carries over to this project; show it.
+              template={template && applyLook(template, options.captionLook)}
               lines={sampleLines(options)}
               bilingual={options.outputVariant === "bilingual"}
               time={cycle}
