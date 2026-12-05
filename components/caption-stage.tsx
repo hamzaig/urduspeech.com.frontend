@@ -56,7 +56,14 @@ export function defaultPlacement(
 ): CaptionPlacement {
   const position = template?.style?.position ?? "bottom";
   return {
-    y: position === "top" ? 0.16 : position === "middle" ? 0.5 : portrait ? 0.78 : 0.84,
+    y:
+      position === "top"
+        ? 0.16
+        : position === "middle"
+          ? 0.5
+          : portrait
+            ? 0.78
+            : 0.84,
     scale: 1,
   };
 }
@@ -88,7 +95,10 @@ export function CaptionStage({
   fonts,
   controls = true,
   coach = false,
+  bilingual = false,
 }: {
+  /** Urdu + English track: karaoke highlights both lines together. */
+  bilingual?: boolean;
   src: string;
   audio?: boolean;
   template: CaptionTemplate | undefined;
@@ -314,6 +324,7 @@ export function CaptionStage({
           startMs={timing?.startMs ?? 0}
           endMs={timing?.endMs ?? 2000}
           timeMs={shownMs}
+          bilingual={bilingual}
           tabIndex={editable ? 0 : undefined}
           role={editable ? "group" : undefined}
           aria-label={

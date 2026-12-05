@@ -1626,6 +1626,7 @@ function CaptionProject({ id }: { id: string }) {
                   controls={playableMedia.audio}
                   template={previewPreset}
                   lines={stageCue ? stageCue.text.split("\n") : []}
+                  bilingual={track?.content.variant === "bilingual"}
                   cues={cues}
                   cue={stageCue}
                   playheadMs={time}

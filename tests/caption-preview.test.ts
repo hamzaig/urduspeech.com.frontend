@@ -10,6 +10,7 @@ import {
   fitPreviewScale,
   previewOutputFrame,
   karaokeWordEnds,
+  pairedKaraoke,
   spokenWord,
   previewCueAt,
 } from "../lib/caption-preview";
@@ -261,4 +262,22 @@ test("CaptionStage uses the actual frame and playhead even when the page still s
   assert.match(at(3120), /class="caption-stage-handle"/);
   assert.match(at(3120), /tabindex="0"/i);
   assert.doesNotMatch(at(1960), /data-preview-line/);
+});
+
+test("a bilingual cue pairs its two languages; other cues keep word order", () => {
+  const line = (text: string) =>
+    ({ text, words: text.split(" ") }) as Parameters<
+      typeof pairedKaraoke
+    >[0][number];
+  const pair = [line("ایک دو"), line("one two three four")];
+  assert.equal(pairedKaraoke(pair, true), true);
+  assert.equal(pairedKaraoke(pair, false), false);
+  assert.equal(
+    pairedKaraoke([line("one two"), line("three four")], true),
+    false,
+  );
+  assert.equal(pairedKaraoke([line("ایک دو")], true), false);
+  // Each line spends the whole cue on its own words.
+  assert.deepEqual(karaokeWordEnds([pair[0]!], 0, 2000).at(-1), 2000);
+  assert.deepEqual(karaokeWordEnds([pair[1]!], 0, 2000).at(-1), 2000);
 });
