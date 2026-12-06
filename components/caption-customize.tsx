@@ -102,6 +102,7 @@ function Choice<T extends string>({
 function Slider({
   label,
   value,
+  min = 0,
   max,
   step,
   format,
@@ -109,6 +110,7 @@ function Slider({
 }: {
   label: string;
   value: number;
+  min?: number;
   max: number;
   step: number;
   format: (value: number) => string;
@@ -121,7 +123,7 @@ function Slider({
       <input
         id={id}
         type="range"
-        min={0}
+        min={min}
         max={max}
         step={step}
         value={value}
@@ -216,6 +218,16 @@ export function CaptionCustomize({
             ? "Italic and capitals apply to English and Roman Urdu lines. Urdu script stays upright."
             : "Italic and capitals need an English or Roman Urdu caption."}
         </small>
+
+        <Slider
+          label="Line spacing"
+          value={style.lineSpacing ?? 1}
+          min={0.6}
+          max={2}
+          step={0.1}
+          format={(v) => (v === 1 ? "Normal" : v.toFixed(1) + "×")}
+          onChange={(v) => set("lineSpacing", Math.round(v * 10) / 10)}
+        />
 
         <h3 className="look-heading">Outline &amp; shadow</h3>
         <div className="appearance-row">

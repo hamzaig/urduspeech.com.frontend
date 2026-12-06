@@ -90,3 +90,28 @@ test("a changed look needs a new MP4; an unchanged one does not", () => {
     false,
   );
 });
+
+test("line spacing is a look option: 1 is the template's own, other values tighten or open the gap", async () => {
+  const { layoutCaptionPreview } = await import("../lib/caption-preview");
+  const plain: CaptionTemplate = {
+    id: "clean:1",
+    name: "clean",
+    color: "#FFFFFF",
+    box: false,
+  };
+  assert.equal(changeLook(plain, null, "lineSpacing", 1), null);
+  const look = changeLook(plain, null, "lineSpacing", 1.6);
+  assert.deepEqual(cleanLook(look), { lineSpacing: 1.6 });
+  const gap = (template: CaptionTemplate) => {
+    const { lines } = layoutCaptionPreview({
+      frame: { width: 720, height: 1280 },
+      template,
+      text: "aur premium\nlag raha hai,",
+    });
+    return lines[1]!.anchorY - lines[0]!.anchorY;
+  };
+  // Seen in production: two Roman Urdu lines with a whole line of air between them.
+  assert.equal(gap(plain), 45);
+  assert.equal(gap(applyLook(plain, look)), 72);
+  assert.equal(gap(applyLook(plain, { lineSpacing: 0.6 })), 27);
+});

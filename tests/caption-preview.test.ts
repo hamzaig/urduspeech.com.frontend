@@ -67,12 +67,13 @@ test("portrait Line box uses the MP4's breaks, outline, font em and bottom ancho
   assert.deepEqual(
     l.lines.map(({ text, anchorY }) => [text, anchorY]),
     [
-      ["A short video", 1005],
+      ["A short video", 1035],
       ["with clear words", 1080],
     ],
   );
   assert.equal(l.safeX, 51);
-  assert.equal(l.lineHeight, 75);
+  // Latin-only lines use the normal 1.5 em step (Nastaliq keeps 2.5 em).
+  assert.equal(l.lineHeight, 45);
   assert.ok(Math.abs(l.outline - 5.76) < 0.001);
   // ASS sizes are 42/105. Poppins and Nastaliq have different Win metrics.
   assert.ok(Math.abs(l.latin.size - 23.83655) < 0.001);
@@ -84,7 +85,7 @@ test("Word pop uppercases ASCII before wrapping and clamps a high landscape plac
   assert.deepEqual(
     portraitPop.lines.map(({ text, anchorY }) => [text, anchorY]),
     [
-      ["A SHORT VIDEO", 995],
+      ["A SHORT VIDEO", 1029],
       ["WITH CLEAR WORDS", 1080],
     ],
   );
@@ -127,7 +128,7 @@ test("bounded authored lines survive the estimator and stacked legacy cues keep 
   });
   assert.deepEqual(
     stacked.lines.map((l) => l.anchorY),
-    [860, 935, 1010, 1085],
+    [950, 995, 1040, 1085],
   );
 });
 
@@ -215,13 +216,13 @@ test("line boxes and legacy bands use their respective native block padding", ()
       style: { ...lineBox.style, boxStyle: "band", position: "top" },
     },
   });
-  assert.deepEqual(extended.band, { top: 146, bottom: 237 });
+  assert.deepEqual(extended.band, { top: 146, bottom: 207 });
   const boxed = layoutCaptionPreview({
     ...input,
     text: "A short line",
     template: { id: "boxed:1", name: "boxed", box: true, color: "#FFFFFF" },
   });
-  assert.deepEqual(boxed.band, { top: 998, bottom: 1088 });
+  assert.deepEqual(boxed.band, { top: 1028, bottom: 1088 });
 });
 
 test("one long cue limits the scale of the entire export, including a short active cue", () => {
@@ -235,7 +236,7 @@ test("one long cue limits the scale of the entire export, including a short acti
     frame: { width: 3840, height: 2160 },
     placement: { y: 0.5, scale: 1.5 },
   });
-  assert.deepEqual([hd.fontSize, hd.lineHeight], [91, 228]);
+  assert.deepEqual([hd.fontSize, hd.lineHeight], [91, 137]);
 });
 
 test("CaptionStage uses the actual frame and playhead even when the page still supplies the previous cue", () => {

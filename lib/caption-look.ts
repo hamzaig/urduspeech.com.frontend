@@ -19,6 +19,8 @@ export type CaptionLook = {
   boxAlpha?: number;
   animation?: "none" | "fade" | "pop" | "karaoke";
   highlightColor?: string;
+  /** Gap between caption lines as a multiple of the normal step (0.6–2). */
+  lineSpacing?: number;
 };
 
 /** What the server uses for a template without its own extended style. */
@@ -53,6 +55,7 @@ const keys = [
   "boxAlpha",
   "animation",
   "highlightColor",
+  "lineSpacing",
 ] as const;
 
 /** Only the set fields, in a stable order; null when nothing is changed. */
@@ -115,7 +118,9 @@ export function changeLook<K extends keyof CaptionLook>(
       ? template.color
       : key === "italic"
         ? false
-        : (base[key as keyof CaptionTemplateStyle] ?? undefined);
+        : key === "lineSpacing"
+          ? 1
+          : (base[key as keyof CaptionTemplateStyle] ?? undefined);
   const next: CaptionLook = { ...look };
   if (
     value === undefined ||
