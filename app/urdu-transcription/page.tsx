@@ -56,6 +56,23 @@ const transcriptionQuestions = [
     ),
   },
   {
+    question: "Which audio and video files can I convert to Urdu text online?",
+    answer: (
+      <p>
+        Upload MP3, M4A/AAC, WAV, FLAC, OGG or Opus audio, including WhatsApp
+        voice notes saved as <strong>.opus</strong> or <strong>.ogg</strong>
+        without converting them first. Video files in MP4, MOV, M4V, WebM, or
+        MKV work too, as long as they have an audible speech track.
+        DRM-protected files, videos without audio, and AVI are not supported.
+        See{" "}
+        <Link href="/supported-formats">
+          supported formats and upload limits
+        </Link>{" "}
+        for codecs and per-plan file sizes.
+      </p>
+    ),
+  },
+  {
     question: "What does AI text correction do, and can I turn it off?",
     answer: (
       <p>
@@ -109,7 +126,7 @@ export default function UrduTranscription() {
       path,
       primaryImage: "/og/transcription.png",
       mainEntityId: `${SITE_URL}${path}#app`,
-      dateModified: "2026-11-22",
+      dateModified: "2026-12-06",
     }),
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
@@ -137,13 +154,13 @@ export default function UrduTranscription() {
           items={[{ name: "Home", href: "/" }, { name: "Urdu transcription" }]}
         />
         <div className="product-hero">
-          <MarketingIntro title="Convert Urdu speech into editable text">
+          <MarketingIntro title="Urdu speech to text: convert Urdu audio and video into editable text">
             <p>
-              Upload spoken Urdu audio or video recordings to generate an
-              editable transcript in Studio. Keep right-to-left Urdu script in
-              Nastaliq, switch to{" "}
-              <Link href="/urdu-audio-to-roman-urdu">Roman Urdu</Link>, or
-              translate into{" "}
+              An online Urdu audio to text converter for the recordings you
+              upload: send spoken Urdu audio or video to Studio and get an
+              editable transcript. Keep right-to-left Urdu script in Nastaliq,
+              switch to <Link href="/urdu-audio-to-roman-urdu">Roman Urdu</Link>
+              , or translate into{" "}
               <Link href="/urdu-audio-to-english-text">English</Link>, then
               review the draft and export UTF-8 <strong>TXT</strong> or timed
               subtitles.

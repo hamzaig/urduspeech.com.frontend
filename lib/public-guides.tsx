@@ -423,10 +423,10 @@ export const publicGuides: readonly PublicGuide[] = [
     summary:
       "See how a single spoken Urdu recording reads across Urdu Nastaliq script, Roman Urdu transliteration, English translation, and stacked bilingual captions—and when to use each.",
     publishedIso: "2026-11-18T00:00:00+05:00",
-    updated: "2026-11-22",
-    updatedIso: "2026-11-22T00:00:00+05:00",
-    displayUpdated: "22 November 2026",
-    wordCount: 1180,
+    updated: "2026-12-06",
+    updatedIso: "2026-12-06T00:00:00+05:00",
+    displayUpdated: "6 December 2026",
+    wordCount: 1360,
     primaryProductHref: "/urdu-transcription",
     primaryProductLabel: "Explore Urdu transcription",
     ctaTitle: "Try all four outputs from one Urdu recording",
@@ -514,6 +514,46 @@ export const publicGuides: readonly PublicGuide[] = [
               cursor jumps when your team imports an SRT file into legacy
               desktop video editors or shares edit logs over Slack and Google
               Docs.
+            </p>
+          </>
+        ),
+      },
+      {
+        title: "Roman Urdu vs Roman English: what is the difference?",
+        body: (
+          <>
+            <p>
+              People often say <em>Roman English</em> when they mean Roman Urdu,
+              because both use English (Latin) letters. The difference is the
+              language, not the alphabet:
+            </p>
+            <ul>
+              <li>
+                <strong>Roman Urdu</strong> is Urdu written in Latin letters.
+                The words, grammar, and word order stay Urdu:{" "}
+                <em lang="ur-Latn">Aap kal meeting mein aa rahe hain?</em>
+              </li>
+              <li>
+                <strong>English</strong> (sometimes called Roman English) is
+                simply the English language, which is already written in Latin
+                letters:{" "}
+                <em lang="en">Are you coming to the meeting tomorrow?</em>
+              </li>
+              <li>
+                <strong>Mixed speech</strong> is everyday Urdu that borrows
+                English words, like <em lang="ur-Latn">meeting</em> or{" "}
+                <em lang="ur-Latn">cancel</em>. In Roman Urdu output those words
+                stay as spoken, because the sentence is still Urdu.
+              </li>
+            </ul>
+            <p>
+              So when a viewer reads Urdu but prefers Latin letters, choose{" "}
+              <Link href="/urdu-audio-to-roman-urdu">Roman Urdu</Link>. When the
+              viewer does not understand Urdu, choose{" "}
+              <Link href="/urdu-audio-to-english-text">
+                English translation
+              </Link>
+              , which changes the words, not just the letters.
             </p>
           </>
         ),
