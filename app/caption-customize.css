@@ -1,0 +1,141 @@
+/* The Customize panel, wherever it is shown (project Style tab and the upload
+ * wizard's Customize step). Scoped to .look-disclosure so the project page's
+ * own appearance rules are unaffected. */
+.look-disclosure {
+  border: 1px solid var(--color-rule);
+  border-radius: 0.5rem;
+  margin-block: 1rem;
+}
+.look-disclosure summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.45rem 0.7rem;
+  gap: 0.45rem;
+  cursor: pointer;
+  font-size: 0.88rem;
+  list-style: none;
+}
+.look-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+.look-disclosure summary span {
+  margin-inline-start: auto;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.look-disclosure[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.look-disclosure .appearance-controls {
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--color-rule);
+  padding: 0.3rem 0.7rem 0.7rem;
+}
+.look-disclosure .appearance-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.55rem;
+  flex-wrap: wrap;
+}
+.look-disclosure .appearance-row > span,
+.look-disclosure .look-slider > label {
+  width: 4.6rem;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+.look-disclosure .appearance-controls > small {
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.look-disclosure .position-buttons {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--color-rule);
+  border-radius: 0.45rem;
+}
+.look-disclosure .position-buttons button {
+  padding: 0 0.55rem;
+  min-width: 44px;
+  min-height: 40px;
+  font-size: 0.83rem;
+  background: transparent;
+  color: var(--color-muted);
+  border-color: transparent;
+}
+.look-disclosure .position-buttons button:hover:not(:disabled) {
+  color: var(--color-ink);
+  background: var(--color-paper-2);
+  border-color: var(--color-rule);
+}
+.look-disclosure .position-buttons button[aria-pressed="true"] {
+  color: var(--color-accent-hover);
+  background: var(--color-paper-3);
+}
+.look-disclosure .appearance-row .text-button {
+  font-size: 0.8rem;
+}
+.look-heading {
+  margin: 1rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.look-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.look-swatch {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--color-rule);
+  cursor: pointer;
+  /* A 44px touch target around the 28px dot. */
+  position: relative;
+}
+.look-swatch::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.look-swatch[aria-pressed="true"] {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.look-custom input[type="color"] {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: 0.4rem;
+  background: transparent;
+  cursor: pointer;
+}
+.look-slider input[type="range"] {
+  flex: 1 1 8rem;
+  min-width: 6rem;
+  min-height: 32px;
+  accent-color: var(--color-accent);
+}
+.look-slider output {
+  min-width: 2.6rem;
+  text-align: end;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}

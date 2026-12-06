@@ -80,6 +80,7 @@ const ANIMATION_DEMO_MAX_MS = 3000;
  * to whole ASS centiseconds. */
 const ENTRANCE_MS = 170;
 const EXIT_MS = 90;
+const SAMPLE_CUE = { startMs: 0, endMs: 2000 };
 
 export function CaptionStage({
   src,
@@ -199,7 +200,8 @@ export function CaptionStage({
     null,
   );
   const previousAnimation = useRef(animation);
-  const demoCue = paused && timing ? timing : null;
+  // Without a cue (the wizard's sample) the caption loops over two seconds.
+  const demoCue = paused ? (timing ?? SAMPLE_CUE) : null;
   const demoStart = demoCue?.startMs ?? null;
   const demoLength = demoCue
     ? Math.min(demoCue.endMs - demoCue.startMs, ANIMATION_DEMO_MAX_MS)
@@ -225,7 +227,9 @@ export function CaptionStage({
     return () => cancelAnimationFrame(frameId);
   }, [animation, demoStart, demoLength]);
   const demoMs =
-    demo && paused && demo.startMs === timing?.startMs ? demo.ms : null;
+    demo && paused && demo.startMs === (timing ?? SAMPLE_CUE).startMs
+      ? demo.ms
+      : null;
   // A paused frame shows the caption settled, not the first frame of its
   // entrance (a fade would be invisible, a pop shrunk) or its fade-out.
   const settled = (ms: number, cue: { startMs: number; endMs: number }) =>
@@ -238,7 +242,9 @@ export function CaptionStage({
       ? paused
         ? settled(Math.max(mediaMs, timing.startMs), timing)
         : mediaMs
-      : sampleMs);
+      : paused
+        ? settled(sampleMs, SAMPLE_CUE)
+        : sampleMs);
   const requestedScale = placement?.scale ?? 1;
   const singleCueText = cues?.length ? "" : text;
   const fittedScale = useMemo(

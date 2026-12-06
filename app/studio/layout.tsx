@@ -4,6 +4,7 @@ import "../editor.css";
 import "../caption-fonts.css";
 import "../caption-fonts-imported.css";
 import "../caption-preview.css";
+import "../caption-customize.css";
 import "./studio.css";
 
 export const metadata: Metadata = {
