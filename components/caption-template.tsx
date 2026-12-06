@@ -18,6 +18,8 @@ export type CaptionTemplateStyle = {
   animation: "none" | "fade" | "pop" | "karaoke";
   highlightColor: string | null;
   highlightScale: number;
+  /** Multiple of the normal line step; set by a customer look only. */
+  lineSpacing?: number;
 };
 
 export type CaptionTemplate = {

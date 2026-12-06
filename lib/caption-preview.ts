@@ -165,7 +165,11 @@ function dimensions(
   const safeTop = Math.ceil(height * 0.08);
   const safeBottom =
     height - Math.ceil(height * (height > width ? 0.15 : 0.09));
-  const lineHeight = Math.ceil(fontSize * 2.5);
+  // Mirrors resolveLayout: Nastaliq needs a tall step, Latin-only cues a
+  // normal one; the customer's spacing scales both.
+  const spacing = style?.lineSpacing ?? 1;
+  const lineHeight = Math.ceil(fontSize * 2.5 * spacing);
+  const latinLineHeight = Math.ceil(fontSize * 1.5 * spacing);
   const unit = fontSize * 0.06;
   const outline =
     style?.boxStyle === "line"
@@ -182,6 +186,7 @@ function dimensions(
     safeTop,
     safeBottom,
     lineHeight,
+    latinLineHeight,
     fontSize,
     outline,
     shadow,
@@ -194,6 +199,16 @@ function dimensions(
     maxHeight: safeBottom - safeTop,
     uppercase: style?.latinUppercase,
   };
+}
+
+/** Mirrors cueLineStep in the API: the tall step only when a row has Urdu. */
+function lineStep(
+  rows: readonly string[],
+  rules: { lineHeight: number; latinLineHeight: number },
+) {
+  return rows.some((row) => hasArabic.test(row))
+    ? rules.lineHeight
+    : rules.latinLineHeight;
 }
 
 /** sourceLayout fits the entire track in 0.05 steps before starting a render.
@@ -216,7 +231,7 @@ export function fitPreviewScale(
         return (
           fits &&
           (!template.style ||
-            rules.highest + rows.length * rules.lineHeight <=
+            rules.highest + rows.length * lineStep(rows, rules) <=
               rules.safeBottom + 1)
         );
       })
@@ -249,7 +264,7 @@ export function layoutCaptionPreview({
     safeX,
     safeTop,
     safeBottom,
-    lineHeight,
+    lineHeight: urduLineHeight,
     fontSize,
     outline,
     shadow,
@@ -259,6 +274,7 @@ export function layoutCaptionPreview({
     highest,
   } = rules;
   const { rows } = wrap(text, rules);
+  const lineHeight = lineStep(rows, rules);
   const blockHeight = rows.length * lineHeight;
   const lowest = safeBottom - blockHeight;
   const boxPad = template.box && !style ? Math.ceil(fontSize * 0.5) : 0;
@@ -276,7 +292,7 @@ export function layoutCaptionPreview({
     // Legacy ASS rounds and clamps the bottom edge.
     top =
       Math.max(
-        safeTop + Math.ceil(lineHeight * 0.6) + blockHeight + boxPad,
+        safeTop + Math.ceil(urduLineHeight * 0.6) + blockHeight + boxPad,
         Math.min(
           safeBottom,
           Math.round(placement.y * height + blockHeight / 2),
