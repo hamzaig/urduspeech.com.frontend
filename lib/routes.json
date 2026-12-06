@@ -88,6 +88,10 @@
     "method": "GET"
   },
   {
+    "path": "/v1/admin/daily-report",
+    "method": "GET"
+  },
+  {
     "path": "/v1/admin/users",
     "method": "GET"
   },

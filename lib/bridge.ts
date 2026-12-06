@@ -13,6 +13,9 @@ const OAUTH_PATHS = new Set([
   "/v1/auth/social/google",
   "/v1/auth/callback/google",
 ]);
+// The owner's read-only report token is the only bearer credential the bridge relays,
+// and only on this path; every other route still drops client Authorization headers.
+const BEARER_PATHS = new Set(["/v1/admin/daily-report"]);
 export const MAX_BODY = 512 * 1024;
 const allowed = routes.map((r) => ({
   method: r.method,
@@ -76,6 +79,8 @@ export async function bridge(
     .filter((s) => forwardedCookies.some((name) => s.startsWith(name + "=")))
     .join("; ");
   if (cookie) headers.set("cookie", cookie);
+  const bearer = request.headers.get("authorization");
+  if (BEARER_PATHS.has(path) && bearer) headers.set("authorization", bearer);
   if (unsafe) headers.set("origin", origin.origin);
   for (const name of [
     "idempotency-key",

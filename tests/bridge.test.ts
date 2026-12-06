@@ -146,6 +146,21 @@ test("fixed backend target, only session cookie forwarded, no client proxy heade
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "private, no-store");
 });
+test("owner report relays its bearer token and nothing else does", async () => {
+  const seen: (string | null)[] = [];
+  for (const segments of [["v1", "admin", "daily-report"], ["v1", "admin", "overview"]]) {
+    await bridge(
+      request("/" + segments.join("/"), { headers: { authorization: "Bearer report-token" } }),
+      segments,
+      env,
+      async (_url, init) => {
+        seen.push(new Headers(init?.headers).get("authorization"));
+        return Response.json({});
+      },
+    );
+  }
+  assert.deepEqual(seen, ["Bearer report-token", null]);
+});
 test("response cookies remain separate, including expiry comma; foreign cookies are dropped", async () => {
   const h = new Headers();
   h.append(
