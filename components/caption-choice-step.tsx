@@ -8,6 +8,7 @@ import {
   Film,
   Languages,
   LoaderCircle,
+  Paintbrush,
   Palette,
   SlidersHorizontal,
   Sparkles,
@@ -32,6 +33,7 @@ import {
 } from "@/components/caption-stage";
 import { TemplateBrowser } from "@/components/template-browser";
 import { applyLook } from "@/lib/caption-look";
+import { CaptionCustomize } from "@/components/caption-customize";
 import { FontPicker } from "@/components/font-picker";
 import { WizardRail, type RailStep } from "@/components/wizard-steps";
 import { outputLabel } from "@/components/output-options";
@@ -116,9 +118,12 @@ export function useProjectPreview(projectId: string) {
   };
 }
 
-type Step = 1 | 2 | 3 | 4 | 5;
+type Step = 1 | 2 | 3 | 4 | 5 | 6;
+const LAST_STEP = 6;
 
 type Draft = {
+  /** 2 since the Customize step (4) was added; older drafts lack it. */
+  version?: 2;
   step: Step;
   options: Defaults;
   fonts: CaptionFontChoice;
@@ -131,8 +136,11 @@ function readDraft(projectId: string): Draft | null {
     const value = JSON.parse(
       window.localStorage.getItem(draftKey(projectId)) ?? "null",
     ) as Draft | null;
-    if (!value || ![1, 2, 3, 4, 5].includes(value.step) || !value.options)
+    if (!value || ![1, 2, 3, 4, 5, 6].includes(value.step) || !value.options)
       return null;
+    // A draft from before the Customize step: Options and Generate moved on.
+    if (value.version !== 2 && value.step >= 4)
+      return { ...value, version: 2, step: (value.step + 1) as Step };
     return value;
   } catch {
     return null;
@@ -166,18 +174,22 @@ const STEP_TITLES: Record<Step, { title: string; help: string }> = {
     help: "Pick a caption style. On the preview you can drag the caption to move it and drag its corner to resize it.",
   },
   4: {
+    title: "Customize the look",
+    help: "Change the colour, outline, line spacing, background and animation. Changing the animation plays it on the preview.",
+  },
+  5: {
     title: "Caption options",
     help: "Both are on by default. You can switch them off.",
   },
-  5: {
+  6: {
     title: "Ready to generate",
     help: "Check your choices, then generate your captions.",
   },
 };
 
 /**
- * Wizard steps 2-6 after upload: captions -> font -> style -> options ->
- * generate. A sample caption plays on the uploaded video (streamed from S3)
+ * Wizard steps 2-7 after upload: captions -> font -> style -> customize ->
+ * options -> generate. A sample caption plays on the uploaded video (streamed from S3)
  * in the current choices. Generate saves everything to the project and
  * starts processing; editing continues on the project page.
  */
@@ -216,7 +228,7 @@ export function CaptionChoiceStep({
     draft ? draft.placement : (initial.captionPlacement ?? null),
   );
   useEffect(() => {
-    writeDraft(projectId, { step, options, fonts, placement });
+    writeDraft(projectId, { version: 2, step, options, fonts, placement });
   }, [projectId, step, options, fonts, placement]);
   const [mediaPhase, setMediaPhase] = useState<MediaCheckPhase>("verifying"),
     [saveDefault, setSaveDefault] = useState(false),
@@ -307,6 +319,7 @@ export function CaptionChoiceStep({
     .filter(Boolean)
     .join(" + ");
   const styleLabel = template?.label ?? template?.name ?? "Default";
+  const lookChanges = Object.keys(options.captionLook ?? {}).length;
   const rail: RailStep[] = [
     { label: "Upload", detail: "Done", icon: UploadCloud },
     {
@@ -316,6 +329,13 @@ export function CaptionChoiceStep({
     },
     { label: "Font", detail: fontSummary, icon: Type },
     { label: "Style", detail: styleLabel, icon: Palette },
+    {
+      label: "Customize",
+      detail: lookChanges
+        ? lookChanges + (lookChanges === 1 ? " change" : " changes")
+        : "Template look",
+      icon: Paintbrush,
+    },
     {
       label: "Options",
       detail: `AI fix ${options.correctionEnabled ? "on" : "off"} · MP4 ${options.autoEmbed ? "on" : "off"}`,
@@ -437,7 +457,17 @@ export function CaptionChoiceStep({
               />
             </fieldset>
           )}
-          {step === 4 && (
+          {step === 4 && template && (
+            <CaptionCustomize
+              template={template}
+              look={options.captionLook ?? null}
+              disabled={busy}
+              latin={usesLatin}
+              open
+              onChange={(look) => set("captionLook", look)}
+            />
+          )}
+          {step === 5 && (
             <div className="toggle-list">
               <label className="toggle-row">
                 <span className="toggle-icon" aria-hidden="true">
@@ -477,10 +507,10 @@ export function CaptionChoiceStep({
               </label>
             </div>
           )}
-          {step === 5 && (
+          {step === LAST_STEP && (
             <>
               <dl className="wizard-summary">
-                {rail.slice(1, 5).map((item, index) => (
+                {rail.slice(1, LAST_STEP).map((item, index) => (
                   <div key={item.label}>
                     <dt>
                       <item.icon size={16} aria-hidden="true" />
@@ -511,7 +541,7 @@ export function CaptionChoiceStep({
               </p>
             </>
           )}
-          {step >= 4 && options.autoEmbed && (
+          {step >= 5 && options.autoEmbed && (
             <Mp4Preflight
               automatic
               details={renderPreflight}
@@ -539,7 +569,7 @@ export function CaptionChoiceStep({
           ) : (
             <span />
           )}
-          {step < 5 ? (
+          {step < LAST_STEP ? (
             <button onClick={() => setStep((s) => (s + 1) as Step)}>
               Next: {rail[step + 1]!.label}{" "}
               <ArrowRight size={16} aria-hidden="true" />

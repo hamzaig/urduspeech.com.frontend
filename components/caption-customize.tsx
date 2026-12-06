@@ -144,6 +144,7 @@ export function CaptionCustomize({
   look,
   disabled,
   latin,
+  open,
   onChange,
 }: {
   template: CaptionTemplate;
@@ -151,6 +152,8 @@ export function CaptionCustomize({
   disabled: boolean;
   /** The track has English or Roman Urdu lines (italic and capitals apply). */
   latin: boolean;
+  /** Start expanded (the upload wizard's Customize step). */
+  open?: boolean;
   onChange: (look: CaptionLook | null) => void;
 }) {
   const shown = applyLook(template, look);
@@ -162,7 +165,7 @@ export function CaptionCustomize({
   const changed = look ? Object.keys(look).length : 0;
   const opacity = Math.round((1 - style.boxAlpha / 255) * 100);
   return (
-    <details className="placement-disclosure look-disclosure">
+    <details className="placement-disclosure look-disclosure" open={open}>
       <summary>
         <Palette size={16} aria-hidden="true" />
         <strong>Customize</strong>

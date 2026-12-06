@@ -17,8 +17,14 @@ test("the resumed Options and Generate steps disclose the MP4 cap only when auto
     bfcacheId: "test",
   };
   const previous = Object.getOwnPropertyDescriptor(globalThis, "window");
-  function wizard(step: number, autoEmbed: boolean) {
+  function wizard(
+    step: number,
+    autoEmbed: boolean,
+    version?: 2,
+    presets: { id: string; name: string; color: string; box: boolean }[] = [],
+  ) {
     const draft = {
+      ...(version ? { version } : {}),
       step,
       options: { ...initialDefaults, autoEmbed },
       fonts: {},
@@ -35,7 +41,7 @@ test("the resumed Options and Generate steps disclose the MP4 cap only when auto
         createElement(CaptionChoiceStep, {
           projectId: "synthetic-project",
           initial: initialDefaults,
-          presets: [],
+          presets,
           plan: { maxRenderHeight: 720, maxRenderBytes: 104857600 },
         }),
       ),
@@ -48,6 +54,14 @@ test("the resumed Options and Generate steps disclose the MP4 cap only when auto
     );
     assert.match(wizard(5, true), /100 MiB[^]*Waiting for upload check/);
     assert.doesNotMatch(wizard(5, false), /100 MiB/);
+    // Current drafts: step 4 customizes the look, 5 is Options.
+    const clean = { id: "clean:1", name: "clean", color: "#FFFFFF", box: false };
+    const customize = wizard(4, true, 2, [clean]);
+    assert.match(customize, /Customize the look/);
+    assert.match(customize, /Line spacing[^]*Effect/);
+    assert.match(customize, /<details[^>]*open=""/);
+    assert.doesNotMatch(customize, /100 MiB/);
+    assert.match(wizard(5, true, 2), /Automatically embed captions[^]*100 MiB/);
   } finally {
     if (previous) Object.defineProperty(globalThis, "window", previous);
     else Reflect.deleteProperty(globalThis, "window");

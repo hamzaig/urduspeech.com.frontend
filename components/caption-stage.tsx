@@ -74,6 +74,14 @@ export function defaultPlacement(
  * resized from its corner handle, or moved with the keyboard. The rendered
  * MP4 uses the same placement; this preview is an approximation of it.
  */
+/** Longest replay of a cue when its animation is changed while paused. */
+const ANIMATION_DEMO_MAX_MS = 3000;
+/** Longest entrance (pop 160 ms, fade 120 ms) and fade-out (80 ms), rounded up
+ * to whole ASS centiseconds. */
+const ENTRANCE_MS = 170;
+const EXIT_MS = 90;
+const SAMPLE_CUE = { startMs: 0, endMs: 2000 };
+
 export function CaptionStage({
   src,
   audio = false,
@@ -185,11 +193,58 @@ export function CaptionStage({
     paused && time !== undefined
       ? Math.max(0, Math.min(1999, time * 2000))
       : mediaMs % 2000;
-  const shownMs = timing
-    ? parked
-      ? Math.max(mediaMs, timing.startMs)
-      : mediaMs
-    : sampleMs;
+  // Changing the entrance animation while paused plays the shown cue once
+  // from its start, so the effect is visible without pressing play.
+  const animation = template?.style?.animation ?? "none";
+  const [demo, setDemo] = useState<{ startMs: number; ms: number } | null>(
+    null,
+  );
+  const previousAnimation = useRef(animation);
+  // Without a cue (the wizard's sample) the caption loops over two seconds.
+  const demoCue = paused ? (timing ?? SAMPLE_CUE) : null;
+  const demoStart = demoCue?.startMs ?? null;
+  const demoLength = demoCue
+    ? Math.min(demoCue.endMs - demoCue.startMs, ANIMATION_DEMO_MAX_MS)
+    : 0;
+  useEffect(() => {
+    if (previousAnimation.current === animation) return;
+    previousAnimation.current = animation;
+    if (
+      demoStart === null ||
+      animation === "none" ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    )
+      return setDemo(null);
+    let frameId = 0;
+    const began = performance.now();
+    const tick = (now: number) => {
+      const elapsed = now - began;
+      if (elapsed >= demoLength) return setDemo(null);
+      setDemo({ startMs: demoStart, ms: demoStart + elapsed });
+      frameId = requestAnimationFrame(tick);
+    };
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [animation, demoStart, demoLength]);
+  const demoMs =
+    demo && paused && demo.startMs === (timing ?? SAMPLE_CUE).startMs
+      ? demo.ms
+      : null;
+  // A paused frame shows the caption settled, not the first frame of its
+  // entrance (a fade would be invisible, a pop shrunk) or its fade-out.
+  const settled = (ms: number, cue: { startMs: number; endMs: number }) =>
+    cue.endMs - cue.startMs > ENTRANCE_MS + EXIT_MS
+      ? Math.min(Math.max(ms, cue.startMs + ENTRANCE_MS), cue.endMs - EXIT_MS)
+      : ms;
+  const shownMs =
+    demoMs ??
+    (timing
+      ? paused
+        ? settled(Math.max(mediaMs, timing.startMs), timing)
+        : mediaMs
+      : paused
+        ? settled(sampleMs, SAMPLE_CUE)
+        : sampleMs);
   const requestedScale = placement?.scale ?? 1;
   const singleCueText = cues?.length ? "" : text;
   const fittedScale = useMemo(
