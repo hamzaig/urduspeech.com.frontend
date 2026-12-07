@@ -50,13 +50,14 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
   "urdu-captions-for-reels-tiktok": {
     slug: "urdu-captions-for-reels-tiktok",
     breadcrumb: "Reels & TikTok captions",
-    title: "Urdu Captions for Instagram Reels & TikTok",
-    h1: "Burned-in Urdu captions for Instagram Reels, TikTok & Shorts",
+    title: "Urdu Captions for TikTok & Instagram Reels",
+    h1: "Urdu captions for TikTok, Instagram Reels & Shorts",
     description:
-      "Create burned-in Nastaliq Urdu, Roman Urdu, and bilingual 9:16 video captions for Instagram Reels, TikTok, and YouTube Shorts with clean presets.",
+      "Add Urdu captions to TikTok, Instagram Reels, and YouTube Shorts: burned-in Nastaliq Urdu, Roman Urdu, or bilingual 9:16 captions with clean presets.",
     intro: (
       <p>
-        Most viewers scroll Instagram Reels, TikTok, and YouTube Shorts with
+        Add readable Urdu captions to your TikTok videos, Instagram Reels, and
+        YouTube Shorts. Most viewers scroll these feeds with
         sound muted. Upload your vertical 9:16 MP4 or MOV clip to UrduSpeech
         Studio, review every Urdu,{" "}
         <Link href="/urdu-audio-to-roman-urdu">Roman Urdu</Link>, or bilingual
@@ -193,6 +194,18 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
     ),
     faqHeading: "Reels & TikTok Urdu caption questions",
     faqs: [
+      {
+        question: "How do I add Urdu captions to a TikTok or Reels video?",
+        answer: (
+          <p>
+            Upload your finished 9:16 MP4 or MOV to UrduSpeech Studio, review
+            the generated Urdu, Roman Urdu, or bilingual captions, pick a
+            preset, and export a captioned MP4. Then post that MP4 to TikTok,
+            Instagram Reels, or YouTube Shorts as usual. Because the captions
+            are burned into the video, they look the same in every app.
+          </p>
+        ),
+      },
       {
         question: "Does UrduSpeech preserve 9:16 vertical aspect ratio?",
         answer: (
