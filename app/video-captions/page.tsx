@@ -29,9 +29,9 @@ import {
   publicMetadata,
 } from "@/lib/seo";
 
-const title = "Urdu Subtitle Generator & Video Captions";
+const title = "Urdu Auto Captions & Subtitles for Video";
 const description =
-  "Generate timed Urdu subtitles and burned-in Nastaliq video captions. Edit words and timestamps in your browser, then export SRT, VTT, or MP4.";
+  "Add Urdu auto captions to any video. AI generates timed Nastaliq, Roman Urdu, or English subtitles; edit words and timestamps, then export SRT, VTT, or MP4.";
 
 export const metadata: Metadata = publicMetadata({
   title,
@@ -42,6 +42,22 @@ export const metadata: Metadata = publicMetadata({
 });
 
 const videoCaptionQuestions = [
+  {
+    question: "How do Urdu auto captions work in UrduSpeech?",
+    answer: (
+      <p>
+        Upload a video and UrduSpeech automatically recognises the spoken Urdu
+        and splits it into timed caption cues, so you do not have to type or
+        sync anything by hand. Auto captions are a first draft: review names,
+        numbers, and English terms in the Studio editor, then export SRT, VTT,
+        or a captioned MP4. Prefer a separate subtitle file? See the{" "}
+        <Link href="/srt-vtt-urdu-subtitle-generator">
+          Urdu SRT and WebVTT subtitle generator
+        </Link>
+        .
+      </p>
+    ),
+  },
   {
     question:
       "What is the difference between an SRT/VTT subtitle file and a captioned MP4?",
@@ -120,14 +136,14 @@ export default function VideoCaptions() {
       path,
       primaryImage: "/og/captions.png",
       mainEntityId: `${SITE_URL}${path}#app`,
-      dateModified: "2026-11-22",
+      dateModified: "2026-12-08",
     }),
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
       { name: "Video captions", path },
     ]),
     buildSoftwareApplicationJsonLd({
-      name: "UrduSpeech — Urdu Subtitle Generator & Video Captions",
+      name: "UrduSpeech — Urdu Auto Captions & Subtitles for Video",
       description,
       path,
       includeOffers: true,
@@ -148,10 +164,11 @@ export default function VideoCaptions() {
         items={[{ name: "Home", href: "/" }, { name: "Video captions" }]}
       />
       <section className="product-hero" aria-label="Video captions">
-        <MarketingIntro title="Generate Urdu subtitles and add captions to your videos">
+        <MarketingIntro title="Urdu auto captions for your videos, ready to edit">
           <p>
-            Upload an MP4 or MOV video to generate timed subtitles in Urdu
-            Nastaliq, <Link href="/urdu-audio-to-roman-urdu">Roman Urdu</Link>,{" "}
+            Upload an MP4 or MOV video and get Urdu auto captions: timed
+            subtitles generated from the speech in Urdu Nastaliq,{" "}
+            <Link href="/urdu-audio-to-roman-urdu">Roman Urdu</Link>,{" "}
             <Link href="/urdu-audio-to-english-text">English translation</Link>,
             or stacked bilingual output. Review every line and timestamp in
             Studio, then download <strong>SRT</strong> or <strong>VTT</strong>{" "}

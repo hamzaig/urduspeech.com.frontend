@@ -57,11 +57,10 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
     intro: (
       <p>
         Add readable Urdu captions to your TikTok videos, Instagram Reels, and
-        YouTube Shorts. Most viewers scroll these feeds with
-        sound muted. Upload your vertical 9:16 MP4 or MOV clip to UrduSpeech
-        Studio, review every Urdu,{" "}
-        <Link href="/urdu-audio-to-roman-urdu">Roman Urdu</Link>, or bilingual
-        cue, and export a burned-in MP4 styled in{" "}
+        YouTube Shorts. Most viewers scroll these feeds with sound muted. Upload
+        your vertical 9:16 MP4 or MOV clip to UrduSpeech Studio, review every
+        Urdu, <Link href="/urdu-audio-to-roman-urdu">Roman Urdu</Link>, or
+        bilingual cue, and export a burned-in MP4 styled in{" "}
         <strong>Noto Nastaliq Urdu</strong>—so ligatures never split and mobile
         apps never override your typography.
       </p>
@@ -666,10 +665,10 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
   "srt-vtt-urdu-subtitle-generator": {
     slug: "srt-vtt-urdu-subtitle-generator",
     breadcrumb: "SRT & VTT generator",
-    title: "Urdu SRT & WebVTT Subtitle Generator",
-    h1: "Generate valid UTF-8 Urdu SRT and WebVTT subtitle files",
+    title: "Urdu Subtitle Generator: SRT & WebVTT Files",
+    h1: "Urdu subtitle generator for UTF-8 SRT and WebVTT files",
     description:
-      "Generate timed UTF-8 SRT and WebVTT Urdu subtitle files from uploaded audio or video. Verify non-overlapping cues for YouTube, Premiere, and HTML5.",
+      "Urdu subtitle generator for audio and video: get timed UTF-8 SRT and WebVTT files in Urdu, Roman Urdu, or English for YouTube, Premiere, and HTML5.",
     intro: (
       <p>
         Need clean, standards-compliant timed subtitle files instead of
@@ -810,8 +809,23 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         </p>
       </>
     ),
-    faqHeading: "SRT and WebVTT subtitle generator questions",
+    faqHeading: "Urdu subtitle generator questions",
     faqs: [
+      {
+        question: "Can the Urdu subtitle generator make Roman Urdu subtitles?",
+        answer: (
+          <p>
+            Yes. Choose <strong>Roman Urdu</strong> as the output script and the
+            same project exports left-to-right Roman Urdu SRT and VTT cues. You
+            can also pick Urdu script, English translation, or stacked bilingual
+            tracks. See{" "}
+            <Link href="/urdu-audio-to-roman-urdu">
+              Urdu audio to Roman Urdu
+            </Link>{" "}
+            for how Roman Urdu spelling is handled.
+          </p>
+        ),
+      },
       {
         question: "Why do my Urdu SRT files look garbled in Windows Notepad?",
         answer: (
@@ -870,10 +884,10 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
   "youtube-urdu-subtitles": {
     slug: "youtube-urdu-subtitles",
     breadcrumb: "YouTube Urdu subtitles",
-    title: "YouTube Urdu Subtitles & Closed Captions",
-    h1: "Accurate Urdu and English subtitles for YouTube creators",
+    title: "Urdu Captions for YouTube: Subtitles & CC",
+    h1: "Urdu captions and subtitles for YouTube videos",
     description:
-      "Prepare reviewed Urdu, Roman Urdu, and English SRT or VTT tracks for YouTube Studio closed captions—plus burned-in Nastaliq MP4s for Shorts.",
+      "Add Urdu captions to YouTube videos: reviewed Urdu, Roman Urdu, and English SRT or VTT tracks for YouTube Studio CC, plus burned-in Nastaliq MP4s for Shorts.",
     intro: (
       <p>
         Replace patchy auto-captions with clean, reviewed UTF-8{" "}
@@ -1011,8 +1025,23 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         </p>
       </>
     ),
-    faqHeading: "YouTube Urdu subtitle questions",
+    faqHeading: "YouTube Urdu caption questions",
     faqs: [
+      {
+        question: "How do I add Urdu captions to a YouTube video?",
+        answer: (
+          <p>
+            Upload your final video (or a synced audio bounce) to UrduSpeech,
+            review the Urdu captions, and download a UTF-8 <code>.srt</code>{" "}
+            file. In YouTube Studio, open{" "}
+            <strong>
+              Subtitles → Add language → Urdu → Upload file → With timing
+            </strong>{" "}
+            and publish. For Shorts, render a{" "}
+            <Link href="/video-captions">captioned MP4</Link> instead.
+          </p>
+        ),
+      },
       {
         question: "Can I paste a YouTube video link to generate subtitles?",
         answer: (
