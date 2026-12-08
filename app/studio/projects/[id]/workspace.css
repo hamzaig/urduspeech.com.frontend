@@ -382,8 +382,8 @@
   border-radius: 0.25rem;
   box-shadow: 0 0 0 1px var(--color-stage-rule);
 }
-.preview-matte .caption-stage.is-audio {
-  width: min(100%, 32rem);
+.preview-matte .audio-stage {
+  width: min(100%, 40rem);
 }
 .preview-matte .preview-empty {
   width: 100%;

@@ -34,6 +34,7 @@ import {
   type PreviewFrame,
 } from "@/lib/caption-preview";
 import { StageFullscreenControl } from "@/components/stage-fullscreen";
+import { AudioStage } from "@/components/audio-stage";
 
 /** Customer caption placement, mirrored by the API's `captionPlacement`. */
 export type CaptionPlacement = { y: number; scale: number };
@@ -334,25 +335,33 @@ export function CaptionStage({
     update(next);
   }
 
-  const Player = audio ? "audio" : "video";
+  if (audio)
+    return (
+      <AudioStage
+        src={src}
+        label={label}
+        cues={cues}
+        lines={lines}
+        playerRef={playerRef}
+        onTimeUpdate={onTimeUpdate}
+        onError={onError}
+        onLoadedMetadata={onLoadedMetadata}
+      />
+    );
   const frameStyle = {
     ...(ratio ? { ["--stage-ratio" as string]: String(ratio) } : {}),
   } as CSSProperties;
   const stage = (
-    <div
-      ref={frame}
-      className={"caption-stage" + (audio ? " is-audio" : "")}
-      style={frameStyle}
-    >
-      <Player
+    <div ref={frame} className="caption-stage" style={frameStyle}>
+      <video
         key={src}
-        ref={playerRef as Ref<HTMLVideoElement & HTMLAudioElement>}
+        ref={playerRef as Ref<HTMLVideoElement>}
         className="caption-stage-media"
         aria-label={label}
         src={src}
         controls={controls}
         preload="metadata"
-        playsInline={!audio || undefined}
+        playsInline
         onLoadedMetadata={(e) => {
           const media = e.currentTarget;
           if (
@@ -370,7 +379,7 @@ export function CaptionStage({
         onTimeUpdate={(e) => onTimeUpdate?.(e.currentTarget.currentTime * 1000)}
         onError={onError}
       />
-      {!audio && template && size && layout && (
+      {template && size && layout && (
         <PreviewCaptionLines
           className={"caption-stage-caption" + (editable ? " is-editable" : "")}
           template={template}
@@ -411,7 +420,7 @@ export function CaptionStage({
       )}
     </div>
   );
-  return audio ? stage : <div className="caption-stage-viewport">{stage}</div>;
+  return <div className="caption-stage-viewport">{stage}</div>;
 }
 
 /** Move/resize hint with Smaller, Bigger and Reset beside the stage. */
