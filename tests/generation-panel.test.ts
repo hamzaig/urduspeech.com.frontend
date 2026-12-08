@@ -107,6 +107,8 @@ test("speech detection failure explains what to listen for and offers a new uplo
   const html = panel("validation_failed", [], false, "NO_SPEECH");
   assert.match(html, /couldn’t detect speech in this recording/i);
   assert.match(html, /voice is clear/i);
+  assert.match(html, /not songs or music/i);
+  assert.match(html, /No minutes were used/);
   assert.match(html, /href="\/studio\/new"/);
   assert.match(html, /ref1/);
   assert.doesNotMatch(html, /NO_SPEECH|validation.failed|Try again/i);

@@ -21,7 +21,7 @@ export function processingFailure(
       return {
         title: "We couldn’t detect speech in this recording",
         detail:
-          "Play the original file and check that the voice is clear. If it’s too quiet or covered by music, upload a clearer recording.",
+          "UrduSpeech transcribes spoken words, not songs or music, so song and music videos can’t be captioned. If this recording has talking, check that the voice is clear and not too quiet or covered by music, then upload it again. No minutes were used.",
         recovery: "upload",
       };
     case "MEDIA_IS_IMAGE":
