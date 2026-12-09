@@ -28,9 +28,9 @@ import {
   publicMetadata,
 } from "@/lib/seo";
 
-const title = "Urdu Audio to English Text & Subtitles";
+const title = "Urdu Video to English Subtitles & Text";
 const description =
-  "Turn uploaded Urdu audio and video into editable English transcripts, English subtitles, or stacked bilingual captions. Export TXT, SRT, VTT, or MP4.";
+  "Turn Urdu video and audio into English subtitles and editable English text, or stacked Urdu + English captions. Export SRT, VTT, TXT, or MP4.";
 
 export const metadata: Metadata = publicMetadata({
   title,
@@ -52,6 +52,19 @@ const englishOutputQuestions = [
         translates the spoken Urdu meaning into English text, while{" "}
         <strong>Urdu + English</strong> pairs each Urdu script line with its
         English translation in a stacked bilingual layout.
+      </p>
+    ),
+  },
+  {
+    question: "How do I add English subtitles to an Urdu YouTube video?",
+    answer: (
+      <p>
+        Upload the Urdu video, choose <strong>English</strong> output, review
+        the translated cues in Studio, and download the <strong>SRT</strong>{" "}
+        file. In YouTube Studio, open <strong>Subtitles</strong>, add English as
+        a language, and upload the file with timing. The{" "}
+        <Link href="/youtube-urdu-subtitles">YouTube captions page</Link> covers
+        Urdu tracks and Shorts.
       </p>
     ),
   },
@@ -107,14 +120,14 @@ export default function UrduAudioToEnglishText() {
       path,
       primaryImage: "/og/english.png",
       mainEntityId: `${SITE_URL}${path}#app`,
-      dateModified: "2026-11-22",
+      dateModified: "2026-12-09",
     }),
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
       { name: "Urdu audio to English text", path },
     ]),
     buildSoftwareApplicationJsonLd({
-      name: "UrduSpeech — Urdu Audio to English Text & Subtitles",
+      name: "UrduSpeech — Urdu Video to English Subtitles & Text",
       description,
       path,
       includeOffers: true,
@@ -140,9 +153,10 @@ export default function UrduAudioToEnglishText() {
         className="product-hero"
         aria-label="Urdu audio to English text and subtitles"
       >
-        <MarketingIntro title="Turn Urdu recordings into English text and subtitles">
+        <MarketingIntro title="Urdu video to English subtitles and text">
           <p>
-            Upload spoken Urdu audio or video in Studio and choose{" "}
+            Add English subtitles to an Urdu video, or turn Urdu audio into
+            English text. Upload the recording in Studio and choose{" "}
             <strong>English</strong> or stacked <strong>Urdu + English</strong>{" "}
             output. UrduSpeech transcribes the Urdu speech, generates an
             editable English translation aligned to the recording’s phrases, and

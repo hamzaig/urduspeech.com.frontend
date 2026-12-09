@@ -44,11 +44,14 @@ export interface VerticalPageSpec {
   relatedLinks: readonly { href: `/${string}`; label: string }[];
   ctaTitle: string;
   ctaCopy: string;
+  /** YYYY-MM-DD of the last real content change (sitemap lastmod, JSON-LD dateModified). */
+  updated?: string;
 }
 
 export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
   "urdu-captions-for-reels-tiktok": {
     slug: "urdu-captions-for-reels-tiktok",
+    updated: "2026-12-07",
     breadcrumb: "Reels & TikTok captions",
     title: "Urdu Captions for TikTok & Instagram Reels",
     h1: "Urdu captions for TikTok, Instagram Reels & Shorts",
@@ -460,24 +463,27 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
   "urdu-voice-notes-to-text": {
     slug: "urdu-voice-notes-to-text",
     breadcrumb: "Voice notes to text",
-    title: "Urdu Voice Notes & Memos to Text",
-    h1: "Convert saved Urdu voice notes and phone memos into text",
+    title: "WhatsApp Urdu Voice Note to Text Converter",
+    h1: "Convert WhatsApp Urdu voice notes and phone memos into text",
     description:
-      "Turn saved iPhone M4A, Android MP3/WAV, and converted WhatsApp voice messages into editable Urdu, Roman Urdu, or English UTF-8 text transcripts.",
+      "Upload a WhatsApp Urdu voice note (.opus/.ogg) as it is, or an iPhone M4A or Android MP3/WAV memo, and get editable Urdu, Roman Urdu, or English text.",
     intro: (
       <p>
-        Stop replaying five-minute Urdu voice messages to copy down addresses,
-        meeting notes, or interview quotes. Upload saved <strong>M4A</strong>,{" "}
-        <strong>MP3</strong>, <strong>WAV</strong>, or <strong>FLAC</strong>{" "}
-        voice recordings to UrduSpeech Studio and download clean, editable UTF-8
-        text in Nastaliq Urdu,{" "}
+        Turn a WhatsApp Urdu voice note into text without replaying it five
+        times to copy down an address, a price, or a meeting time. Save the
+        voice note and upload the WhatsApp <strong>.opus</strong> or{" "}
+        <strong>.ogg</strong> file as it is, with no conversion, or any saved{" "}
+        <strong>M4A</strong>, <strong>MP3</strong>, <strong>WAV</strong>, or{" "}
+        <strong>FLAC</strong> memo. UrduSpeech Studio gives you clean, editable
+        UTF-8 text in Nastaliq Urdu,{" "}
         <Link href="/urdu-audio-to-roman-urdu">Roman Urdu</Link>, or{" "}
         <Link href="/urdu-audio-to-english-text">English</Link>.
       </p>
     ),
     ogImage: "transcription",
-    appName: "UrduSpeech — Urdu Voice Notes to Text",
+    appName: "UrduSpeech — WhatsApp Urdu Voice Note to Text",
     featureList: [
+      "Direct upload for WhatsApp voice notes (.opus, .ogg) with no conversion",
       "Direct upload for iPhone Voice Memos (.m4a) and Android voice recordings (.mp3, .wav, .flac)",
       "Editable Urdu Nastaliq, Roman Urdu, English, and bilingual UTF-8 TXT output",
       "Protected numbers, prices, URLs, and dates during optional AI correction",
@@ -566,9 +572,9 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         "Upload directly from Files or Downloads in Studio",
       ],
       [
-        "WhatsApp .opus / .ogg files",
-        "Convert locally first",
-        "Convert offline via VLC or FFmpeg to .m4a or .mp3, then upload",
+        "WhatsApp voice notes (.opus / .ogg)",
+        "Directly supported",
+        "Save the voice note to your phone or computer, then upload the file as it is",
       ],
       [
         "Live microphone dictation or WhatsApp bot",
@@ -619,6 +625,20 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
         ),
       },
       {
+        question: "How do I convert a WhatsApp Urdu voice note to text?",
+        answer: (
+          <p>
+            Long-press the voice note in WhatsApp and save it to your device
+            (Android: <em>Share</em> to Files or Drive; iPhone:{" "}
+            <em>Forward → Share → Save to Files</em>), then upload that{" "}
+            <code>.opus</code> or <code>.ogg</code> file in Studio and choose
+            Urdu, Roman Urdu, or English output. The{" "}
+            <Link href="/guides/voice-notes-to-text">voice notes guide</Link>{" "}
+            walks through each phone step by step.
+          </p>
+        ),
+      },
+      {
         question: "How many minutes does a 2-minute voice note use?",
         answer: (
           <p>
@@ -660,10 +680,12 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
     ctaTitle: "Turn your next Urdu voice memo into clean text",
     ctaCopy:
       "Start with 10 free minutes (no card required) and export editable Nastaliq, Roman Urdu, or English UTF-8 TXT.",
+    updated: "2026-12-09",
   },
 
   "srt-vtt-urdu-subtitle-generator": {
     slug: "srt-vtt-urdu-subtitle-generator",
+    updated: "2026-12-08",
     breadcrumb: "SRT & VTT generator",
     title: "Urdu Subtitle Generator: SRT & WebVTT Files",
     h1: "Urdu subtitle generator for UTF-8 SRT and WebVTT files",
@@ -883,6 +905,7 @@ export const verticalPages: Record<VerticalSlug, VerticalPageSpec> = {
 
   "youtube-urdu-subtitles": {
     slug: "youtube-urdu-subtitles",
+    updated: "2026-12-08",
     breadcrumb: "YouTube Urdu subtitles",
     title: "Urdu Captions for YouTube: Subtitles & CC",
     h1: "Urdu captions and subtitles for YouTube videos",

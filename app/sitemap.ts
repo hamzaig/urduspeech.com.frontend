@@ -3,7 +3,7 @@ import { publicAlternatives } from "@/lib/public-alternatives";
 import { publicComparisons } from "@/lib/public-comparisons";
 import { publicDocuments } from "@/lib/public-documents";
 import { publicGuides } from "@/lib/public-guides";
-import { verticalSlugs } from "@/lib/public-verticals";
+import { verticalPages, verticalSlugs } from "@/lib/public-verticals";
 import { canonicalFor, SITE_URL } from "@/lib/seo";
 
 const MARKETING_UPDATED = "2026-11-22";
@@ -31,17 +31,33 @@ export const publicMarketingPaths = [
   "/urdu-caption-glossary",
 ] as const;
 
+/**
+ * Pages changed after MARKETING_UPDATED. Keep each date equal to the page's
+ * JSON-LD dateModified so Google sees a truthful lastmod and recrawls edits.
+ */
+const marketingUpdated: Partial<
+  Record<(typeof publicMarketingPaths)[number], string>
+> = {
+  "/": "2026-11-23",
+  "/ur": "2026-11-24",
+  "/urdu-transcription": "2026-12-06",
+  "/video-captions": "2026-12-08",
+  "/urdu-audio-to-english-text": "2026-12-09",
+  "/faq": "2026-11-30",
+  "/methodology": "2026-11-30",
+};
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const marketingEntries: MetadataRoute.Sitemap = publicMarketingPaths.map(
     (path) => ({
       url: canonicalFor(path),
-      lastModified: MARKETING_UPDATED,
+      lastModified: marketingUpdated[path] ?? MARKETING_UPDATED,
     }),
   );
 
   const verticalEntries: MetadataRoute.Sitemap = verticalSlugs.map((slug) => ({
     url: `${SITE_URL}/${slug}`,
-    lastModified: MARKETING_UPDATED,
+    lastModified: verticalPages[slug].updated ?? MARKETING_UPDATED,
   }));
 
   const guideEntries: MetadataRoute.Sitemap = publicGuides.map((guide) => ({

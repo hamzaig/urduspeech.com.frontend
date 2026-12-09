@@ -29,7 +29,7 @@ export function VerticalLandingView({ spec }: { spec: VerticalPageSpec }) {
       path,
       primaryImage: `/og/${spec.ogImage}.png`,
       mainEntityId: `${SITE_URL}${path}#app`,
-      dateModified: "2026-11-22",
+      dateModified: spec.updated ?? "2026-11-22",
     }),
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
