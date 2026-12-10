@@ -293,6 +293,7 @@ function NewProjectWizard() {
                 <ErrorNotice
                   message={error}
                   uploadReference={created?.upload.id}
+                  report={{ category: "upload_failed", stage: "upload" }}
                 />
                 {checkProjects && <Link href="/studio">My projects</Link>}
                 {oversizeUpgradeHint && (

@@ -14,6 +14,8 @@ import {
   LogOut,
   Menu,
   MessageSquareText,
+  MessageSquareWarning,
+  Activity,
   Server,
   ShieldCheck,
   SlidersHorizontal,
@@ -46,6 +48,8 @@ export function useOperatorSession() {
 const icons = {
   users: Users,
   messages: Inbox,
+  reports: MessageSquareWarning,
+  pulse: Activity,
   feedback: MessageSquareText,
   payments: CreditCard,
   compute: Server,

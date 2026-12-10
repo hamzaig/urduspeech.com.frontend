@@ -24,7 +24,12 @@ export type AnalyticsEventName =
   | "billing_checkout_started"
   | "manual_payment_requested"
   | "manual_payment_submitted"
-  | "captions_generation_started";
+  | "captions_generation_started"
+  | "feedback_submitted"
+  | "problem_reported"
+  | "caption_quality_rated"
+  | "video_rated"
+  | "account_deletion_reason";
 
 export type EventScalar = string | number | boolean;
 export type EventProperties = Record<string, EventScalar | undefined>;

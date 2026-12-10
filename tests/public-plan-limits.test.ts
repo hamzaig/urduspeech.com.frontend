@@ -37,8 +37,14 @@ test("public minute guidance explains cancellation, same-upload retries and earl
       .join(" "),
   ];
   for (const document of documents) {
-    assert.match(document, /cancel during the initial queue or recording check.{0,30}keep your minutes/i);
-    assert.match(document, /preparing audio stage.{0,40}uses the reserved minutes/i);
+    assert.match(
+      document,
+      /cancel during the initial queue or recording check.{0,30}keep your minutes/i,
+    );
+    assert.match(
+      document,
+      /preparing audio stage.{0,40}uses the reserved minutes/i,
+    );
     assert.match(document, /retry the same upload in this project/i);
     assert.match(document, /transcription fails before.{0,90}return/i);
     assert.doesNotMatch(document, /only (once|when) canonical transcription/i);

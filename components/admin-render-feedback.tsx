@@ -5,6 +5,7 @@ import { ErrorNotice } from "@/components/common";
 import { Panel, PanelTime } from "./admin/sections/panel-shared";
 import { api } from "@/lib/api";
 import type { RenderFeedbackPage } from "@/lib/contracts";
+import { renderReasonLabels } from "@/lib/feedback";
 
 type FeedbackItem = RenderFeedbackPage["items"][number];
 type FeedbackRequest = { cursor: string | null };
@@ -79,6 +80,20 @@ function FeedbackEntry({ item }: { item: FeedbackItem }) {
             {item.comment?.trim() ? item.comment : "No comment"}
           </dd>
         </div>
+        {!!item.reasons?.length && (
+          <div>
+            <dt>Reasons</dt>
+            <dd>
+              {item.reasons
+                .map(
+                  (r) =>
+                    renderReasonLabels[r as keyof typeof renderReasonLabels] ??
+                    r,
+                )
+                .join(", ")}
+            </dd>
+          </div>
+        )}
         <div>
           <dt>User</dt>
           <dd>{item.userEmail}</dd>

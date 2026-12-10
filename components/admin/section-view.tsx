@@ -13,6 +13,12 @@ const ContactInbox = dynamic(() =>
 const AdminRenderFeedback = dynamic(() =>
   import("../admin-render-feedback").then((m) => m.AdminRenderFeedback),
 );
+const UserFeedbackInbox = dynamic(() =>
+  import("./sections/user-feedback").then((m) => m.UserFeedbackInbox),
+);
+const CustomerPulse = dynamic(() =>
+  import("./sections/customer-pulse").then((m) => m.CustomerPulse),
+);
 const PaymentReviews = dynamic(() =>
   import("./sections/payment-reviews").then((m) => m.PaymentReviews),
 );
@@ -28,6 +34,8 @@ export function AdminSectionView({ section }: { section: AdminSection }) {
   const panels = {
     users: <UserDirectory fresh={fresh} />,
     messages: <ContactInbox />,
+    reports: <UserFeedbackInbox />,
+    pulse: <CustomerPulse />,
     feedback: <AdminRenderFeedback />,
     payments: <PaymentReviews fresh={fresh} />,
     compute: <ModalAccounts fresh={fresh} />,

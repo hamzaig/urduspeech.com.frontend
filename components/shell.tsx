@@ -14,6 +14,8 @@ import { useEffect, useRef, useState } from "react";
 import { api, mutation, explain, ApiError } from "@/lib/api";
 import { Brand } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { FeedbackCenter } from "@/components/feedback-dialog";
+import { FeedbackAvailable } from "@/lib/feedback";
 import type { Session } from "@/lib/contracts";
 const links = [
   { href: "/studio", label: "My projects", icon: FolderOpen },
@@ -184,6 +186,7 @@ function StudioShell({
           </nav>
           <div className="workspace-account">
             <ThemeToggle />
+            {session && !viewingAs && <FeedbackCenter />}
             {session ? (
               <button
                 className="text-button"
@@ -226,7 +229,9 @@ function StudioShell({
           </div>
         )}
         <main id="main" tabIndex={-1}>
-          {children}
+          <FeedbackAvailable.Provider value={!!session && !viewingAs}>
+            {children}
+          </FeedbackAvailable.Provider>
         </main>
         <footer className="studio-footer">
           <nav aria-label="Service information">

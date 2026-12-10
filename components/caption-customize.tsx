@@ -187,7 +187,11 @@ export function CaptionCustomize({
         </div>
         <div className="appearance-row">
           <span>Style</span>
-          <div className="position-buttons" role="group" aria-label="Text style">
+          <div
+            className="position-buttons"
+            role="group"
+            aria-label="Text style"
+          >
             <button
               type="button"
               aria-pressed={bold}

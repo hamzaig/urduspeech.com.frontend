@@ -1,10 +1,13 @@
 "use client";
 
+import "./feedback.css";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, X } from "lucide-react";
 import { api, explain, mutation } from "@/lib/api";
 import type { DownloadGrant } from "@/lib/download";
 import { fetchFinalVideo } from "@/lib/final-video";
+import { renderReasonLabels, type RenderReason } from "@/lib/feedback";
+import { trackEvent } from "@/lib/analytics";
 
 type WebkitVideo = HTMLVideoElement & {
   webkitDisplayingFullscreen?: boolean;
@@ -35,6 +38,7 @@ export function FinalVideoReview({
   >("idle");
   const [rating, setRating] = useState<number | null>(null);
   const [comment, setComment] = useState("");
+  const [reasons, setReasons] = useState<RenderReason[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -141,10 +145,18 @@ export function FinalVideoReview({
     setError("");
     try {
       await api<{ saved: true }>(`/v1/renders/${renderId}/feedback`, {
-        ...mutation("POST", { rating, comment: comment.trim() || undefined }),
+        ...mutation("POST", {
+          rating,
+          comment: comment.trim() || undefined,
+          ...(rating <= 3 && reasons.length ? { reasons } : {}),
+        }),
         // A submitted rating can finish even when the viewer leaves the page.
         keepalive: true,
         signal: AbortSignal.timeout?.(20000),
+      });
+      trackEvent("video_rated", {
+        video_rating: rating,
+        reason_count: rating <= 3 ? reasons.length : 0,
       });
       if (!signal.aborted) {
         setFeedback("sent");
@@ -266,6 +278,34 @@ export function FinalVideoReview({
               ))}
             </div>
           </fieldset>
+          {rating !== null && rating <= 3 && (
+            <fieldset disabled={saving} className="feedback-reasons">
+              <legend>What should be better?</legend>
+              {(Object.keys(renderReasonLabels) as RenderReason[]).map(
+                (key) => (
+                  <label
+                    key={key}
+                    className={
+                      "feedback-chip" + (reasons.includes(key) ? " active" : "")
+                    }
+                  >
+                    <input
+                      type="checkbox"
+                      checked={reasons.includes(key)}
+                      onChange={(e) =>
+                        setReasons((list) =>
+                          e.target.checked
+                            ? [...list, key]
+                            : list.filter((r) => r !== key),
+                        )
+                      }
+                    />
+                    {renderReasonLabels[key]}
+                  </label>
+                ),
+              )}
+            </fieldset>
+          )}
           <label htmlFor="final-video-comment">
             Comments <span>(optional)</span>
           </label>

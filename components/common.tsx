@@ -1,17 +1,27 @@
 "use client";
 import Link from "next/link";
 import { AlertCircle, Upload, Check } from "lucide-react";
+import { useContext } from "react";
+import {
+  FeedbackAvailable,
+  openFeedback,
+  type FeedbackContext,
+} from "@/lib/feedback";
 export function ErrorNotice({
   message,
   retry,
   signIn = false,
   uploadReference,
+  report,
 }: {
   message: string;
   retry?: () => void;
   signIn?: boolean;
   uploadReference?: string;
+  /** What to attach when the customer reports this error from the studio. */
+  report?: FeedbackContext & { category?: string };
 }) {
+  const canReport = useContext(FeedbackAvailable);
   return (
     <div className="error-notice" role="alert">
       <AlertCircle size={19} />
@@ -26,6 +36,25 @@ export function ErrorNotice({
         {retry && (
           <button className="text-button" onClick={retry}>
             Try again
+          </button>
+        )}
+        {canReport && (
+          <button
+            type="button"
+            className="text-button report-problem"
+            onClick={() => {
+              const { category, ...context } = report ?? {};
+              openFeedback({
+                kind: "problem",
+                category,
+                context: {
+                  ...(uploadReference ? { supportId: uploadReference } : {}),
+                  ...context,
+                },
+              });
+            }}
+          >
+            Report this problem
           </button>
         )}
       </div>

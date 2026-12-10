@@ -237,7 +237,9 @@ export function TemplatePicker({
 }
 
 /** Most used looks first; templates without a rank keep their order. */
-export function byPopularity<T extends CaptionTemplate>(templates: readonly T[]) {
+export function byPopularity<T extends CaptionTemplate>(
+  templates: readonly T[],
+) {
   return templates
     .map((template, index) => ({ template, index }))
     .sort(

@@ -344,6 +344,22 @@
     "method": "GET"
   },
   {
+    "path": "/v1/feedback",
+    "method": "POST"
+  },
+  {
+    "path": "/v1/admin/feedback",
+    "method": "GET"
+  },
+  {
+    "path": "/v1/admin/feedback/{feedbackId}",
+    "method": "PATCH"
+  },
+  {
+    "path": "/v1/admin/friction",
+    "method": "GET"
+  },
+  {
     "path": "/v1/account",
     "method": "DELETE"
   },

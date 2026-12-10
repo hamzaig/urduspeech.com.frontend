@@ -82,6 +82,7 @@ export function ResumeUpload({
       <ErrorNotice
         message={error}
         uploadReference={uploadId}
+        report={{ category: "upload_failed", stage: "upload" }}
         retry={() => setAttempt((n) => n + 1)}
       />
     ) : (
@@ -97,7 +98,13 @@ export function ResumeUpload({
         {(upload.byteSize / 1024 ** 2).toFixed(1)} MiB), then select “Continue
         upload”. This tab reuses parts it can verify and sends the rest.
       </p>
-      {error && <ErrorNotice message={error} uploadReference={uploadId} />}
+      {error && (
+        <ErrorNotice
+          message={error}
+          uploadReference={uploadId}
+          report={{ category: "upload_failed", stage: "upload" }}
+        />
+      )}
       <label className="field">
         Original audio or video
         <input

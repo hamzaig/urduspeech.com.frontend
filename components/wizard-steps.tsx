@@ -56,7 +56,9 @@ export function WizardRail({
       <div
         className="wizard-rail-bar"
         aria-hidden="true"
-        style={{ ["--progress" as string]: String(current / (steps.length - 1)) }}
+        style={{
+          ["--progress" as string]: String(current / (steps.length - 1)),
+        }}
       />
       <ol>
         {steps.map(({ label, detail, icon: Icon }, index) => {

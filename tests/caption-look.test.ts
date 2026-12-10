@@ -15,7 +15,12 @@ const clean: CaptionTemplate = {
   color: "#FFFFFF",
   box: false,
 };
-const boxed: CaptionTemplate = { ...clean, id: "boxed:1", name: "boxed", box: true };
+const boxed: CaptionTemplate = {
+  ...clean,
+  id: "boxed:1",
+  name: "boxed",
+  box: true,
+};
 const styled: CaptionTemplate = {
   id: "bold-outline:1",
   name: "bold-outline",
@@ -77,7 +82,12 @@ test("setting a field back to the template's own value removes it", () => {
 
 test("a changed look needs a new MP4; an unchanged one does not", () => {
   assert.ok(sameLook(null, {}));
-  assert.ok(sameLook({ bold: true, color: "#FFFFFF" }, { color: "#FFFFFF", bold: true }));
+  assert.ok(
+    sameLook(
+      { bold: true, color: "#FFFFFF" },
+      { color: "#FFFFFF", bold: true },
+    ),
+  );
   assert.ok(sameRenderAppearance(null, null, null, null, null, null));
   // A render from before looks existed reports none.
   assert.ok(sameRenderAppearance(null, null, null, null, undefined, null));
@@ -86,7 +96,14 @@ test("a changed look needs a new MP4; an unchanged one does not", () => {
     false,
   );
   assert.equal(
-    sameRenderAppearance(null, null, null, null, { bold: true }, { bold: false }),
+    sameRenderAppearance(
+      null,
+      null,
+      null,
+      null,
+      { bold: true },
+      { bold: false },
+    ),
     false,
   );
 });

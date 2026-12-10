@@ -55,7 +55,12 @@ test("the resumed Options and Generate steps disclose the MP4 cap only when auto
     assert.match(wizard(5, true), /100 MiB[^]*Waiting for upload check/);
     assert.doesNotMatch(wizard(5, false), /100 MiB/);
     // Current drafts: step 4 customizes the look, 5 is Options.
-    const clean = { id: "clean:1", name: "clean", color: "#FFFFFF", box: false };
+    const clean = {
+      id: "clean:1",
+      name: "clean",
+      color: "#FFFFFF",
+      box: false,
+    };
     const customize = wizard(4, true, 2, [clean]);
     assert.match(customize, /Customize the look/);
     assert.match(customize, /Line spacing[^]*Effect/);

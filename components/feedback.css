@@ -1,0 +1,123 @@
+.feedback-dialog {
+  width: min(34rem, calc(100vw - 2rem));
+  margin: auto;
+  border: 1px solid var(--color-rule);
+  border-radius: 0.85rem;
+  padding: var(--space-md, 1.25rem);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  max-height: 88dvh;
+  overflow: auto;
+}
+.feedback-dialog::backdrop {
+  background: var(--color-scrim-soft, rgb(0 0 0 / 0.35));
+}
+.feedback-dialog .dialog-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.feedback-dialog h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.feedback-dialog form,
+.feedback-sent {
+  display: grid;
+  gap: 0.75rem;
+}
+.feedback-kinds,
+.feedback-categories,
+.feedback-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.feedback-categories legend,
+.feedback-reasons legend {
+  width: 100%;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+.feedback-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.feedback-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.feedback-chip.active,
+.feedback-chip:has(input:checked) {
+  border-color: var(--color-accent, currentColor);
+  background: var(--color-accent-soft, rgb(0 0 0 / 0.06));
+  font-weight: 600;
+}
+.feedback-chip:has(input:focus-visible),
+.feedback-chip:focus-visible {
+  outline: 2px solid var(--color-accent, currentColor);
+  outline-offset: 2px;
+}
+.feedback-dialog textarea {
+  width: 100%;
+  resize: vertical;
+}
+.feedback-dialog label span,
+.feedback-note {
+  color: var(--color-muted, inherit);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.feedback-note {
+  margin: 0;
+}
+.feedback-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.feedback-trigger {
+  white-space: nowrap;
+}
+.report-problem {
+  font-size: 0.9rem;
+}
+.caption-quality {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  margin-block: 0.75rem;
+  font-size: 0.95rem;
+}
+.caption-quality p {
+  margin: 0;
+}
+.caption-quality .caption-quality-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+.caption-quality .feedback-reasons {
+  flex-basis: 100%;
+}
+.caption-quality textarea {
+  flex-basis: 100%;
+}

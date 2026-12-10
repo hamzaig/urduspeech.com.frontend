@@ -12,6 +12,9 @@ import {
 } from "@/lib/deletion";
 import { PageTitle, ErrorNotice, Saved } from "@/components/common";
 import { OutputOptions, type Preset } from "@/components/output-options";
+import { feedbackCategories, sendFeedback } from "@/lib/feedback";
+import { trackEvent } from "@/lib/analytics";
+import "@/components/feedback.css";
 export default function Settings() {
   const deletionIntent = useRef<DeletionReceipt | null>(null);
   const [value, setValue] = useState<Defaults | null>(null),
@@ -20,6 +23,9 @@ export default function Settings() {
     [busy, setBusy] = useState(false),
     [saved, setSaved] = useState(false),
     [confirm, setConfirm] = useState(""),
+    [leaveReason, setLeaveReason] = useState(""),
+    [leaveNote, setLeaveNote] = useState(""),
+    [reasonSent, setReasonSent] = useState(false),
     [deletion, setDeletion] = useState(false);
   useEffect(() => {
     let live = true;
@@ -61,6 +67,19 @@ export default function Settings() {
     setBusy(true);
     setError("");
     try {
+      // The reason must be saved while the session still exists; it never blocks deletion.
+      if (leaveReason && !reasonSent) {
+        await sendFeedback({
+          kind: "churn",
+          category: leaveReason,
+          message: leaveNote,
+        })
+          .then(() => setReasonSent(true))
+          .catch(() => undefined);
+        trackEvent("account_deletion_reason", {
+          feedback_category: leaveReason,
+        });
+      }
       if (!deletionIntent.current) {
         const session = await api<Session>("/v1/session");
         deletionIntent.current = newDeletionReceipt(session.accountId);
@@ -138,6 +157,38 @@ export default function Settings() {
           </>
         ) : (
           <>
+            <fieldset className="feedback-reasons" disabled={busy}>
+              <legend>Why are you leaving? (optional)</legend>
+              {feedbackCategories.churn.map(([key, label]) => (
+                <label
+                  key={key}
+                  className={
+                    "feedback-chip" + (leaveReason === key ? " active" : "")
+                  }
+                >
+                  <input
+                    type="radio"
+                    name="leave-reason"
+                    value={key}
+                    checked={leaveReason === key}
+                    onChange={() => setLeaveReason(key)}
+                  />
+                  {label}
+                </label>
+              ))}
+            </fieldset>
+            {leaveReason && (
+              <label className="field">
+                Anything we could have done better? (optional)
+                <textarea
+                  dir="auto"
+                  rows={2}
+                  maxLength={2000}
+                  value={leaveNote}
+                  onChange={(e) => setLeaveNote(e.target.value)}
+                />
+              </label>
+            )}
             <label className="field">
               Type DELETE to confirm
               <input

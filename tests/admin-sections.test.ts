@@ -6,6 +6,8 @@ import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.s
 import {
   AdminRenderFeedback,
   ContactInbox,
+  CustomerPulse,
+  UserFeedbackInbox,
   ModalAccounts,
   PaymentReviews,
   ServiceSettings,
@@ -25,6 +27,8 @@ test("each route gets a named subsection, initial loading status and refresh con
     [h(UserDirectory, { fresh: true }), "Account lookup"],
     [h(ContactInbox), "Incoming messages"],
     [h(AdminRenderFeedback), "Submitted reviews"],
+    [h(UserFeedbackInbox), "Customer reports"],
+    [h(CustomerPulse), "Where customers struggle"],
     [h(PaymentReviews, { fresh: true }), "Awaiting verification"],
     [h(ModalAccounts, { fresh: true }), "Provider accounts"],
     [h(ServiceSettings, { fresh: true }), "Configuration values"],

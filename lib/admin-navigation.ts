@@ -5,6 +5,16 @@ export const adminSections = {
     group: "Operations",
     anchor: "contact-messages",
   },
+  reports: {
+    title: "User feedback",
+    group: "Operations",
+    anchor: "user-feedback",
+  },
+  pulse: {
+    title: "Customer pulse",
+    group: "Operations",
+    anchor: "customer-pulse",
+  },
   feedback: {
     title: "Render feedback",
     group: "Operations",

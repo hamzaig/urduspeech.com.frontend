@@ -54,7 +54,10 @@ export function scrubPath(pathname: string) {
 }
 
 /** Only the error type, a safe product error code and stack frames survive. */
-export function scrubEvent(event: SentryEvent, pathname: string): SentryEvent | null {
+export function scrubEvent(
+  event: SentryEvent,
+  pathname: string,
+): SentryEvent | null {
   if (privateRoute.test(pathname)) return null;
   const path = scrubPath(pathname);
   event.request = { url: "https://urduspeech.com" + path };
@@ -63,9 +66,11 @@ export function scrubEvent(event: SentryEvent, pathname: string): SentryEvent | 
   delete event.extra;
   delete event.contexts?.state;
   event.tags = { route: path };
-  if (event.message) event.message = safeCode.test(event.message) ? event.message : "[redacted]";
+  if (event.message)
+    event.message = safeCode.test(event.message) ? event.message : "[redacted]";
   for (const value of event.exception?.values ?? []) {
-    const type = value.type && builtInErrors.has(value.type) ? value.type : "Error";
+    const type =
+      value.type && builtInErrors.has(value.type) ? value.type : "Error";
     const message = value.value ?? "";
     value.type = type;
     // Engine messages such as "x is not a function" name code, never user text;
@@ -73,7 +78,10 @@ export function scrubEvent(event: SentryEvent, pathname: string): SentryEvent | 
     value.value = safeCode.test(message)
       ? message
       : type !== "Error"
-        ? message.replace(uuid, ":id").replace(/(["'`]).*?\1/g, "$1…$1").slice(0, 200)
+        ? message
+            .replace(uuid, ":id")
+            .replace(/(["'`]).*?\1/g, "$1…$1")
+            .slice(0, 200)
         : "[redacted]";
     for (const frame of value.stacktrace?.frames ?? []) {
       delete frame.vars;
@@ -84,7 +92,9 @@ export function scrubEvent(event: SentryEvent, pathname: string): SentryEvent | 
 }
 
 function allowed() {
-  const nav = window.navigator as Navigator & { globalPrivacyControl?: boolean };
+  const nav = window.navigator as Navigator & {
+    globalPrivacyControl?: boolean;
+  };
   return nav.doNotTrack !== "1" && !nav.globalPrivacyControl;
 }
 

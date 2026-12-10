@@ -711,6 +711,7 @@ export type RenderFeedbackPage = {
     userEmail: string;
     rating: number;
     comment: null | string;
+    reasons?: string[];
     submittedAt: string;
   }[];
   nextCursor: null | string;

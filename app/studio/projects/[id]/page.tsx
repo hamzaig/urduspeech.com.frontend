@@ -82,6 +82,8 @@ import {
 import { ProjectExports } from "@/components/project-exports";
 import { Mp4Preflight } from "@/components/mp4-preflight";
 import { FinalVideoReview } from "@/components/final-video-review";
+import { CaptionQualityPrompt } from "@/components/caption-quality";
+import { openFeedback } from "@/lib/feedback";
 import { ProjectStyle } from "@/components/project-style";
 import "./workspace.css";
 import {
@@ -1369,7 +1371,26 @@ function CaptionProject({ id }: { id: string }) {
               Try again
             </button>
           )}{" "}
-          <small>Support reference: {job.supportId}</small>
+          <small>Support reference: {job.supportId}</small>{" "}
+          <button
+            type="button"
+            className="text-button report-problem"
+            onClick={() =>
+              openFeedback({
+                kind: "problem",
+                category: "processing_failed",
+                projectId: id,
+                context: {
+                  jobId: job.id,
+                  supportId: job.supportId,
+                  errorCode: job.errorCode ?? undefined,
+                  stage: "transcription",
+                },
+              })
+            }
+          >
+            Report this problem
+          </button>
         </aside>
       )}
       {appearanceStatus === "error" && (
@@ -1476,6 +1497,9 @@ function CaptionProject({ id }: { id: string }) {
             {reviewHint && <p className="cue-feedback">{reviewHint}</p>}
             {track && (
               <>
+                {job && settledJobs.includes(job.state) && !failure && (
+                  <CaptionQualityPrompt projectId={id} jobId={job.id} />
+                )}
                 <ProjectCaptionTools
                   key={track.id}
                   cues={cues}
@@ -1578,7 +1602,8 @@ function CaptionProject({ id }: { id: string }) {
                 look={look}
                 fonts={fonts ?? {}}
                 variant={
-                  (track?.content.variant ?? "urdu") as Defaults["outputVariant"]
+                  (track?.content.variant ??
+                    "urdu") as Defaults["outputVariant"]
                 }
                 onLook={changeLook}
                 onFonts={changeFonts}

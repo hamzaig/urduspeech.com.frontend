@@ -148,9 +148,14 @@ test("fixed backend target, only session cookie forwarded, no client proxy heade
 });
 test("owner report relays its bearer token and nothing else does", async () => {
   const seen: (string | null)[] = [];
-  for (const segments of [["v1", "admin", "daily-report"], ["v1", "admin", "overview"]]) {
+  for (const segments of [
+    ["v1", "admin", "daily-report"],
+    ["v1", "admin", "overview"],
+  ]) {
     await bridge(
-      request("/" + segments.join("/"), { headers: { authorization: "Bearer report-token" } }),
+      request("/" + segments.join("/"), {
+        headers: { authorization: "Bearer report-token" },
+      }),
       segments,
       env,
       async (_url, init) => {
