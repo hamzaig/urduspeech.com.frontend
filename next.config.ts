@@ -153,6 +153,23 @@ const config: NextConfig = {
         destination: "/auth/register",
         permanent: true,
       },
+      // Pages of the old site that Google still knows (Search Console,
+      // 2026-12-10). www already redirects here; send them to the closest
+      // current page instead of a 404.
+      ...[
+        ["/register", "/auth/register"],
+        ["/get-started", "/auth/register"],
+        ["/login", "/auth/sign-in"],
+        ["/cookies", "/privacy"],
+        ["/data-protection", "/privacy"],
+        ["/safety", "/security"],
+        ["/why-us", "/about"],
+        ["/testimonials", "/"],
+      ].map(([source, destination]) => ({
+        source,
+        destination,
+        permanent: true,
+      })),
     ];
   },
   async rewrites() {
