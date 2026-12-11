@@ -473,6 +473,7 @@ export type AdminOverview = {
   to: string;
   days: number;
   metrics: {
+    activeUsers: number;
     newUsers: number;
     signedInUsers: number;
     projectsCreated: number;
@@ -494,6 +495,7 @@ export type AdminActivity = {
   from: string;
   to: string;
   metric:
+    | "activeUsers"
     | "signedInUsers"
     | "newUsers"
     | "projectsCreated"

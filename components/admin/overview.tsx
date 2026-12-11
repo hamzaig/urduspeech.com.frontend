@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
+  Activity,
   ArrowRight,
   CalendarDays,
   Clapperboard,
@@ -125,6 +126,7 @@ const cards: {
   title: string;
   icon: LucideIcon;
 }[] = [
+  { metric: "activeUsers", title: "Active users", icon: Activity },
   { metric: "signedInUsers", title: "Signed-in users", icon: LogIn },
   { metric: "newUsers", title: "New users", icon: Users },
   { metric: "projectsCreated", title: "Projects created", icon: FolderOpen },

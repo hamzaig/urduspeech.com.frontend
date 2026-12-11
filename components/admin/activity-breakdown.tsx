@@ -12,6 +12,7 @@ import type {
 } from "@/lib/contracts";
 
 const headings: Record<AdminActivityMetric, string> = {
+  activeUsers: "Active users",
   signedInUsers: "Who signed in",
   newUsers: "Who signed up",
   projectsCreated: "Projects by user",
@@ -19,6 +20,7 @@ const headings: Record<AdminActivityMetric, string> = {
   completedExports: "Exports by user",
 };
 const countUnit: Record<AdminActivityMetric, [string, string]> = {
+  activeUsers: ["activity", "activities"],
   signedInUsers: ["sign-in", "sign-ins"],
   newUsers: ["sign-up", "sign-ups"],
   projectsCreated: ["project", "projects"],
