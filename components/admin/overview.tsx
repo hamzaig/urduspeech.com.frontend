@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   CalendarDays,
+  Clapperboard,
+  LogIn,
   ChevronRight,
   Clock3,
   CreditCard,
@@ -18,7 +20,8 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { api } from "@/lib/api";
-import type { AdminOverview } from "@/lib/contracts";
+import type { AdminActivityMetric, AdminOverview } from "@/lib/contracts";
+import { ActivityBreakdown } from "./activity-breakdown";
 import { ActivityChart } from "./activity-chart";
 
 const count = (value: number) => value.toLocaleString("en");
@@ -39,23 +42,60 @@ function Metric({
   value,
   icon: Icon,
   detail,
+  selected,
+  onSelect,
 }: {
   title: string;
   value: string;
   icon: LucideIcon;
   detail: string;
+  selected?: boolean;
+  onSelect?: () => void;
 }) {
-  return (
-    <div className="ops-metric">
+  const body = (
+    <>
       <div>
         <h2>{title}</h2>
         <Icon size={17} aria-hidden="true" />
       </div>
       <strong>{value}</strong>
       <small>{detail}</small>
-    </div>
+    </>
+  );
+  if (!onSelect) return <div className="ops-metric">{body}</div>;
+  return (
+    <button
+      type="button"
+      className="ops-metric ops-metric-button"
+      aria-pressed={selected}
+      title={"See " + title.toLowerCase() + " by user"}
+      onClick={onSelect}
+    >
+      {body}
+    </button>
   );
 }
+
+type Range = { days: 1 | 7 | 30 } | { from: string; to: string };
+const rangeQuery = (range: Range) =>
+  "days" in range
+    ? "days=" + range.days
+    : "from=" + range.from + "&to=" + range.to;
+const shortDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+function rangeLabel(data: AdminOverview, range: Range) {
+  if ("days" in range)
+    return range.days === 1 ? "Today (UTC)" : "Last " + range.days + " days";
+  const day = (value: string) =>
+    shortDate.format(new Date(value + "T00:00:00Z"));
+  return data.from === data.to
+    ? day(data.from)
+    : day(data.from) + " – " + day(data.to);
+}
+const todayUtc = () => new Date().toISOString().slice(0, 10);
 
 function QueueLink({
   href,
@@ -80,32 +120,47 @@ function QueueLink({
   );
 }
 
-function OverviewData({ data }: { data: AdminOverview }) {
-  const range = "Last " + data.days + " days";
+const cards: {
+  metric: AdminActivityMetric;
+  title: string;
+  icon: LucideIcon;
+}[] = [
+  { metric: "signedInUsers", title: "Signed-in users", icon: LogIn },
+  { metric: "newUsers", title: "New users", icon: Users },
+  { metric: "projectsCreated", title: "Projects created", icon: FolderOpen },
+  { metric: "videosRendered", title: "Videos rendered", icon: Clapperboard },
+  { metric: "completedExports", title: "Completed exports", icon: Download },
+];
+
+function OverviewData({
+  data,
+  range,
+  query,
+}: {
+  data: AdminOverview;
+  range: Range;
+  query: string;
+}) {
+  const label = rangeLabel(data, range);
+  const [metric, setMetric] = useState<AdminActivityMetric | null>(null);
   return (
     <>
-      <div
-        className="ops-metrics"
-        aria-label={"Key metrics for the last " + data.days + " days"}
-      >
-        <Metric
-          title="New users"
-          icon={Users}
-          value={count(data.metrics.newUsers)}
-          detail={range}
-        />
-        <Metric
-          title="Projects created"
-          icon={FolderOpen}
-          value={count(data.metrics.projectsCreated)}
-          detail={range}
-        />
-        <Metric
-          title="Completed exports"
-          icon={Download}
-          value={count(data.metrics.completedExports)}
-          detail={range}
-        />
+      <div className="ops-metrics" aria-label={"Key metrics: " + label}>
+        {cards.map((card) => (
+          <Metric
+            key={card.metric}
+            title={card.title}
+            icon={card.icon}
+            value={count(data.metrics[card.metric])}
+            detail={label}
+            selected={metric === card.metric}
+            onSelect={() =>
+              setMetric((current) =>
+                current === card.metric ? null : card.metric,
+              )
+            }
+          />
+        ))}
         <Metric
           title="Average rating"
           icon={Star}
@@ -124,6 +179,14 @@ function OverviewData({ data }: { data: AdminOverview }) {
           }
         />
       </div>
+      {metric && (
+        <ActivityBreakdown
+          key={metric + query}
+          metric={metric}
+          query={query}
+          onClose={() => setMetric(null)}
+        />
+      )}
       <div className="ops-overview-grid">
         <section
           className="ops-surface ops-activity"
@@ -133,7 +196,7 @@ function OverviewData({ data }: { data: AdminOverview }) {
             <h2 id="activity-title">Project activity</h2>
             <span>Daily · UTC</span>
           </div>
-          <ActivityChart key={data.days} days={data.daily} />
+          <ActivityChart key={data.from + data.to} days={data.daily} />
         </section>
         <section
           className="ops-surface ops-queues"
@@ -231,20 +294,32 @@ function OverviewData({ data }: { data: AdminOverview }) {
 }
 
 export function Overview() {
-  const [days, setDays] = useState<7 | 30>(7);
+  const [range, setRange] = useState<Range>({ days: 7 });
+  const [custom, setCustom] = useState(false);
+  const [draft, setDraft] = useState(() => {
+    const to = todayUtc();
+    const from = new Date(Date.parse(to) - 6 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    return { from, to };
+  });
+  const query = rangeQuery(range);
   const [attempt, setAttempt] = useState(0);
-  const [data, setData] = useState<AdminOverview | null>(null);
+  const [data, setData] = useState<{
+    query: string;
+    result: AdminOverview;
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
     setError(false);
-    api<AdminOverview>("/v1/admin/overview?days=" + days, {
+    api<AdminOverview>("/v1/admin/overview?" + query, {
       signal: controller.signal,
     })
       .then((result) => {
-        if (!controller.signal.aborted) setData(result);
+        if (!controller.signal.aborted) setData({ query, result });
       })
       .catch(() => {
         if (!controller.signal.aborted) setError(true);
@@ -253,8 +328,8 @@ export function Overview() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [days, attempt]);
-  const current = data?.days === days ? data : null;
+  }, [query, attempt]);
+  const current = data && data.query === query ? data.result : null;
   return (
     <div className="ops-overview">
       <div className="ops-page-title">
@@ -273,13 +348,61 @@ export function Overview() {
             <CalendarDays size={16} aria-hidden="true" />
             <select
               aria-label="Reporting period"
-              value={days}
-              onChange={(e) => setDays(e.target.value === "30" ? 30 : 7)}
+              value={
+                custom ? "custom" : "days" in range ? range.days : "custom"
+              }
+              onChange={(e) => {
+                const value = e.target.value;
+                if (value === "custom") {
+                  setCustom(true);
+                  return;
+                }
+                setCustom(false);
+                setRange({ days: value === "1" ? 1 : value === "30" ? 30 : 7 });
+              }}
             >
+              <option value={1}>Today</option>
               <option value={7}>Last 7 days</option>
               <option value={30}>Last 30 days</option>
+              <option value="custom">Custom dates…</option>
             </select>
           </label>
+          {custom && (
+            <form
+              className="ops-custom-range"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (draft.from && draft.to && draft.from <= draft.to)
+                  setRange({ from: draft.from, to: draft.to });
+              }}
+            >
+              <input
+                type="date"
+                aria-label="From (UTC)"
+                value={draft.from}
+                max={draft.to || todayUtc()}
+                required
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, from: e.target.value }))
+                }
+              />
+              <span aria-hidden="true">–</span>
+              <input
+                type="date"
+                aria-label="To (UTC)"
+                value={draft.to}
+                min={draft.from}
+                max={todayUtc()}
+                required
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, to: e.target.value }))
+                }
+              />
+              <button type="submit" className="ops-secondary">
+                Apply
+              </button>
+            </form>
+          )}
           <button
             type="button"
             className="ops-refresh"
@@ -303,7 +426,7 @@ export function Overview() {
       )}
       {current ? (
         <div className="ops-overview-data" aria-busy={loading}>
-          <OverviewData data={current} />
+          <OverviewData data={current} range={range} query={query} />
         </div>
       ) : loading ? (
         <div className="ops-loading" role="status">

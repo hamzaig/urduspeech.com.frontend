@@ -131,6 +131,7 @@ export type Defaults = {
     boxAlpha?: number;
     animation?: "none" | "fade" | "pop" | "karaoke";
     highlightColor?: string;
+    lineSpacing?: number;
   } | null;
 };
 export type PlanCatalog = {
@@ -376,6 +377,7 @@ export type Render = {
       boxAlpha?: number;
       animation?: "none" | "fade" | "pop" | "karaoke";
       highlightColor?: string;
+      lineSpacing?: number;
     };
     placementSource: "requested" | "fitted";
   };
@@ -467,10 +469,14 @@ export type ManualRequest = {
 export type AdminSession = { admin: boolean; fresh: boolean };
 export type AdminOverview = {
   asOf: string;
-  days: 7 | 30;
+  from: string;
+  to: string;
+  days: number;
   metrics: {
     newUsers: number;
+    signedInUsers: number;
     projectsCreated: number;
+    videosRendered: number;
     completedExports: number;
   };
   queue: { unreadMessages: number; pendingPayments: number };
@@ -483,6 +489,35 @@ export type AdminOverview = {
   }[];
   feedback: { count: number; averageRating: number | null };
 };
+export type AdminActivity = {
+  asOf: string;
+  from: string;
+  to: string;
+  metric:
+    | "signedInUsers"
+    | "newUsers"
+    | "projectsCreated"
+    | "videosRendered"
+    | "completedExports";
+  totalEvents: number;
+  totalUsers: number;
+  users: {
+    id: string;
+    name: null | string;
+    email: string;
+    count: number;
+    lastAt: string;
+    items: {
+      at: string;
+      kind: "sign_in" | "sign_up" | "project" | "video" | "export";
+      projectId: string | null;
+      projectTitle: null | string;
+      exportId: string | null;
+      format: null | string;
+    }[];
+  }[];
+};
+export type AdminVideoLink = { url: string; expiresIn: number; title: string };
 export type AdminSettings = {
   settings: {
     key: string;
@@ -724,3 +759,5 @@ export type ProjectActivity = {
 };
 export type ContactMessage = ContactMessages["messages"][number];
 export type AdminUser = AdminUsers["users"][number];
+export type AdminActivityMetric = AdminActivity["metric"];
+export type AdminActivityItem = AdminActivity["users"][number]["items"][number];

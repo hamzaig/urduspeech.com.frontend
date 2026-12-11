@@ -72,6 +72,8 @@ const mappings = {
   ManualRequest: response("/v1/billing/manual/requests/{transactionId}"),
   AdminSession: response("/v1/admin/session"),
   AdminOverview: response("/v1/admin/overview"),
+  AdminActivity: response("/v1/admin/overview/activity"),
+  AdminVideoLink: response("/v1/admin/videos/{exportId}/play"),
   AdminSettings: response("/v1/admin/settings"),
   ComputeAccounts: response("/v1/admin/compute/accounts"),
   ComputeAccountInput:
@@ -95,7 +97,9 @@ const text =
     .map(([name, schema]) => "export type " + name + " = " + type(schema) + ";")
     .join("\n") +
   '\nexport type ContactMessage = ContactMessages["messages"][number];' +
-  '\nexport type AdminUser = AdminUsers["users"][number];';
+  '\nexport type AdminUser = AdminUsers["users"][number];' +
+  '\nexport type AdminActivityMetric = AdminActivity["metric"];' +
+  '\nexport type AdminActivityItem = AdminActivity["users"][number]["items"][number];';
 await writeFile(
   "lib/contracts.ts",
   await format(text, { parser: "typescript" }),
@@ -121,6 +125,12 @@ const admin = new Set([
   "/v1/admin/billing/manual-payments",
   "/v1/admin/billing/manual-payments/{transactionId}/approve",
   "/v1/admin/billing/manual-payments/{transactionId}/reject",
+  "/v1/admin/overview/activity",
+  "/v1/admin/videos/{exportId}/play",
+  "/v1/admin/daily-report",
+  "/v1/admin/feedback",
+  "/v1/admin/feedback/{feedbackId}",
+  "/v1/admin/friction",
 ]);
 const routes = Object.entries(document.paths)
   .filter(

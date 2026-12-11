@@ -88,6 +88,14 @@
     "method": "GET"
   },
   {
+    "path": "/v1/admin/overview/activity",
+    "method": "GET"
+  },
+  {
+    "path": "/v1/admin/videos/{exportId}/play",
+    "method": "GET"
+  },
+  {
     "path": "/v1/admin/daily-report",
     "method": "GET"
   },
