@@ -29,9 +29,9 @@ import {
   publicMetadata,
 } from "@/lib/seo";
 
-const title = "Urdu Audio to Roman Urdu Text";
+const title = "Roman Urdu Subtitle Generator & Urdu Audio to Roman Urdu";
 const description =
-  "Convert uploaded Urdu audio and video into editable Roman Urdu transcripts and timed captions. Refine spellings and export TXT, SRT, VTT, or MP4.";
+  "Generate Roman Urdu subtitles and text from Urdu video and audio. Edit spellings and timing, then export SRT, VTT, TXT, or a captioned MP4.";
 
 export const metadata: Metadata = publicMetadata({
   title,
@@ -42,6 +42,22 @@ export const metadata: Metadata = publicMetadata({
 });
 
 const romanUrduQuestions = [
+  {
+    question: "How do I generate Roman Urdu subtitles for a video?",
+    answer: (
+      <p>
+        Upload the video in Studio and choose <strong>Roman Urdu</strong> as the
+        output script. UrduSpeech transcribes the spoken Urdu and writes timed
+        cues in Latin letters. Check names and spellings, then download an{" "}
+        <strong>SRT</strong> or <strong>VTT</strong> file for YouTube, CapCut or
+        Premiere, or render the captions into an MP4. The{" "}
+        <Link href="/srt-vtt-urdu-subtitle-generator">
+          Urdu subtitle generator
+        </Link>{" "}
+        page covers the subtitle file formats.
+      </p>
+    ),
+  },
   {
     question:
       "Does Roman Urdu translate my recording into English or keep Urdu words?",
@@ -108,14 +124,14 @@ export default function UrduAudioToRomanUrdu() {
       path,
       primaryImage: "/og/roman-urdu.png",
       mainEntityId: `${SITE_URL}${path}#app`,
-      dateModified: "2026-11-22",
+      dateModified: "2026-12-12",
     }),
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
       { name: "Roman Urdu text", path },
     ]),
     buildSoftwareApplicationJsonLd({
-      name: "UrduSpeech — Urdu Audio to Roman Urdu Text & Subtitles",
+      name: "UrduSpeech — Roman Urdu Subtitle Generator & Urdu Audio to Roman Urdu",
       description,
       path,
       includeOffers: true,
@@ -135,9 +151,10 @@ export default function UrduAudioToRomanUrdu() {
         items={[{ name: "Home", href: "/" }, { name: "Roman Urdu text" }]}
       />
       <section className="product-hero" aria-label="Urdu audio to Roman Urdu">
-        <MarketingIntro title="Convert Urdu audio into Roman Urdu text">
+        <MarketingIntro title="Roman Urdu subtitle generator for Urdu video and audio">
           <p>
-            Upload a spoken Urdu audio or video file and choose{" "}
+            Make Roman Urdu subtitles for a video, or turn Urdu audio into
+            Roman Urdu text. Upload the spoken Urdu file and choose{" "}
             <strong>Roman Urdu</strong> in Studio to generate an editable
             transcript and timed captions written in Latin letters. Keep the
             speaker’s original Urdu words while making captions easy to read in

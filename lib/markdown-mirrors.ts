@@ -55,7 +55,7 @@ Complete digest for AI agents: [${SITE_URL}/llms-full.txt](${SITE_URL}/llms-full
 - [UrduSpeech Homepage](${SITE_URL}): Overview, interactive caption preview, workflow, and PKR pricing ([Markdown](${SITE_URL}/index.md))
 - [Urdu Speech to Text & Audio Transcription](${SITE_URL}/urdu-transcription): Upload MP3, M4A, WAV, FLAC, OGG/Opus, MP4, MOV, WebM, or MKV for editable Nastaliq, Roman Urdu, or English transcripts ([Markdown](${SITE_URL}/urdu-transcription.md))
 - [Urdu Auto Captions & Subtitles for Video](${SITE_URL}/video-captions): Automatic timed UTF-8 SRT/VTT subtitles and Clean, Social highlight (#FFD54F), or Boxed burned-in Nastaliq MP4 exports ([Markdown](${SITE_URL}/video-captions.md))
-- [Urdu Audio to Roman Urdu Text](${SITE_URL}/urdu-audio-to-roman-urdu): Transliterate spoken Urdu into editable left-to-right Roman Urdu (ur-Latn) ([Markdown](${SITE_URL}/urdu-audio-to-roman-urdu.md))
+- [Roman Urdu Subtitle Generator & Urdu Audio to Roman Urdu](${SITE_URL}/urdu-audio-to-roman-urdu): Generate timed Roman Urdu subtitles (SRT/VTT) and editable left-to-right Roman Urdu (ur-Latn) text from spoken Urdu ([Markdown](${SITE_URL}/urdu-audio-to-roman-urdu.md))
 - [Urdu Video to English Subtitles & Text](${SITE_URL}/urdu-audio-to-english-text): Translate spoken Urdu video/audio into English subtitles, English text, or stacked Urdu + English captions ([Markdown](${SITE_URL}/urdu-audio-to-english-text.md))
 - [Interactive Caption Editor Demo](${SITE_URL}/demo): Zero-signup browser editor with live Nastaliq/bilingual preview and sample SRT/VTT/TXT downloads
 - [Pricing in PKR](${SITE_URL}/pricing): Free (10 min one-time), Starter (PKR 999/mo), Creator (PKR 2,499/mo), Studio (PKR 5,999/mo) ([Markdown](${SITE_URL}/pricing.md))

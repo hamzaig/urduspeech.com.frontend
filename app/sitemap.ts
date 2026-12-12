@@ -42,6 +42,7 @@ const marketingUpdated: Partial<
   "/ur": "2026-11-24",
   "/urdu-transcription": "2026-12-06",
   "/video-captions": "2026-12-08",
+  "/urdu-audio-to-roman-urdu": "2026-12-12",
   "/urdu-audio-to-english-text": "2026-12-09",
   "/faq": "2026-11-30",
   "/methodology": "2026-11-30",
