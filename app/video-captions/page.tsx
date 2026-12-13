@@ -59,6 +59,21 @@ const videoCaptionQuestions = [
     ),
   },
   {
+    question: "Can I get Urdu captions in Nastaliq script, not a Naskh fallback?",
+    answer: (
+      <p>
+        Yes. Urdu auto captions default to <strong>Noto Nastaliq Urdu</strong>,
+        the script most Urdu readers expect, with right-to-left shaping and
+        extra line height so dots and stacked strokes are not clipped. The
+        Studio font picker also offers Gulzar (another Nastaliq face) and
+        Naskh-style fonts if you prefer a simpler look. For the font to look
+        identical on every phone, export a captioned MP4; SRT and VTT files are
+        displayed in whatever font the player chooses. See the{" "}
+        <Link href="/methodology">Nastaliq rendering methodology</Link>.
+      </p>
+    ),
+  },
+  {
     question:
       "What is the difference between an SRT/VTT subtitle file and a captioned MP4?",
     answer: (
