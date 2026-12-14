@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   classifyAiReferrer,
+  completeGoogleSignup,
   parseAttributionFromUrl,
   sanitizeProps,
 } from "../lib/analytics";
@@ -57,3 +58,39 @@ test("sanitizeProps blocks PII keys, email-like values, and non-finite numbers",
     editable: true,
   });
 });
+
+test("completeGoogleSignup records a new Google signup once and drops the marker", () => {
+  const captured: Array<[string, Record<string, unknown>]> = [];
+  const replaced: string[] = [];
+  const fakeWindow = {
+    location: {
+      href: "https://urduspeech.com/studio/new?plan=creator&signup=google#top",
+      pathname: "/studio/new",
+    },
+    history: {
+      state: null,
+      replaceState: (_state: unknown, _title: string, url: string) => {
+        replaced.push(url);
+        fakeWindow.location.href = "https://urduspeech.com" + url;
+      },
+    },
+    posthog: {
+      capture: (name: string, props: Record<string, unknown>) =>
+        captured.push([name, props]),
+    },
+  };
+  const global = globalThis as { window?: unknown };
+  const previous = global.window;
+  global.window = fakeWindow;
+  try {
+    completeGoogleSignup();
+    completeGoogleSignup();
+  } finally {
+    global.window = previous;
+  }
+  assert.deepEqual(replaced, ["/studio/new?plan=creator#top"]);
+  assert.equal(captured.length, 1);
+  assert.equal(captured[0][0], "signup_completed");
+  assert.equal(captured[0][1].method, "google");
+});
+

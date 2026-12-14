@@ -245,3 +245,21 @@ export function trackEvent(
     // Analytics must never interrupt user flows.
   }
 }
+
+/**
+ * The API sends a brand-new Google account to its first page with
+ * `?signup=google`. Record the completed signup once and drop the marker
+ * from the address bar, so a refresh or a shared link never counts it again.
+ */
+export function completeGoogleSignup(): void {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("signup") !== "google") return;
+  url.searchParams.delete("signup");
+  window.history.replaceState(
+    window.history.state,
+    "",
+    url.pathname + url.search + url.hash,
+  );
+  trackEvent("signup_completed", { method: "google" });
+}

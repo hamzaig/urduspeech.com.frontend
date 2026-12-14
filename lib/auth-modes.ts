@@ -9,7 +9,7 @@ export const AUTH_MODES = {
     description: "Start with 10 free minutes for transcripts and captions.",
     button: "Create account",
     success:
-      "Check your inbox and spam folder. To activate your 10 free minutes, open the verification link within one hour and select Verify email.",
+      "Account created. We sent you a verification email: open the link within one hour and select Verify email to activate your 10 free minutes.",
   },
   "forgot-password": {
     title: "Reset your password.",

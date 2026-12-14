@@ -104,6 +104,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     if (["sign-in", "register"].includes(mode))
       body.password = String(data.get("password"));
     if (mode === "register") body.name = String(data.get("name"));
+    // People never see the honeypot; only a bot fills it, and the API answers it like a success.
+    const honeypot =
+      mode === "register" ? String(data.get("website") ?? "").trim() : "";
+    if (honeypot) body.website = honeypot;
     if (["verify-email", "reset-password"].includes(mode)) {
       const token = query.get("token");
       if (!token) {
@@ -129,7 +133,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         router.push(destination);
         router.refresh();
       } else {
-        if (mode === "register") {
+        if (mode === "register" && !honeypot) {
           // This records a completed registration form. Verification happens separately.
           trackEvent("signup_completed", {
             selected_plan: selectedPlan?.id ?? "free",
@@ -141,7 +145,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     } catch (err) {
       if (err instanceof ApiError && err.code === "EMAIL_VERIFICATION_REQUIRED")
         setError(
-          "Verify your email before signing in. Check your inbox or request a new verification link.",
+          "Verify your email before signing in. Check your inbox and your Spam or Junk folder, or request a new verification link.",
         );
       else if (
         err instanceof ApiError &&
@@ -301,6 +305,18 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
                 )}
               </div>
             )}
+            {mode === "register" && (
+              // Honeypot: hidden from people and assistive technology.
+              <div className="contact-honeypot" aria-hidden="true">
+                <label htmlFor="register-website">Website</label>
+                <input
+                  id="register-website"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
+            )}
             <button
               className="button"
               disabled={
@@ -328,6 +344,15 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           {message && (
             <div className="auth-post-register">
               <Saved>{message}</Saved>
+              {(mode === "register" || mode === "resend-verification") && (
+                <p className="notice auth-spam-note" role="note">
+                  <strong>No email in your inbox?</strong> Check your{" "}
+                  <strong>Spam or Junk</strong> folder for a message from{" "}
+                  <strong>notification@urduspeech.com</strong>. If it is
+                  there, mark it as &ldquo;Not spam&rdquo; so the link works
+                  and future emails reach your inbox.
+                </p>
+              )}
               {mode === "register" && (
                 <p className="field-help">
                   While you check your email, you can explore the{" "}

@@ -1635,6 +1635,10 @@ table.public-pricing tbody th,
   margin-block-start: var(--space-md);
 }
 
+.auth-spam-note {
+  margin-block: var(--space-sm);
+}
+
 /* Responsive rules */
 @media (min-width: 961px) and (max-width: 1180px) {
   .site-header-inner {
