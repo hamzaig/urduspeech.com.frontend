@@ -32,7 +32,7 @@ import {
 
 const title = "Urdu Speech to Text & Audio Transcription";
 const description =
-  "Convert uploaded Urdu audio and video into editable Nastaliq, Roman Urdu, or English transcripts. Review AI corrections and export UTF-8 TXT.";
+  "Online Urdu transcription with AI: turn uploaded Urdu audio and video into editable Nastaliq, Roman Urdu, or English text, then export UTF-8 TXT.";
 
 export const metadata: Metadata = publicMetadata({
   title,
@@ -43,6 +43,19 @@ export const metadata: Metadata = publicMetadata({
 });
 
 const transcriptionQuestions = [
+  {
+    question: "Is UrduSpeech an online Urdu transcription service?",
+    answer: (
+      <p>
+        It is a self-serve <strong>AI Urdu transcription</strong> tool that
+        runs online in your browser. You upload a recording, the AI drafts
+        the transcript, and you review and edit it in Studio before exporting.
+        There are no human transcriptionists, so check names, numbers, and
+        unclear passages yourself before you publish or quote the text. Read{" "}
+        <Link href="/methodology">how the AI transcription works</Link>.
+      </p>
+    ),
+  },
   {
     question:
       "Does UrduSpeech transcribe uploaded files or live microphone dictation?",
@@ -126,7 +139,7 @@ export default function UrduTranscription() {
       path,
       primaryImage: "/og/transcription.png",
       mainEntityId: `${SITE_URL}${path}#app`,
-      dateModified: "2026-12-06",
+      dateModified: "2026-12-16",
     }),
     buildBreadcrumbJsonLd([
       { name: "Home", path: "/" },
@@ -156,8 +169,8 @@ export default function UrduTranscription() {
         <div className="product-hero">
           <MarketingIntro title="Urdu speech to text: convert Urdu audio and video into editable text">
             <p>
-              An online Urdu audio to text converter for the recordings you
-              upload: send spoken Urdu audio or video to Studio and get an
+              Urdu transcription online: an AI Urdu audio to text converter
+              for the recordings you upload. Send spoken Urdu audio or video to Studio and get an
               editable transcript. Keep right-to-left Urdu script in Nastaliq,
               switch to <Link href="/urdu-audio-to-roman-urdu">Roman Urdu</Link>
               , or translate into{" "}
