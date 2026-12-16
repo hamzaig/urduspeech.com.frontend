@@ -112,7 +112,11 @@ export function MediaReadiness({
     phase === "rejected" ? processingFailure(status?.errorCode) : null;
   const recovery =
     phase === "rejected"
-      ? recoveryLinks[rejection?.recovery === "upload" ? "upload" : "support"]
+      ? recoveryLinks[
+          !rejection || rejection.recovery === "retry"
+            ? "support"
+            : rejection.recovery
+        ]
       : null;
   useEffect(() => {
     if (!working) return;

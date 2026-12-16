@@ -1,6 +1,7 @@
 import type { JobStatusV1 } from "./contracts";
+import { PLAN_BY_ID } from "./plans";
 
-type Recovery = "upload" | "retry" | "billing" | "support";
+type Recovery = "upload" | "retry" | "billing" | "upgrade" | "support";
 export type ProcessingFailure = {
   title: string;
   detail: string;
@@ -10,8 +11,23 @@ export type ProcessingFailure = {
 export const recoveryLinks = {
   upload: { href: "/studio/new", label: "Upload another recording" },
   billing: { href: "/studio/billing", label: "View plan and minutes" },
+  upgrade: {
+    href: "/studio/billing",
+    label: "See plans for longer recordings",
+  },
   support: { href: "/contact", label: "Contact support" },
 } as const;
+
+function durationLabel(minutes: number) {
+  return minutes % 60 === 0 && minutes > 60
+    ? `${minutes / 60} hours`
+    : `${minutes} minutes`;
+}
+
+/** "Free 10 minutes, Starter 60 minutes, Creator 3 hours, Studio 6 hours". */
+const durationLimits = Object.values(PLAN_BY_ID)
+  .map((plan) => `${plan.name} ${durationLabel(plan.maxDurationMinutes)}`)
+  .join(", ");
 
 export function processingFailure(
   code?: string | null,
@@ -71,9 +87,8 @@ export function processingFailure(
     case "SOURCE_DURATION_LIMIT":
       return {
         title: "This recording is longer than your plan allows",
-        detail:
-          "Trim the recording or split it into shorter clips, then upload a clip.",
-        recovery: "upload",
+        detail: `Each plan has a longest recording: ${durationLimits}. Upgrade to caption this recording in one go, or trim it or split it into shorter clips and upload a clip.`,
+        recovery: "upgrade",
       };
     case "UPLOAD_SIZE_LIMIT":
     case "MEDIA_SCAN_SIZE_LIMIT":
